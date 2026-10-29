@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "benchmark_stationary_s": 2.8,
+  "circuits_indexed": [
+    "bahrain",
+    "jeddah",
+    "albert_park",
+    "suzuka",
+    "shanghai",
+    "miami",
+    "imola",
+    "monaco",
+    "catalunya",
+    "villeneuve",
+    "red_bull_ring",
+    "silverstone",
+    "hungaroring",
+    "spa",
+    "zandvoort",
+    "monza",
+    "marina_bay",
+    "americas",
+    "rodriguez",
+    "interlagos",
+    "yas_marina"
+  ],
+  "status": "calibrated"
+}

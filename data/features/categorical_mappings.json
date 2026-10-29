@@ -1,0 +1,55 @@
+{
+  "driver": {
+    "ALB": 0,
+    "ALO": 1,
+    "BEA": 2,
+    "BOT": 3,
+    "DEV": 4,
+    "GAS": 5,
+    "HAM": 6,
+    "HUL": 7,
+    "LEC": 8,
+    "MAG": 9,
+    "NOR": 10,
+    "OCO": 11,
+    "PER": 12,
+    "PIA": 13,
+    "RIC": 14,
+    "RUS": 15,
+    "SAI": 16,
+    "SAR": 17,
+    "STR": 18,
+    "TSU": 19,
+    "VER": 20,
+    "ZHO": 21
+  },
+  "team": {
+    "Alfa Romeo": 0,
+    "AlphaTauri": 1,
+    "Alpine F1 Team": 2,
+    "Aston Martin": 3,
+    "Ferrari": 4,
+    "Haas F1 Team": 5,
+    "McLaren": 6,
+    "Mercedes": 7,
+    "RB F1 Team": 8,
+    "Red Bull": 9,
+    "Sauber": 10,
+    "Williams": 11
+  },
+  "compound": {
+    "SOFT": 0,
+    "MEDIUM": 1,
+    "HARD": 2,
+    "INTERMEDIATE": 3,
+    "WET": 4,
+    "UNKNOWN": 5
+  },
+  "circuit": {
+    "Australian Grand Prix": 0,
+    "Azerbaijan Grand Prix": 1,
+    "Bahrain Grand Prix": 2,
+    "Japanese Grand Prix": 3,
+    "Saudi Arabian Grand Prix": 4
+  }
+}

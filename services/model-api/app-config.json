@@ -1,0 +1,9 @@
+{
+  "command": "uvicorn main:app --host 0.0.0.0 --port $X_ZOHO_CATALYST_LISTEN_PORT",
+  "environment_variables": {
+    "ENVIRONMENT": "production",
+    "FASTF1_CACHE_ENABLED": "true"
+  },
+  "memory": "512MB",
+  "stack": "python-3.11"
+}

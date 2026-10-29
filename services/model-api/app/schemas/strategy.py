@@ -1,0 +1,70 @@
+"""Pydantic schemas for race strategy requests and predictions."""
+from typing import List, Optional, Tuple, Dict, Any
+from pydantic import BaseModel, Field
+
+class StintDto(BaseModel):
+    compound: str = Field(..., description="Tyre compound: SOFT, MEDIUM, HARD, INTERMEDIATE, WET")
+    laps: int = Field(..., description="Number of laps in this stint", ge=1)
+    start_lap: int = Field(..., description="Race lap number stint commences")
+    end_lap: int = Field(..., description="Race lap number stint concludes")
+    tyre_age_start: int = Field(1, description="Tyre age at start of stint")
+
+class StrategyAlternativeDto(BaseModel):
+    id: str
+    name: str
+    rank: int
+    is_recommended: bool
+    stops: int
+    stints: List[StintDto]
+    pit_laps: List[int]
+    total_time_s: float
+    formatted_total_time: str
+    time_delta_to_leader_s: float
+    fuel_corrected_pace_avg: float
+    pit_window_optimal: Tuple[int, int]
+    risk_level: str
+    explanation: str
+
+class SimulateRequest(BaseModel):
+    circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
+    total_laps: Optional[int] = Field(None, description="Total race laps (defaults to circuit official laps)")
+    driver: str = Field("VER", description="3-letter driver code e.g. VER, HAM, NOR")
+    team: Optional[str] = Field("Red Bull Racing", description="Constructor team name")
+    start_compound: str = Field("MEDIUM", description="Starting tyre compound")
+    available_compounds: Optional[List[str]] = Field(None, description="Available compounds for selection")
+    weather: str = Field("DRY", description="Weather condition: DRY, LIGHT_RAIN, HEAVY_RAIN")
+    track_temp: float = Field(33.0, description="Track surface temperature in Celsius")
+    sc_probability: float = Field(0.20, description="Safety car probability between 0.0 and 1.0", ge=0.0, le=1.0)
+    traffic_penalty: float = Field(0.0, description="Traffic factor between 0.0 and 1.0", ge=0.0, le=1.0)
+
+class SimulateResponse(BaseModel):
+    circuit_id: str
+    circuit_name: str
+    total_laps: int
+    driver: str
+    weather: str
+    track_temp: float
+    strategies: List[StrategyAlternativeDto]
+    optimal_pit_window: Tuple[int, int]
+    recommended_strategy_id: str
+
+class LapPredictionRequest(BaseModel):
+    circuit_id: str
+    driver: str
+    team: str
+    compound: str
+    lap_number: int
+    tyre_life: int
+    stint: int = 1
+    air_temp: float = 25.0
+    track_temp: float = 33.0
+    rainfall: int = 0
+
+class LapPredictionResponse(BaseModel):
+    predicted_lap_time_s: float
+    formatted_lap_time: str
+    circuit_id: str
+    driver: str
+    compound: str
+    tyre_life: int
+    model_version: str

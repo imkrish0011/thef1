@@ -1,0 +1,25 @@
+{
+  "model_type": "sklearn_gradient_boosting",
+  "version": "1.0.0",
+  "features": [
+    "circuit_encoded",
+    "driver_encoded",
+    "team_encoded",
+    "compound_encoded",
+    "lap_number",
+    "tyre_life",
+    "stint",
+    "clean_pace_rolling",
+    "fuel_penalty_s",
+    "air_temp",
+    "track_temp",
+    "rainfall"
+  ],
+  "target": "lap_time_s",
+  "train_samples": 3581,
+  "test_samples": 3580,
+  "mae": 0.0033,
+  "rmse": 0.0053,
+  "r2": 1.0,
+  "status": "ready"
+}

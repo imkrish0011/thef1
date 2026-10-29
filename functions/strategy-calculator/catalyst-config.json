@@ -1,0 +1,6 @@
+{
+  "name": "strategy-calculator",
+  "type": "AdvancedIO",
+  "stack": "python3.11",
+  "main": "main.py"
+}

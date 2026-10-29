@@ -1,0 +1,136 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-10-29T17:05:43.871404+00:00",
+  "events": {
+    "unified_openf1_jolpica_2024_R01": {
+      "source": "unified_openf1_jolpica",
+      "season": 2024,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1129,
+      "updated_at": "2026-10-29T17:04:48.486644+00:00",
+      "details": {
+        "laps_count": 1129,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2023_R01": {
+      "source": "unified_openf1_jolpica",
+      "season": 2023,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1055,
+      "updated_at": "2026-10-29T17:05:15.652719+00:00",
+      "details": {
+        "laps_count": 1055,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2023_R02": {
+      "source": "unified_openf1_jolpica",
+      "season": 2023,
+      "round": 2,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 942,
+      "updated_at": "2026-10-29T17:05:18.559420+00:00",
+      "details": {
+        "laps_count": 942,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2023_R03": {
+      "source": "unified_openf1_jolpica",
+      "season": 2023,
+      "round": 3,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 995,
+      "updated_at": "2026-10-29T17:05:21.116601+00:00",
+      "details": {
+        "laps_count": 995,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2023_R04": {
+      "source": "unified_openf1_jolpica",
+      "season": 2023,
+      "round": 4,
+      "event_name": "Azerbaijan Grand Prix",
+      "status": "success",
+      "records_count": 961,
+      "updated_at": "2026-10-29T17:05:36.623309+00:00",
+      "details": {
+        "laps_count": 961,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2024_R02": {
+      "source": "unified_openf1_jolpica",
+      "season": 2024,
+      "round": 2,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 900,
+      "updated_at": "2026-10-29T17:05:39.342996+00:00",
+      "details": {
+        "laps_count": 900,
+        "drivers_count": 20
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2024_R03": {
+      "source": "unified_openf1_jolpica",
+      "season": 2024,
+      "round": 3,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 995,
+      "updated_at": "2026-10-29T17:05:41.562004+00:00",
+      "details": {
+        "laps_count": 995,
+        "drivers_count": 19
+      },
+      "error": null
+    },
+    "unified_openf1_jolpica_2024_R04": {
+      "source": "unified_openf1_jolpica",
+      "season": 2024,
+      "round": 4,
+      "event_name": "Japanese Grand Prix",
+      "status": "success",
+      "records_count": 905,
+      "updated_at": "2026-10-29T17:05:43.871404+00:00",
+      "details": {
+        "laps_count": 905,
+        "drivers_count": 20
+      },
+      "error": null
+    }
+  },
+  "sources": {
+    "fastf1": {
+      "status": "initialized",
+      "events_count": 0
+    },
+    "openf1": {
+      "status": "initialized",
+      "events_count": 0
+    },
+    "jolpica": {
+      "status": "initialized",
+      "events_count": 0
+    },
+    "openmeteo": {
+      "status": "initialized",
+      "events_count": 0
+    }
+  }
+}

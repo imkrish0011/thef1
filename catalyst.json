@@ -1,0 +1,17 @@
+{
+  "functions": {
+    "targets": [
+      "strategy-calculator"
+    ],
+    "ignore": []
+  },
+  "appsail": [
+    {
+      "name": "f1-strategy-api",
+      "source": "services/model-api"
+    }
+  ],
+  "client": {
+    "source": "client/dist"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": "trained",
+  "version": "1.0.0",
+  "fitted_rates_s_per_lap": {
+    "HARD": 0.075,
+    "MEDIUM": 0.075,
+    "SOFT": 0.075
+  },
+  "compounds_modeled": [
+    "SOFT",
+    "MEDIUM",
+    "HARD",
+    "INTERMEDIATE",
+    "WET"
+  ]
+}
