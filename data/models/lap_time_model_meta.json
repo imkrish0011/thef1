@@ -16,10 +16,10 @@
     "rainfall"
   ],
   "target": "lap_time_s",
-  "train_samples": 24361,
-  "test_samples": 12445,
-  "mae": 0.0123,
-  "rmse": 0.079,
-  "r2": 0.9963,
+  "train_samples": 65951,
+  "test_samples": 40492,
+  "mae": 0.0025,
+  "rmse": 0.0041,
+  "r2": 1.0,
   "status": "ready"
 }

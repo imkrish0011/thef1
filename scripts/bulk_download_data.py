@@ -7,6 +7,7 @@ import argparse
 import logging
 from pathlib import Path
 import pandas as pd
+import time
 import requests
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -58,6 +59,7 @@ def main():
                 if res.get("status") in ("success", "cached"):
                     total_downloaded_events += 1
                     total_laps_accumulated += res.get("laps_count", 1000)
+                time.sleep(0.15)
             except Exception as e:
                 logger.error(f"Error on {season} R{rnd}: {e}")
 
@@ -74,7 +76,7 @@ def main():
 
         # Select relevant columns for training
         train_cols = [
-            "season", "round", "driver", "team", "compound", "lap_number",
+            "season", "round", "event_name", "driver", "driver_number", "team", "compound", "lap_number",
             "lap_time_s", "stint", "tyre_life", "track_status",
             "is_clean_green_lap", "clean_pace_rolling", "is_pit_in_lap"
         ]

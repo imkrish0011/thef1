@@ -1,0 +1,18 @@
+{
+  "season": 2026,
+  "round": 14,
+  "raw_records": 1105,
+  "cleaned_records": 1105,
+  "duplicates_removed": 0,
+  "missing_lap_times": 0,
+  "clean_green_laps": 1035,
+  "pit_in_laps": 24,
+  "pit_out_laps": 46,
+  "sc_vsc_laps": 0,
+  "compounds_distribution": {
+    "MEDIUM": 572,
+    "HARD": 450,
+    "SOFT": 83
+  },
+  "status": "success"
+}

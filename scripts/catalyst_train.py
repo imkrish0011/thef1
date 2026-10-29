@@ -69,8 +69,8 @@ def run_training():
     # -------------------------------------------------------------
     logger.info("\n--- [Step 1/3] Training Model A: Lap-Time Predictor ---")
     lap_model = LapTimeModel()
-    # Test on most recent season (e.g. 2024), train on earlier seasons
-    test_season = 2024 if 2024 in df["season"].values else df["season"].max()
+    # Test on most recent seasons (2025-2026), train on earlier seasons (2021-2024)
+    test_season = 2025 if 2025 in df["season"].values else 2024
     metrics_a = lap_model.train(df, test_season=int(test_season))
     logger.info(f"Model A Training Complete:")
     logger.info(f"  • Algorithm:       {metrics_a.get('model_type', 'LightGBM / Regressor')}")

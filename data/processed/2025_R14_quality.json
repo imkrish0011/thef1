@@ -1,0 +1,18 @@
+{
+  "season": 2025,
+  "round": 14,
+  "raw_records": 1368,
+  "cleaned_records": 1368,
+  "duplicates_removed": 0,
+  "missing_lap_times": 0,
+  "clean_green_laps": 1290,
+  "pit_in_laps": 29,
+  "pit_out_laps": 49,
+  "sc_vsc_laps": 0,
+  "compounds_distribution": {
+    "HARD": 623,
+    "MEDIUM": 498,
+    "SOFT": 247
+  },
+  "status": "success"
+}

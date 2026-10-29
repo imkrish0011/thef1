@@ -1,0 +1,18 @@
+{
+  "season": 2021,
+  "round": 20,
+  "raw_records": 1112,
+  "cleaned_records": 1112,
+  "duplicates_removed": 0,
+  "missing_lap_times": 0,
+  "clean_green_laps": 1034,
+  "pit_in_laps": 29,
+  "pit_out_laps": 49,
+  "sc_vsc_laps": 0,
+  "compounds_distribution": {
+    "HARD": 502,
+    "MEDIUM": 457,
+    "SOFT": 153
+  },
+  "status": "success"
+}
