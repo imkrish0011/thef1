@@ -68,7 +68,16 @@ class FeatureBuilder:
 
         if "event_name" in df.columns:
             unique_circuits = sorted(df["event_name"].dropna().unique())
-            self.mappings["circuit"] = {c: i for i, c in enumerate(unique_circuits)}
+            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
+        elif "circuit" in df.columns:
+            unique_circuits = sorted(df["circuit"].dropna().unique())
+            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
+        elif "circuit_id" in df.columns:
+            unique_circuits = sorted(df["circuit_id"].dropna().unique())
+            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
+        elif "round" in df.columns:
+            unique_circuits = sorted(df["round"].dropna().astype(str).unique())
+            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
 
         self._save_mappings()
 
@@ -86,8 +95,18 @@ class FeatureBuilder:
         data["team_encoded"] = data["team"].map(self.mappings.get("team", {})).fillna(-1).astype(int)
         data["compound_encoded"] = data["compound"].map(self.mappings.get("compound", {})).fillna(5).astype(int)
         
-        circuit_col = "event_name" if "event_name" in data.columns else "circuit"
-        data["circuit_encoded"] = data[circuit_col].map(self.mappings.get("circuit", {})).fillna(-1).astype(int)
+        if "event_name" in data.columns:
+            circuit_col = "event_name"
+        elif "circuit" in data.columns:
+            circuit_col = "circuit"
+        elif "circuit_id" in data.columns:
+            circuit_col = "circuit_id"
+        else:
+            circuit_col = "round"
+            data["circuit"] = data["round"].astype(str)
+        
+        circuit_mapping = self.mappings.get("circuit", {})
+        data["circuit_encoded"] = data[circuit_col].map(circuit_mapping).fillna(-1).astype(int)
 
         # 1. Fuel burn effect: In F1, cars start with ~100-110kg fuel and burn ~1.8kg/lap.
         # 10kg fuel is roughly ~0.33s per lap penalty.

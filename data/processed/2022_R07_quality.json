@@ -1,0 +1,18 @@
+{
+  "season": 2022,
+  "round": 7,
+  "raw_records": 1176,
+  "cleaned_records": 1176,
+  "duplicates_removed": 0,
+  "missing_lap_times": 0,
+  "clean_green_laps": 1058,
+  "pit_in_laps": 51,
+  "pit_out_laps": 71,
+  "sc_vsc_laps": 0,
+  "compounds_distribution": {
+    "SOFT": 723,
+    "MEDIUM": 303,
+    "HARD": 150
+  },
+  "status": "success"
+}

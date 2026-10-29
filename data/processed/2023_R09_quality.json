@@ -1,0 +1,18 @@
+{
+  "season": 2023,
+  "round": 9,
+  "raw_records": 1353,
+  "cleaned_records": 1353,
+  "duplicates_removed": 0,
+  "missing_lap_times": 0,
+  "clean_green_laps": 1215,
+  "pit_in_laps": 60,
+  "pit_out_laps": 80,
+  "sc_vsc_laps": 0,
+  "compounds_distribution": {
+    "SOFT": 1008,
+    "HARD": 238,
+    "MEDIUM": 107
+  },
+  "status": "success"
+}

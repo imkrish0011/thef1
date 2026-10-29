@@ -59,6 +59,15 @@ class UnifiedIngester:
         self.openf1 = OpenF1Adapter()
         self.openmeteo = OpenMeteoAdapter()
         self.manifest = DownloadManifest()
+        self._openf1_sessions_cache: Dict[int, List[Dict[str, Any]]] = {}
+
+    def get_openf1_sessions(self, season: int) -> List[Dict[str, Any]]:
+        if season not in self._openf1_sessions_cache:
+            try:
+                self._openf1_sessions_cache[season] = self.openf1.get_sessions(season)
+            except Exception:
+                self._openf1_sessions_cache[season] = []
+        return self._openf1_sessions_cache[season]
 
     def ingest_event(self, season: int, round_number: int, force: bool = False) -> Dict[str, Any]:
         """Ingest event using FastF1 with automatic fallback to Jolpica + OpenF1."""
@@ -95,8 +104,8 @@ class UnifiedIngester:
             event_name = race_info.get("raceName", f"Round {round_number}")
             results_list = race_info.get("Results", [])
 
-            # B. Get OpenF1 session & stints
-            openf1_sessions = self.openf1.get_sessions(season)
+            # B. Get OpenF1 session & stints with season caching
+            openf1_sessions = self.get_openf1_sessions(season)
             matching_session = next((s for s in openf1_sessions if s.get("round_number") == round_number), None)
             stints_by_driver: Dict[str, List[Dict[str, Any]]] = {}
 

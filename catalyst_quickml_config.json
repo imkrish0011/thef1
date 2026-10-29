@@ -1,0 +1,74 @@
+{
+  "$schema": "https://catalyst.zoho.com/schemas/quickml-dataset-config.json",
+  "project_name": "F1_Pit_Strategy_AI",
+  "quickml_console_url": "https://catalyst.zoho.com/",
+  "dataset": {
+    "file_name": "f1_catalyst_training_data.csv",
+    "relative_path": "data/processed/f1_catalyst_training_data.csv",
+    "format": "csv",
+    "encoding": "utf-8",
+    "description": "High-volume cleaned F1 race lap dataset spanning 2022-2024 seasons (30,000+ laps) with stint, tyre compound, degradation, and weather features."
+  },
+  "models": [
+    {
+      "model_name": "f1_lap_time_predictor",
+      "problem_type": "Regression",
+      "target_column": "lap_time_s",
+      "evaluation_metric": "RMSE",
+      "train_test_split": 0.8,
+      "random_seed": 42,
+      "feature_columns": {
+        "categorical": [
+          "driver",
+          "team",
+          "compound",
+          "track_status"
+        ],
+        "numerical": [
+          "season",
+          "round",
+          "lap_number",
+          "stint",
+          "tyre_life"
+        ]
+      },
+      "filter_condition": "is_clean_green_lap == true",
+      "recommended_algorithms": [
+        "LightGBM Regressor",
+        "Gradient Boosting Regressor",
+        "Random Forest Regressor",
+        "XGBoost Regressor"
+      ]
+    },
+    {
+      "model_name": "f1_tyre_degradation_predictor",
+      "problem_type": "Regression",
+      "target_column": "clean_pace_rolling",
+      "evaluation_metric": "MAE",
+      "train_test_split": 0.8,
+      "random_seed": 42,
+      "feature_columns": {
+        "categorical": [
+          "compound",
+          "driver",
+          "team"
+        ],
+        "numerical": [
+          "tyre_life",
+          "stint",
+          "lap_number"
+        ]
+      },
+      "filter_condition": "is_clean_green_lap == true"
+    }
+  ],
+  "quickml_deployment_steps": [
+    "1. Open Zoho Catalyst Web Console: https://catalyst.zoho.com/",
+    "2. Select your Project -> Click on 'AI' in the left sidebar -> Select 'QuickML'",
+    "3. Click 'Create Dataset' -> Upload 'data/processed/f1_catalyst_training_data.csv'",
+    "4. Click 'Create Model' -> Select Problem Type: 'Regression' -> Select Target: 'lap_time_s'",
+    "5. Select the features listed in 'feature_columns' above",
+    "6. Click 'Train' -> QuickML will run AutoML across multiple algorithms using your Catalyst credits",
+    "7. Once training finishes, review the Leaderboard (R2, RMSE, MAE) and click 'Deploy Model Endpoint'"
+  ]
+}
