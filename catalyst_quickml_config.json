@@ -1,6 +1,6 @@
 {
   "$schema": "https://catalyst.zoho.com/schemas/quickml-dataset-config.json",
-  "project_name": "F1_Pit_Strategy_AI",
+  "project_name": "theF1",
   "quickml_console_url": "https://catalyst.zoho.com/",
   "dataset": {
     "file_name": "f1_catalyst_training_data.csv",

@@ -40,13 +40,13 @@ Zoho Catalyst **QuickML** allows you to train, evaluate, and deploy machine lear
 
 ### 1.1 Upload the Training Dataset
 1. Open the [Catalyst Console](https://catalyst.zoho.com/).
-2. Select your project (or click **"New Project"** and name it `F1-Strategy-AI`).
+2. Click your project **`theF1`**.
 3. In the left navigation menu, click **AI** ➔ **QuickML**.
 4. Click the **"Datasets"** tab ➔ Click **"New Dataset"**.
 5. Set:
    - **Dataset Name**: `F1_Historical_Laps_2021_2026`
    - **Upload Type**: File Upload
-   - **File**: Drag and drop `data/processed/f1_catalyst_training_data.csv` from this project folder.
+   - **File**: Drag and drop `data/processed/f1_catalyst_training_data.csv` (`C:\Users\kumar\OneDrive\Desktop\F1_Engine\data\processed\f1_catalyst_training_data.csv`).
 6. Click **Create**. QuickML will parse the columns and show a schema preview.
 
 ### 1.2 Configure and Train Lap Time Prediction Model
@@ -74,14 +74,14 @@ Zoho Catalyst **QuickML** allows you to train, evaluate, and deploy machine lear
 
 AppSail runs dedicated containers for full-stack and microservice backends.
 
-1. Open [Catalyst Console](https://catalyst.zoho.com/) ➔ Click **Compute** ➔ **AppSail**.
+1. In Catalyst Console, click project **`theF1`** ➔ **Compute** ➔ **AppSail**.
 2. Click **"Create AppSail"** (or select existing `f1-strategy-api`).
 3. Set properties:
    - **App Name**: `f1-strategy-api`
    - **Runtime**: `Python 3.11`
    - **Memory**: `512 MB` (optimized for credit conservation, ~$12/month)
 4. Upload Source:
-   - Either compress the `services/model-api` folder into a `.zip` and upload directly via the Web Console, OR link your GitHub repository.
+   - Drag and drop the ready-to-deploy archive: `services/model-api-deploy.zip` (`C:\Users\kumar\OneDrive\Desktop\F1_Engine\services\model-api-deploy.zip`).
 5. In **Environment Variables**, add:
    - `ENVIRONMENT`: `production`
    - `FASTF1_CACHE_ENABLED`: `true`
@@ -92,16 +92,10 @@ AppSail runs dedicated containers for full-stack and microservice backends.
 
 ## 💻 Step 3: Deploy the React Frontend to Web Client Hosting
 
-1. Build the production React assets locally (already compiled into `client/dist/`):
-   ```bash
-   cd client
-   npm run build
-   ```
-2. In the [Catalyst Console](https://catalyst.zoho.com/), click **Develop** ➔ **Web Client Hosting**.
-3. Click **"Upload Build"** / **"Deploy Files"**.
-4. Drag and drop all files from the `client/dist/` folder into the uploader.
-5. In `client/dist/index.html`, ensure the API URL points to your AppSail URL (configured in `client/src/api.ts`).
-6. Click **Publish**. Your F1 Strategy dashboard is live on Catalyst's global CDN!
+1. In Catalyst Console, click project **`theF1`** ➔ **Develop** ➔ **Web Client Hosting**.
+2. Click **"Upload Build"** / **"Deploy Files"**.
+3. Drag and drop the ready-to-deploy archive: `client/client-dist.zip` (or drag all files from `client/dist/`).
+4. Click **Publish**. Your F1 Strategy dashboard is live on Catalyst's global CDN!
 
 ---
 

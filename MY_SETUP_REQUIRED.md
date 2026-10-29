@@ -8,11 +8,11 @@ This checklist contains **only** the account actions, cloud settings, or manual 
 
 | Action | Direct Web Console Link | What You Do There |
 | :--- | :--- | :--- |
-| **1. Login & Dashboard** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) | Sign in with your Zoho account and create/select project `F1-Strategy-AI` |
-| **2. Train via QuickML (AutoML)** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **AI** ➔ **QuickML** | Upload `data/processed/f1_catalyst_training_data.csv` (115,372 laps) and train model |
-| **3. Deploy API (AppSail)** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **Compute** ➔ **AppSail** | Deploy backend container for `services/model-api` |
-| **4. Host React UI** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **Develop** ➔ **Web Client** | Upload compiled `client/dist/` assets to live global CDN |
-| **5. Credit & Budget Alerts** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **Settings** ➔ **Usage & Billing** | Set alerts at $50, $100, $150 against your ~$250 credit pool |
+| **1. Login & Dashboard** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) | Sign in and click your project **`theF1`** |
+| **2. Train via QuickML (AutoML)** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **`theF1`** ➔ **AI** ➔ **QuickML** | Upload `data/processed/f1_catalyst_training_data.csv` (115,372 laps) and train model |
+| **3. Deploy API (AppSail)** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **`theF1`** ➔ **Compute** ➔ **AppSail** | Deploy backend using pre-packaged `services/model-api-deploy.zip` |
+| **4. Host React UI** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **`theF1`** ➔ **Develop** ➔ **Web Client** | Upload compiled `client/client-dist.zip` (or `client/dist/` folder) |
+| **5. Credit & Budget Alerts** | [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **`theF1`** ➔ **Settings** ➔ **Usage & Billing** | Set alerts at $50, $100, $150 against your ~$250 credit pool |
 
 ---
 
@@ -23,11 +23,11 @@ We generated a clean, high-volume dataset specifically formatted for Zoho QuickM
 - **Configuration Guide**: `catalyst_quickml_config.json`
 
 ### Step-by-Step Instructions:
-1. Open [https://catalyst.zoho.com/](https://catalyst.zoho.com/) and select your project.
+1. Open [https://catalyst.zoho.com/](https://catalyst.zoho.com/) and click your project **`theF1`**.
 2. In the left navigation, click **AI** ➔ **QuickML**.
 3. Under **Datasets**, click **"New Dataset"**:
    - Name: `F1_Historical_Laps_2021_2026`
-   - Upload file: Choose `data/processed/f1_catalyst_training_data.csv` from this repository.
+   - Upload file: Choose `data/processed/f1_catalyst_training_data.csv` from this repository (`C:\Users\kumar\OneDrive\Desktop\F1_Engine\data\processed\f1_catalyst_training_data.csv`).
    - Click **Create**.
 4. Under **Models**, click **"New Model"**:
    - Model Name: `f1_lap_time_predictor`
@@ -41,22 +41,28 @@ We generated a clean, high-volume dataset specifically formatted for Zoho QuickM
 
 ---
 
-## 🚀 How to Deploy AppSail & Frontend on the Website
+## 🚀 How to Deploy AppSail & Frontend in `theF1` on the Website
 
 ### Option 1: Web Console Deploy (No CLI Needed)
 1. **Frontend Hosting**:
-   - In Catalyst Web Console, go to **Develop ➔ Web Client Hosting**.
-   - Drag and drop the compiled files from `client/dist/` into the file uploader.
+   - In Catalyst Web Console, open **`theF1`** ➔ **Develop ➔ Web Client Hosting**.
+   - Drag and drop `client/client-dist.zip` (or the contents of `client/dist/`) into the uploader.
    - Click **Publish**.
 2. **Backend API (AppSail)**:
-   - In Catalyst Web Console, go to **Compute ➔ AppSail**.
-   - Create an app named `f1-strategy-api` (Runtime: Python 3.11, Memory: 512 MB).
-   - Compress `services/model-api/` into a `.zip` and upload it directly.
+   - In Catalyst Web Console, open **`theF1`** ➔ **Compute ➔ AppSail**.
+   - Click **Create AppSail** (Name: `f1-strategy-api`, Runtime: Python 3.11, Memory: 512 MB).
+   - Drag and drop the ready-to-deploy archive: `services/model-api-deploy.zip`!
+   - Under **Environment Variables**, add:
+     - `ENVIRONMENT`: `production`
+     - `FASTF1_CACHE_ENABLED`: `true`
+     - `API_PORT`: `8000`
+   - Click **Deploy**.
 
-### Option 2: 1-Click Terminal Deployment (If Catalyst CLI is installed)
+### Option 2: 1-Click Terminal Deployment (Using Catalyst CLI already on your machine)
 ```bash
 catalyst login
 catalyst link
+# Select theF1 when prompted
 catalyst deploy
 ```
 
