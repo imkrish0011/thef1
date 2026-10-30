@@ -38,7 +38,7 @@ export function App() {
       {/* Main Page Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 relative z-10">
         {activeTab === 'dashboard' && <Dashboard onNavigate={setActiveTab} modelsReady={modelsReady} />}
-        {activeTab === 'strategy_lab' && <StrategyLab />}
+        {activeTab === 'strategy_lab' && <StrategyLab onNavigate={setActiveTab} />}
         {activeTab === 'tyre_analysis' && <TyreAnalysis />}
         {activeTab === 'timeline' && <RaceTimeline />}
         {activeTab === 'explorer' && <RaceExplorer />}
