@@ -74,6 +74,8 @@ export const StrategyLab: React.FC = () => {
 
   // Active Preset Indicator
   const [activePreset, setActivePreset] = useState<string | null>('balanced');
+  // Simple Mode (Default - Easy & Clean) vs Pro Mode (Advanced Telemetry & Sliders)
+  const [isProMode, setIsProMode] = useState<boolean>(false);
 
   useEffect(() => {
     fetchCircuits().then(setCircuits);
@@ -345,102 +347,219 @@ export const StrategyLab: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Top Banner: AI Race Mission Control */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#111723] via-[#0E131E] to-[#0A0D14] border border-[#1F293D] p-6 shadow-2xl">
+      {/* Top Banner: 3-Step Strategy Mission Control */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#111723] via-[#0E131E] to-[#0A0D14] border-2 border-red-500/30 p-6 shadow-2xl">
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-96 h-96 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
         
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {/* Header with Title and Mode Switcher */}
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1F293D] pb-4 mb-5">
           <div>
-            <div className="flex items-center space-x-2.5 mb-2">
+            <div className="flex items-center space-x-2.5 mb-1.5">
               <span className="flex h-2.5 w-2.5 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E10600]"></span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold tracking-wider font-mono">
-                AI RACE STRATEGY FORECAST
+              <span className="px-2 py-0.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] font-bold tracking-wider font-mono">
+                AI RACE STRATEGY BUILDER
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono">
-                ZOHO CATALYST QUICKML POWERED
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-mono">
+                3 SIMPLE STEPS
               </span>
             </div>
             
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
               {currentCircuit.name} <span className="text-slate-500">•</span> <span className="text-[#E10600]">#{currentDriver.number} {currentDriver.name}</span>
             </h1>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-              Real-time predictive strategy engine evaluating compound thermal degradation, pit lane transit deltas, and live race events.
+            <p className="text-xs text-slate-400 mt-0.5 max-w-xl">
+              Select your driver and race below. The AI instantly calculates the winning pit strategy and optimal pit window.
             </p>
           </div>
 
-          {/* Quick Stats Pill */}
-          <div className="flex items-center gap-3 bg-[#080B10] p-3 rounded-xl border border-[#1F293D]">
-            <div className="px-3 border-r border-[#1F293D] text-center">
-              <span className="text-[10px] text-slate-400 font-mono block">RACE DISTANCE</span>
-              <span className="text-lg font-black text-white font-mono">{currentCircuit.total_laps} LAPS</span>
-            </div>
-            <div className="px-3 border-r border-[#1F293D] text-center">
-              <span className="text-[10px] text-slate-400 font-mono block">PIT LOSS (GREEN)</span>
-              <span className="text-lg font-black text-amber-400 font-mono">{currentCircuit.pit_loss_green.toFixed(1)}s</span>
-            </div>
-            <div className="px-3 text-center">
-              <span className="text-[10px] text-slate-400 font-mono block">SC DISCOUNT</span>
-              <span className="text-lg font-black text-emerald-400 font-mono">
-                +{(currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1)}s
-              </span>
-            </div>
+          {/* Simple vs Pro Mode Switcher */}
+          <div className="flex items-center gap-1 bg-[#080B10] p-1.5 rounded-xl border border-[#27344F] self-start md:self-auto">
+            <button
+              onClick={() => setIsProMode(false)}
+              className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                !isProMode
+                  ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>🏎️ Simple View</span>
+            </button>
+            <button
+              onClick={() => setIsProMode(true)}
+              className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                isProMode
+                  ? 'bg-[#182030] text-white border border-[#27344F]'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>⚙️ Pro Telemetry</span>
+            </button>
           </div>
         </div>
 
-        {/* 1-Click Tactical Scenario Presets */}
-        <div className="mt-5 pt-4 border-t border-[#1F293D]/80 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-2 flex items-center space-x-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Tactical Presets:</span>
-          </span>
+        {/* 3 Step Interactive Row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* STEP 1: CHOOSE DRIVER */}
+          <div className="bg-[#151D2A] p-4 rounded-xl border border-[#27344F] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-red-400 uppercase tracking-wider font-mono flex items-center space-x-1">
+                  <span>STEP 1</span>
+                  <span>•</span>
+                  <span>DRIVER</span>
+                </span>
+                <span className="text-xs font-bold text-white font-mono">#{currentDriver.number} {currentDriver.code}</span>
+              </div>
 
-          <button
-            onClick={() => applyPreset('balanced')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activePreset === 'balanced'
-                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
-                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
-            }`}
-          >
-            ⚡ Balanced Strategy (Optimal)
-          </button>
+              <select
+                value={selectedDriverCode}
+                onChange={(e) => {
+                  setSelectedDriverCode(e.target.value);
+                  setActivePreset(null);
+                }}
+                className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
+              >
+                {drivers.map(d => (
+                  <option key={d.code} value={d.code}>
+                    #{d.number} {d.name} ({d.team})
+                  </option>
+                ))}
+              </select>
 
-          <button
-            onClick={() => applyPreset('max_attack')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activePreset === 'max_attack'
-                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
-                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
-            }`}
-          >
-            🔥 Max Attack (Aggressive 2-Stop)
-          </button>
+              {/* Quick Driver Pills */}
+              <div className="mt-2.5 flex flex-wrap gap-1">
+                {['VER', 'HAM', 'NOR', 'LEC', 'SAI', 'PIA', 'ALO', 'RUS'].map(code => (
+                  <button
+                    key={code}
+                    onClick={() => {
+                      setSelectedDriverCode(code);
+                      setActivePreset(null);
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                      selectedDriverCode === code
+                        ? 'bg-[#E10600] text-white'
+                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono">Team: {currentDriver.team}</p>
+          </div>
 
-          <button
-            onClick={() => applyPreset('tyre_whispering')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activePreset === 'tyre_whispering'
-                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
-                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
-            }`}
-          >
-            🛡️ Tyre Whispering (1-Stop Conservation)
-          </button>
+          {/* STEP 2: CHOOSE GRAND PRIX */}
+          <div className="bg-[#151D2A] p-4 rounded-xl border border-[#27344F] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider font-mono flex items-center space-x-1">
+                  <span>STEP 2</span>
+                  <span>•</span>
+                  <span>GRAND PRIX</span>
+                </span>
+                <span className="text-xs font-bold text-white font-mono">{currentCircuit.total_laps} LAPS</span>
+              </div>
 
-          <button
-            onClick={() => applyPreset('sc_chaos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activePreset === 'sc_chaos'
-                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
-                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
-            }`}
-          >
-            🚨 Safety Car at Lap 18
-          </button>
+              <select
+                value={selectedCircuitId}
+                onChange={(e) => {
+                  setSelectedCircuitId(e.target.value);
+                  setActivePreset(null);
+                }}
+                className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
+              >
+                {circuits.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.total_laps} Laps)
+                  </option>
+                ))}
+              </select>
+
+              {/* Quick Circuit Pills */}
+              <div className="mt-2.5 flex flex-wrap gap-1">
+                {[
+                  { id: 'bahrain', label: 'Bahrain' },
+                  { id: 'monaco', label: 'Monaco' },
+                  { id: 'silverstone', label: 'Silverstone' },
+                  { id: 'monza', label: 'Monza' },
+                  { id: 'spa', label: 'Spa' },
+                  { id: 'suzuka', label: 'Suzuka' }
+                ].map(tr => (
+                  <button
+                    key={tr.id}
+                    onClick={() => {
+                      setSelectedCircuitId(tr.id);
+                      setActivePreset(null);
+                    }}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                      selectedCircuitId === tr.id
+                        ? 'bg-amber-500 text-black'
+                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                    }`}
+                  >
+                    {tr.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono">Location: {currentCircuit.location}</p>
+          </div>
+
+          {/* STEP 3: STARTING TYRE & SCENARIOS */}
+          <div className="bg-[#151D2A] p-4 rounded-xl border border-[#27344F] flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider font-mono flex items-center space-x-1">
+                  <span>STEP 3</span>
+                  <span>•</span>
+                  <span>TYRE & PRESETS</span>
+                </span>
+                <span className="text-xs font-bold text-white font-mono">{startCompound}</span>
+              </div>
+
+              <select
+                value={startCompound}
+                onChange={(e) => {
+                  setStartCompound(e.target.value);
+                  setActivePreset(null);
+                }}
+                className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
+              >
+                <option value="SOFT">🔴 Soft (Fast Attack, High Deg)</option>
+                <option value="MEDIUM">🟡 Medium (Balanced Flexibility)</option>
+                <option value="HARD">⚪ Hard (Long Stint Durability)</option>
+              </select>
+
+              {/* 1-Click Tactical Scenario Presets */}
+              <div className="mt-2.5 flex flex-wrap gap-1">
+                {[
+                  { key: 'balanced', label: '⚡ Balanced' },
+                  { key: 'max_attack', label: '🔥 Attack' },
+                  { key: 'tyre_whispering', label: '🛡️ Conserve' },
+                  { key: 'sc_chaos', label: '🚨 SC Chaos' }
+                ].map(p => (
+                  <button
+                    key={p.key}
+                    onClick={() => applyPreset(p.key)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                      activePreset === p.key
+                        ? 'bg-emerald-500 text-black'
+                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono">
+              Pit Loss: {currentCircuit.pit_loss_green.toFixed(1)}s (Green) • SC Discount: +{(currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1)}s
+            </p>
+          </div>
         </div>
       </div>
 
@@ -532,162 +651,116 @@ export const StrategyLab: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Interactive Controls & Live Tuning Sliders */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#121722] border border-[#1F293D]">
-        {/* Circuit Selector */}
-        <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
-            <Flag className="w-3.5 h-3.5 text-[#E10600]" />
-            <span>Grand Prix Circuit</span>
-          </label>
-          <select
-            value={selectedCircuitId}
-            onChange={(e) => {
-              setSelectedCircuitId(e.target.value);
-              setActivePreset(null);
-            }}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
+      {/* Pro Mode Live Tuning Sliders */}
+      {isProMode ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-5 rounded-2xl bg-[#121722] border border-[#1F293D] animate-fadeIn">
+          {/* Track Temperature Live Slider */}
+          <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+                <Thermometer className="w-3.5 h-3.5 text-amber-400" />
+                <span>Track Temp</span>
+              </span>
+              <span className={`text-xs font-mono font-bold ${trackTemp > 40 ? 'text-red-400' : 'text-amber-400'}`}>
+                {trackTemp.toFixed(1)}°C {trackTemp > 40 && '🔥 HIGH WEAR'}
+              </span>
+            </div>
+            <input
+              type="range"
+              min="20"
+              max="55"
+              step="0.5"
+              value={trackTemp}
+              onChange={(e) => {
+                setTrackTemp(parseFloat(e.target.value));
+                setActivePreset(null);
+              }}
+              className="w-full accent-[#E10600] h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
+            />
+            <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>20°C (Cool)</span>
+              <span>34°C (Normal)</span>
+              <span>55°C (Extreme)</span>
+            </div>
+          </div>
+
+          {/* Safety Car Risk Live Slider */}
+          <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+                <ShieldAlert className="w-3.5 h-3.5 text-blue-400" />
+                <span>Safety Car Risk</span>
+              </span>
+              <span className="text-xs font-mono font-bold text-blue-400">
+                {Math.round(scProb * 100)}% Risk
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0.80"
+              step="0.05"
+              value={scProb}
+              onChange={(e) => {
+                setScProb(parseFloat(e.target.value));
+                setActivePreset(null);
+              }}
+              className="w-full accent-blue-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
+            />
+            <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>0% Clean</span>
+              <span>30% Standard</span>
+              <span>80% Chaos</span>
+            </div>
+          </div>
+
+          {/* Traffic Density Slider */}
+          <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+                <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <span>Traffic Penalty</span>
+              </span>
+              <span className="text-xs font-mono font-bold text-purple-400">
+                +{(trafficDensity * 8.0).toFixed(1)}s exposure
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0.40"
+              step="0.05"
+              value={trafficDensity}
+              onChange={(e) => {
+                setTrafficDensity(parseFloat(e.target.value));
+                setActivePreset(null);
+              }}
+              className="w-full accent-purple-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
+            />
+            <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>Clear Air</span>
+              <span>Medium Pack</span>
+              <span>DRS Train</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="p-4 rounded-xl bg-[#121722] border border-[#1F293D] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center space-x-3">
+            <span className="text-lg">💡</span>
+            <div>
+              <h4 className="text-xs sm:text-sm font-bold text-white">Need to simulate rain, track temperature, or safety cars?</h4>
+              <p className="text-[11px] text-slate-400">Switch to Pro Telemetry mode at the top right to customize environmental and race conditions.</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsProMode(true)}
+            className="px-3.5 py-1.5 rounded-lg bg-[#182030] hover:bg-[#202B40] text-slate-200 border border-[#27344F] text-xs font-semibold transition-all cursor-pointer self-start sm:self-auto"
           >
-            {circuits.map(c => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.total_laps} Laps)
-              </option>
-            ))}
-          </select>
+            ⚙️ Open Pro Mode
+          </button>
         </div>
-
-        {/* Driver Selector */}
-        <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
-            <Radio className="w-3.5 h-3.5 text-blue-400" />
-            <span>Driver & Chassis</span>
-          </label>
-          <select
-            value={selectedDriverCode}
-            onChange={(e) => {
-              setSelectedDriverCode(e.target.value);
-              setActivePreset(null);
-            }}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
-          >
-            {drivers.map(d => (
-              <option key={d.code} value={d.code}>
-                #{d.number} {d.name} ({d.team})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Starting Compound */}
-        <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
-            <Activity className="w-3.5 h-3.5 text-yellow-400" />
-            <span>Starting Tyre Compound</span>
-          </label>
-          <select
-            value={startCompound}
-            onChange={(e) => {
-              setStartCompound(e.target.value);
-              setActivePreset(null);
-            }}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
-          >
-            <option value="SOFT">🔴 Soft (Fast Attack, High Deg)</option>
-            <option value="MEDIUM">🟡 Medium (Balanced Flexibility)</option>
-            <option value="HARD">⚪ Hard (Long Stint Durability)</option>
-          </select>
-        </div>
-
-        {/* Track Temperature Live Slider */}
-        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
-              <Thermometer className="w-3.5 h-3.5 text-amber-400" />
-              <span>Track Temp</span>
-            </span>
-            <span className={`text-xs font-mono font-bold ${trackTemp > 40 ? 'text-red-400' : 'text-amber-400'}`}>
-              {trackTemp.toFixed(1)}°C {trackTemp > 40 && '🔥 HIGH WEAR'}
-            </span>
-          </div>
-          <input
-            type="range"
-            min="20"
-            max="55"
-            step="0.5"
-            value={trackTemp}
-            onChange={(e) => {
-              setTrackTemp(parseFloat(e.target.value));
-              setActivePreset(null);
-            }}
-            className="w-full accent-[#E10600] h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
-          />
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-            <span>20°C (Cool)</span>
-            <span>34°C (Normal)</span>
-            <span>55°C (Extreme)</span>
-          </div>
-        </div>
-
-        {/* Safety Car Risk Live Slider */}
-        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
-              <ShieldAlert className="w-3.5 h-3.5 text-blue-400" />
-              <span>Safety Car Risk</span>
-            </span>
-            <span className="text-xs font-mono font-bold text-blue-400">
-              {Math.round(scProb * 100)}% Risk
-            </span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="0.80"
-            step="0.05"
-            value={scProb}
-            onChange={(e) => {
-              setScProb(parseFloat(e.target.value));
-              setActivePreset(null);
-            }}
-            className="w-full accent-blue-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
-          />
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-            <span>0% Clean</span>
-            <span>30% Standard</span>
-            <span>80% Chaos</span>
-          </div>
-        </div>
-
-        {/* Traffic Density Slider */}
-        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
-              <Clock className="w-3.5 h-3.5 text-purple-400" />
-              <span>Traffic Penalty</span>
-            </span>
-            <span className="text-xs font-mono font-bold text-purple-400">
-              +{(trafficDensity * 8.0).toFixed(1)}s exposure
-            </span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="0.40"
-            step="0.05"
-            value={trafficDensity}
-            onChange={(e) => {
-              setTrafficDensity(parseFloat(e.target.value));
-              setActivePreset(null);
-            }}
-            className="w-full accent-purple-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
-          />
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-            <span>Clear Air</span>
-            <span>Medium Pack</span>
-            <span>DRS Train</span>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Strategy Candidates Selection Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

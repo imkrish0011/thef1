@@ -30,9 +30,9 @@ interface NavigationProps {
 
 export const Navigation: React.FC<NavigationProps> = ({ activeTab, onSelectTab, apiOnline }) => {
   const tabs = [
-    { key: 'dashboard' as TabKey, label: 'Dashboard', icon: LayoutDashboard },
-    { key: 'strategy_lab' as TabKey, label: 'Strategy Lab', icon: Cpu },
-    { key: 'tyre_analysis' as TabKey, label: 'Tyre Analysis', icon: Activity },
+    { key: 'strategy_lab' as TabKey, label: 'Strategy Lab', icon: Cpu, badge: 'Main' },
+    { key: 'dashboard' as TabKey, label: 'Overview', icon: LayoutDashboard },
+    { key: 'tyre_analysis' as TabKey, label: 'Tyre Wear', icon: Activity },
     { key: 'timeline' as TabKey, label: 'Race Timeline', icon: Layers },
     { key: 'explorer' as TabKey, label: 'Race Explorer', icon: Compass },
     { key: 'evaluation' as TabKey, label: 'Model Evaluation', icon: BarChart3 },
@@ -74,6 +74,11 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onSelectTab, 
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-[#E10600]' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
+                {tab.badge && (
+                  <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-red-500/20 text-red-400 border border-red-500/30 uppercase font-mono">
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             );
           })}
