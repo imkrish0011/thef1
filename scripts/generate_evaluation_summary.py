@@ -25,7 +25,7 @@ PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 MODELS_DIR = ROOT_DIR / "data" / "models"
 
 from ml.src.f1_strategy.config import CIRCUIT_DATABASE
-from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS
+from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS, normalize_team_name
 from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
@@ -698,29 +698,37 @@ def main():
                     if -10 < diff < 10:
                         fresh_tyre_pace_deltas.append(diff)
 
-    empirical_pace_delta = round(float(np.mean(fresh_tyre_pace_deltas)), 2) if fresh_tyre_pace_deltas else 1.01
-    empirical_pace_delta_med = round(float(np.median(fresh_tyre_pace_deltas)), 2) if fresh_tyre_pace_deltas else 1.26
+    empirical_pace_delta = round(float(np.mean(fresh_tyre_pace_deltas)), 2) if fresh_tyre_pace_deltas else None
+    empirical_pace_delta_med = round(float(np.median(fresh_tyre_pace_deltas)), 2) if fresh_tyre_pace_deltas else None
 
     sc_savings = [
         round(c["pit_loss_green"] - c["pit_loss_sc"], 2)
         for c in CIRCUIT_DATABASE.values()
         if "pit_loss_green" in c and "pit_loss_sc" in c
     ]
-    median_sc_saving = round(float(np.median(sc_savings)), 2) if sc_savings else 10.23
+    median_sc_saving = round(float(np.median(sc_savings)), 2) if sc_savings else None
 
     undercut_analysis = {
         "status": "CALCULATED_FROM_AUTHENTIC_TELEMETRY",
-        "provenance": "EMPIRICAL_TELEMETRY_PACE_ANALYSIS",
+        "provenance": "CROSS_STINT_TELEMETRY_PACE_ANALYSIS",
         "sample_transitions_analyzed": len(fresh_tyre_pace_deltas),
-        "undercut_effective_window_laps": "1-3 laps before rival pit stop",
+        "metric_name": "cross_stint_fresh_tyre_pace_delta",
+        "cross_stint_fresh_tyre_pace_delta_mean_s": empirical_pace_delta,
+        "cross_stint_fresh_tyre_pace_delta_median_s": empirical_pace_delta_med,
         "average_undercut_pace_delta_s": empirical_pace_delta,
         "median_undercut_pace_delta_s": empirical_pace_delta_med,
+        "undercut_effective_window_laps": "1-3 laps before rival pit stop",
         "undercut_success_rate_pct": None,
         "undercut_success_rate_note": "UNAVAILABLE (Requires multi-car live interval/gap telemetry to isolate position gains from traffic and safety cars)",
         "overcut_success_rate_pct": None,
         "overcut_success_rate_note": "UNAVAILABLE (Requires sector-by-sector track position intervals to control for clean air deltas)",
         "safety_car_pit_loss_saving_s": median_sc_saving,
-        "notes": f"Empirically derived from {len(fresh_tyre_pace_deltas)} authentic driver pit transitions. Out-lap fresh tyre advantage averages {empirical_pace_delta}s (median {empirical_pace_delta_med}s). Hardcoded success percentages removed."
+        "notes": (
+            f"Calculated from {len(fresh_tyre_pace_deltas)} authentic driver pit transitions. "
+            f"Measures pace differential between late worn-tyre stint laps and early fresh-tyre stint laps (mean: {empirical_pace_delta}s, median: {empirical_pace_delta_med}s). "
+            "METHODOLOGICAL LIMITATION: While this quantifies tyre grip recovery, it is not a controlled multi-car race undercut proof, "
+            "which requires live competitor gap tracking and traffic isolation. Actual success rates remain UNAVAILABLE."
+        )
     }
 
     # 9. Generalization Analysis & Unknown Category Encoding Rates
@@ -731,50 +739,72 @@ def main():
     unknown_rates_by_season = {}
     known_vs_unseen_errors = {}
     for s_eval in [2024, 2025, 2026]:
-        sub_s = df[df["season"] == s_eval].copy()
+        sub_s = clean_laps[clean_laps["season"] == s_eval].copy()
         if len(sub_s) > 0:
-            drv_unseen = len(sub_s[~sub_s["driver"].isin(known_drivers)])
-            tm_unseen = len(sub_s[~sub_s["team"].isin(known_teams)])
-            crct_unseen = len(sub_s[~sub_s["event_name"].isin(known_circuits)])
-            total_laps_s = len(sub_s)
+            X_s, y_s = fb.prepare_dataset(sub_s)
+            eval_aligned = sub_s.loc[X_s.index].copy()
+
+            # Canonicalize team names using season-aware normalization
+            eval_aligned["canonical_team"] = eval_aligned.apply(
+                lambda r: normalize_team_name(r.get("team"), r.get("driver"), r.get("season")),
+                axis=1
+            )
+
+            total_laps_s = len(eval_aligned)
+            known_c_mask = eval_aligned["event_name"].isin(known_circuits)
+            known_d_mask = eval_aligned["driver"].isin(known_drivers)
+            known_t_mask = eval_aligned["canonical_team"].isin(known_teams)
+
+            drv_unseen = int((~known_d_mask).sum())
+            tm_unseen = int((~known_t_mask).sum())
+            crct_unseen = int((~known_c_mask).sum())
 
             unknown_rates_by_season[str(s_eval)] = {
                 "total_laps": total_laps_s,
+                "driver_unseen_count": drv_unseen,
                 "driver_unseen_rate_pct": round(drv_unseen / total_laps_s * 100.0, 2),
+                "team_unseen_count": tm_unseen,
                 "team_unseen_rate_pct": round(tm_unseen / total_laps_s * 100.0, 2),
+                "circuit_unseen_count": crct_unseen,
                 "circuit_unseen_rate_pct": round(crct_unseen / total_laps_s * 100.0, 2),
                 "regulation_era": "ground_effect_18in" if s_eval < 2026 else "active_aero_2026",
                 "regulation_era_unseen": (s_eval >= 2026)
             }
 
-            X_s, y_s = fb.prepare_dataset(sub_s)
             preds_s = lap_model.predict(X_s[FEATURE_COLUMNS])
             abs_err_s = np.abs(preds_s - y_s)
-            sub_s["abs_err"] = abs_err_s
-
-            known_c_mask = sub_s["event_name"].isin(known_circuits)
-            known_d_mask = sub_s["driver"].isin(known_drivers)
+            eval_aligned["abs_err"] = abs_err_s
 
             known_vs_unseen_errors[str(s_eval)] = {
                 "known_circuits": {
                     "samples": int(known_c_mask.sum()),
-                    "mae_s": round(float(sub_s[known_c_mask]["abs_err"].mean()), 3) if known_c_mask.any() else None,
-                    "median_ae_s": round(float(sub_s[known_c_mask]["abs_err"].median()), 3) if known_c_mask.any() else None
+                    "mae_s": round(float(eval_aligned[known_c_mask]["abs_err"].mean()), 3) if known_c_mask.any() else None,
+                    "median_ae_s": round(float(eval_aligned[known_c_mask]["abs_err"].median()), 3) if known_c_mask.any() else None
                 },
                 "unseen_circuits": {
                     "samples": int((~known_c_mask).sum()),
-                    "mae_s": round(float(sub_s[~known_c_mask]["abs_err"].mean()), 3) if (~known_c_mask).any() else None,
-                    "median_ae_s": round(float(sub_s[~known_c_mask]["abs_err"].median()), 3) if (~known_c_mask).any() else None
+                    "mae_s": round(float(eval_aligned[~known_c_mask]["abs_err"].mean()), 3) if (~known_c_mask).any() else None,
+                    "median_ae_s": round(float(eval_aligned[~known_c_mask]["abs_err"].median()), 3) if (~known_c_mask).any() else None
                 },
                 "known_drivers": {
                     "samples": int(known_d_mask.sum()),
-                    "mae_s": round(float(sub_s[known_d_mask]["abs_err"].mean()), 3) if known_d_mask.any() else None,
-                    "median_ae_s": round(float(sub_s[known_d_mask]["abs_err"].median()), 3) if known_d_mask.any() else None
+                    "mae_s": round(float(eval_aligned[known_d_mask]["abs_err"].mean()), 3) if known_d_mask.any() else None,
+                    "median_ae_s": round(float(eval_aligned[known_d_mask]["abs_err"].median()), 3) if known_d_mask.any() else None
                 },
                 "unseen_drivers": {
                     "samples": int((~known_d_mask).sum()),
-                    "mae_s": round(float(sub_s[~known_d_mask]["abs_err"].mean()), 3) if (~known_d_mask).any() else None,
-                    "median_ae_s": round(float(sub_s[~known_d_mask]["abs_err"].median()), 3) if (~known_d_mask).any() else None
+                    "mae_s": round(float(eval_aligned[~known_d_mask]["abs_err"].mean()), 3) if (~known_d_mask).any() else None,
+                    "median_ae_s": round(float(eval_aligned[~known_d_mask]["abs_err"].median()), 3) if (~known_d_mask).any() else None
+                },
+                "known_teams": {
+                    "samples": int(known_t_mask.sum()),
+                    "mae_s": round(float(eval_aligned[known_t_mask]["abs_err"].mean()), 3) if known_t_mask.any() else None,
+                    "median_ae_s": round(float(eval_aligned[known_t_mask]["abs_err"].median()), 3) if known_t_mask.any() else None
+                },
+                "unseen_teams": {
+                    "samples": int((~known_t_mask).sum()),
+                    "mae_s": round(float(eval_aligned[~known_t_mask]["abs_err"].mean()), 3) if (~known_t_mask).any() else None,
+                    "median_ae_s": round(float(eval_aligned[~known_t_mask]["abs_err"].median()), 3) if (~known_t_mask).any() else None
                 }
             }
 

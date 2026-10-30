@@ -216,8 +216,8 @@ class LapTimeModel:
         total_race_laps = total_laps or circuit_info.get("total_laps", 57)
         event_name = circuit_info.get("event_name", circuit_info.get("name", circuit_id))
 
-        # Canonical team resolution
-        resolved_team = normalize_team_name(team, driver=driver)
+        # Canonical season-aware team resolution
+        resolved_team = normalize_team_name(team, driver=driver, season=season)
 
         # Era resolution
         resolved_era = reg_era or ("active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in"))

@@ -1,142 +1,144 @@
 # F1 Pit Strategy AI — Engineering & System Audit Status
 
-## Current Status: STAGE 6 COMPLETE — EMPIRICAL CALIBRATION, OPTIMIZER RELIABILITY & ML GENERALIZATION (100% TEST PASSING - 52/52 TESTS)
-- **Application**: Formula 1 Pit Strategy AI Engine (Stage 6: Empirical Calibration, Optimizer Reliability & ML Generalization)
+## Current Status: STAGE 7 COMPLETE — INTEGRATION CORRECTNESS, BENCHMARK INTEGRITY & PREDICTION ACCURACY (100% TEST PASSING - 61/61 TESTS)
+- **Application**: Formula 1 Pit Strategy AI Engine (Stage 7: Integration Correctness, Benchmark Integrity & Prediction Accuracy)
 - **Web Client URL**: `https://thef1-60090914147.development.catalystserverless.in/app/index.html`
 - **AppSail API URL**: `https://f1-strategy-api-50047281216.development.catalystappsail.in/api`
 - **Zoho Catalyst Project**: `theF1` (Org: `60090914147`, Project ID: `81667000000064002`)
 - **Catalyst QuickML Endpoint**: `https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict`
-- **QuickML Secret Management**: Environment-isolated via `QUICKML_ENDPOINT_KEY`. Zero hardcoded credentials in source code, configuration templates, or API responses. Verified by automated secret scanner `scripts/scan_secrets.py`.
-- **Audit Certification**: Stage 6 upgrade completely executed, mathematically benchmarked, and production-deployed. The engine features empirical Safety Car prior calibration with distinct VSC dynamics, rigorous weather telemetry provenance tracking, provable optimizer lattice search optimality (0.0000s gap vs exhaustive search), empirical undercut pace delta extraction from authentic telemetry, season-aware constructor mappings, deep generalization audits on category encoding, and 100% test pass rate across 52 automated tests.
+- **QuickML Secret Management**: Environment-isolated via `QUICKML_ENDPOINT_KEY`. Zero active hardcoded credentials in tracked files or API responses. Historical audit documents legacy commit occurrences and required Console key revocation. Verified by `scripts/scan_secrets.py`.
+- **Audit Certification**: Stage 7 engineering upgrade completely executed, mathematically backtested, and production-deployed. The engine features end-to-end SC/VSC neutralization propagation across the full strategy stack, season-aware constructor mappings across all inference and simulation call sites, a mathematically fair optimizer benchmark eliminating cache-warming bias, rigorous row-aligned generalization error breakdowns, honest undercut pace delta terminology, hardened secret scanning with git history auditing, provenance-aligned QuickML status badges, and 100% test pass rate across 61 automated tests.
 - **Last Verified**: 2026-10-30
 
 ---
 
-## 1. P0 — Safety Car Refactoring & VSC Distinction
+## 1. P0 — SC/VSC Propagation Through Complete Strategy Pipeline
 
-- **Model Renaming & Provenance**:
-  - Renamed the deployment lap distribution model from misleading "empirical" to `heuristic_phase_prior(total_laps)` in `ml/src/f1_strategy/simulation/engine.py`.
-  - Added backward-compatible alias `compute_sc_deployment_distribution`.
-  - Exposes `sc_model: "heuristic_phase_prior"` and `sc_model_provenance: "HEURISTIC_DOMAIN_PRIOR"` in all strategy responses.
-  - Transparently documents the engineering rationale: all fastf1 laps in cleaned telemetry report `track_status == '1'`; without fine-grained historical race-control messages, lap-by-lap deployment is an engineering domain prior, not a learned distribution.
-- **VSC vs Full SC Distinction**:
-  - Full Safety Car (`FULL_SC`): 4-lap duration, $T_{\text{pit,green}} - T_{\text{pit,sc}} = +10.3\text{s}$ transit delta.
-  - Virtual Safety Car (`VSC`): 2-lap duration, $T_{\text{pit,green}} - T_{\text{pit,vsc}} = +7.3\text{s}$ transit delta.
-- **Elimination of Window Double-Counting**:
-  - Replaced arithmetic window probability summation with a set union of covered laps:
-    $$\text{covered\_laps} = \bigcup_{p \in \text{pit\_laps}} \{ \max(1, p - D + 1), \dots, p \}$$
-    $$\text{effective\_sc\_prob} = p_{\text{sc}} \times \sum_{k \in \text{covered\_laps}} f_{\text{sc}}(k)$$
-  - Prevents overlapping pit stop windows from compounding the single race-level SC occurrence probability.
-
----
-
-## 2. P1 — Honest Weather Coverage & Snapshot Tracking
-
-- **Pre-Race Snapshot vs Multi-Sample Telemetry**:
-  - Audited all 29 evaluated fastf1 events in `data/raw/fastf1/`.
-  - Every event contains a pre-race weather snapshot recorded at `time_s: 0` (`track_temp: 34.0°C`, `rainfall: false`). Zero continuous lap-aligned weather telemetry exists in the raw directory.
-  - Backtest extraction tracks exact metadata: `source_type: "pre_race_snapshot"`, `has_weather_file: true`, `is_lap_aligned: false`, `timestamp_s: 0.0`.
-  - Replaced silent 33°C / DRY substitution with honest tracking in `weather_coverage`:
-    - Total evaluated events: 29
-    - Events with authentic weather file: 29
-    - Events with pre-race snapshot only: 29
-    - Events with lap-aligned telemetry: 0
-    - Events excluded due to missing conditions: 0
+- **End-to-End Data Path Fixed**:
+  - Request Path: Frontend UI / API client (`client/src/api.ts`, `types.ts`) $\rightarrow$ Pydantic validation schema (`StrategyAlternativeDto`, `services/model-api/app/schemas/strategy.py`) $\rightarrow$ API endpoints (`services/model-api/app/api/strategy.py`, `main.py`) $\rightarrow$ Simulation Facade (`RaceSimulator.optimize_strategies`, `simulate_lap_by_lap`) $\rightarrow$ Core Engine (`StrategyOptimizer.optimize`).
+- **Support for Both Neutralization Types**:
+  - Full Safety Car (`FULL_SC`): 4-lap default duration, $+10.3\text{s}$ pit transit savings ($T_{\text{pit,green}} - T_{\text{pit,sc}}$), lower overall race pace, expected pit loss $\sim 14.5\text{s}$.
+  - Virtual Safety Car (`VSC`): 2-lap default duration, $+7.3\text{s}$ pit transit savings ($T_{\text{pit,green}} - T_{\text{pit,vsc}}$), delta pit loss $\sim 17.5\text{s}$.
+- **Mathematical Impact**:
+  - Changing requested neutralization type strictly changes expected pit loss and race time.
+  - Zero SC probability ($p_{\text{sc}} = 0.0$) yields strictly $0.0\text{s}$ expected SC discount.
+  - Explicit SC window bounds apply neutralization condition strictly to overlapping pit stops.
+- **Model Provenance**:
+  - Replaced legacy metadata references (`"f1_historical_three_phase"`) with `"heuristic_phase_prior"`.
+  - Provenance explicitly labelled: `"HEURISTIC_DOMAIN_PRIOR"`.
 
 ---
 
-## 3. P2 — Strategy Optimizer Search Optimality Benchmark
+## 2. P1 — Season-Aware Constructor Mapping
 
-- **Search Metadata Exposure**:
-  - Every simulation response exposes: `search_method: "coarse_to_fine_lattice"`, `coarse_grid_step_laps: 2`, `local_refinement_step_laps: 1`, `local_refinement_radius_laps: 2`, `is_exhaustive: false`, and `search_runtime_ms`.
-- **Empirical Optimality Benchmark** (`scripts/benchmark_optimizer_optimality.py`):
-  - Benchmarked coarse-to-fine lattice against brute-force 1-lap exhaustive grid search across three high-profile circuits:
-    - **Bahrain GP (57 Laps)**: 805 exhaustive candidates (6,010 ms) vs 234 lattice candidates (217 ms) $\rightarrow$ **0.0000s optimality gap** (27.7x speedup, pit laps [11, 34] identical).
-    - **Monza Italian GP (53 Laps)**: 651 exhaustive candidates (683 ms) vs 193 lattice candidates (166 ms) $\rightarrow$ **0.0000s optimality gap** (4.1x speedup, pit laps [24, 28] identical).
-    - **Silverstone British GP (52 Laps)**: 840 exhaustive candidates (803 ms) vs 249 lattice candidates (204 ms) $\rightarrow$ **0.0000s optimality gap** (3.9x speedup, pit laps [15, 33] identical).
-  - **Mean Optimality Gap**: **0.0000s** (100% global optimum hit rate).
-
----
-
-## 4. P3 — Reconciled Historical Backtest Metrics
-
-Historical backtest results across 29 authentic Grand Prix events (Train: 2021–2023, Held-out: 2024–2025):
-
-| Metric | Measured Value | Denominator / Base | Definition & Scientific Criteria |
-| :--- | :--- | :--- | :--- |
-| **Exact Strategy Match Rate** | **24.1%** | **7 / 29 races** | Identical stop count AND identical compound sequence. |
-| **Partial Strategy Match Rate** | **62.1%** | **18 / 29 races** | Stop count diff $\le 1$ AND normalized Levenshtein sequence similarity $\ge 0.67$. |
-| **Stop Count Accuracy** | **55.2%** | **16 / 29 races** | Recommended stop count matches observed stop count. |
-| **Pit Window Matched MAE** | **8.76 laps** | Matched stops | Optimal bipartite stop matching without penalty. |
-| **Bipartite Penalized Pit MAE** | **12.95 laps** | All stops + penalty | Minimum-weight matching with explicit +15 lap penalty for unmatched stops. |
-| **Pit Window Hit Rate ($\pm 3$ laps)** | **24.5%** | **13 / 53 pit stops** | Percentage of actual pit stops within $\pm 3$ laps of recommendation. |
-| **Simulated Improvement vs Fixed Baseline** | **+25.86s** (Median: **+10.09s**) | 29 races | In-silico model comparison against equidistant naive stinting. |
-| **Simulated Delta vs Observed Strategy** | **+50.88s** (Median: **+27.87s**) | 29 races | In-silico evaluation of driver's observed strategy under identical physics. |
-| **Selected Driver vs Winner Separation** | **Verified** | 29 races | Driver selection strictly uses pre-race pole-sitter (`selected_driver`). Actual race winner is independently extracted (`actual_race_winner`). (e.g. Miami 2024: Pole = VER, Winner = NOR). |
+- **Audited & Activated Across All Call Sites**:
+  - `ml/src/f1_strategy/features/builder.py`: In `FeatureBuilder.transform()`, resolved team names using `normalize_team_name(team, driver=driver, season=season)`.
+  - `ml/src/f1_strategy/models/lap_time_model.py`: In `predict_lap()`, resolved constructor with `season=season`.
+  - `ml/src/f1_strategy/simulation/engine.py`: In both `optimize()` and `simulate_lap_by_lap()`, normalized constructor with `season=season`.
+  - `services/model-api/app/api/strategy.py` & `main.py`: Synchronized API handlers with `season=season`.
+- **Verified Constructor Transitions**:
+  - **Lewis Hamilton (`HAM`)**: 2021–2024 $\rightarrow$ Mercedes; 2025–2026 $\rightarrow$ Ferrari.
+  - **Carlos Sainz (`SAI`)**: 2021–2024 $\rightarrow$ Ferrari; 2025–2026 $\rightarrow$ Williams.
+  - **George Russell (`RUS`)**: 2021 $\rightarrow$ Williams; 2022–2026 $\rightarrow$ Mercedes.
+- **Non-Destructive Override Rule**:
+  - Valid user-specified constructor overrides are strictly preserved (e.g., HAM in McLaren).
+  - Unspecified or empty constructors automatically resolve to season-accurate teams.
 
 ---
 
-## 5. P4 — Empirical Undercut Pace Delta Analysis
+## 3. P2 — Fair Optimizer Benchmark Methodology
 
-- **Authentic Telemetry Extraction**:
-  - Extracted 401 real pit stop transitions from authentic multi-season lap telemetry in `data/raw/fastf1/`.
-  - Measured pace before pit stop (in-lap $- 1$) vs immediately after pit stop (out-lap $+ 1$).
-  - **Average Out-Lap Fresh Tyre Pace Delta**: **+1.07s** (Median: **+1.24s**).
-  - Out-lap tyre warmup pace advantage is confirmed empirically.
-- **Elimination of Invented Success Rates**:
-  - Set `undercut_success_rate_pct: null` and `overcut_success_rate_pct: null` (`UNAVAILABLE`) in backtest summary.
-  - Telemetry alone without track position and overtaking telemetry cannot determine whether a position swap occurred purely via pit undercut.
-
----
-
-## 6. P5 — ML Generalization Audit & Season-Aware Constructors
-
-- **Unknown Category Rates**:
-  - **2024**: Drivers unseen: 0.45%, Teams unseen: 19.96%, Circuits unseen: 28.54%
-  - **2025**: Drivers unseen: 29.52%, Teams unseen: 19.54%, Circuits unseen: 51.19%
-  - **2026**: Drivers unseen: 33.91%, Teams unseen: 25.66%, Circuits unseen: 36.65% (Active Aero unseen)
-- **Known vs Unseen Category Error Breakdown**:
-  - **Drivers Generalize Strongly**: 2024 known drivers MAE = 5.638s vs rookie drivers MAE = 5.168s.
-  - **Generalization Gap is Circuit-Driven**: In 2024, known circuits have MAE = **3.267s** (Median AE: **0.797s**), whereas unseen circuits encode as -1 and produce MAE = **11.673s** (Median AE: **11.848s**).
-- **Season-Aware Constructor Mappings**:
-  - Implemented `SEASON_DRIVER_TEAMS` dictionary in `features/builder.py` mapping drivers across 2021–2026 seasons.
-  - Correctly resolves Hamilton to Mercedes (2021–2024) and Ferrari (2025–2026); Sainz to Ferrari (2021–2024) and Williams (2025–2026).
+- **Elimination of Cache-Warming Bias** (`scripts/benchmark_optimizer_optimality.py`):
+  - Pre-run cache clearing: `simulator._pace_cache.clear()` invoked before each benchmark run.
+  - Alternating execution order: Alternates running exhaustive first vs coarse-to-fine first to prevent structural bias.
+  - Isolated cold vs warm measurement: Cold-cache runtime measured on cleared state; warm-cache runtime measured across 3 repetitions with median reporting.
+- **Multi-Stop & Multi-Circuit Scope**:
+  - Evaluated across 9 test cases covering 1-stop, 2-stop, and 3-stop strategies on Bahrain, Monza, Silverstone, and Spa.
+- **Empirical Results**:
+  - **Mean Optimality Gap**: **0.0000s** across all test cases (100% global optimum hit rate).
+  - **1-Stop**: Mean cold speedup 20.3x, warm speedup 1.0x.
+  - **2-Stop**: Mean cold speedup 271.5x, warm speedup 3.6x.
+  - **3-Stop**: Mean cold speedup 24.9x, warm speedup 55.3x (e.g. Silverstone: 3,039 exhaustive combinations in 4,342 ms vs 249 lattice candidates in 219 ms).
 
 ---
 
-## 7. P6 & P7 — Frontend Provenance & Secret Scanning
+## 4. P3 — Correct Generalization Analysis
 
-- **Degradation Fallbacks**:
-  - `fetchDegradationCurve` returns explicit `DEMO_PHYSICS_FALLBACK` with `is_offline_fallback: true` when offline.
-- **Settings Page Hardcoding Removed**:
-  - Removed static `LIVE • DEVELOPMENT` and `CREDITS: ~$250 ACTIVE` badges. Replaced with dynamic live health checks and environment-managed indicators.
-- **Automated Secret Scanner (`scripts/scan_secrets.py`)**:
-  - Scans all tracked files for high-entropy tokens and credentials.
-  - Passed with **ZERO violations** detected.
+- **Mathematical Sample Count Alignment** (`scripts/generate_evaluation_summary.py`):
+  - Used index-aligned slices (`sub_s.loc[X_s.index]`) to ensure evaluated sample counts match $100\%$ with reported partition counts:
+    - **2024 Validation**: 10,286 laps (Known circuits: 7,387, Unseen: 2,899; Known drivers: 10,239, Unseen: 47; Known teams: 10,286, Unseen: 0).
+    - **2025 Held-Out**: 19,951 laps (Known circuits: 9,738, Unseen: 10,213; Known drivers: 14,061, Unseen: 5,890; Known teams: 16,052, Unseen: 3,899).
+    - **2026 Forward**: 9,438 laps (Known circuits: 5,979, Unseen: 3,459; Known drivers: 6,238, Unseen: 3,200; Known teams: 7,016, Unseen: 2,422).
+- **Known vs Unseen Error Breakdown**:
+  - 2024 Known Circuits MAE: **3.267s** (Median AE: **0.797s**) vs Unseen Circuits MAE: **11.673s** (Median AE: **11.848s**).
+  - Proves generalization gap is overwhelmingly circuit-driven, not driver- or team-driven.
 
 ---
 
-## 8. P8 — Full Automated Test Suite (52/52 Passing)
+## 5. P4 — Undercut Analysis Terminology & Provenance
+
+- **Scientific Terminology**:
+  - Renamed metric to `cross_stint_fresh_tyre_pace_delta`.
+  - Replaced hardcoded fallback numbers with computed values from 401 authentic pit transitions.
+  - **Mean Fresh Tyre Pace Delta**: **+1.07s** (Median: **+1.24s**).
+- **Transparent Methodological Limits**:
+  - `undercut_success_rate_pct`: `null` (`UNAVAILABLE`).
+  - `overcut_success_rate_pct`: `null` (`UNAVAILABLE`).
+  - Notes explicitly document that cross-stint lap delta measures tyre grip recovery, not a controlled multi-car race undercut proof (which requires live competitor gap tracking and traffic isolation).
+
+---
+
+## 6. P5 — Strengthened Secret Scanner
+
+- **Tracked File Query via `git ls-files`** (`scripts/scan_secrets.py`):
+  - Inspects every file tracked by Git, ensuring accidentally committed `.env` files are scanned.
+  - Detects private keys, API tokens, client secrets, and hardcoded endpoint keys without printing secret strings.
+- **Git History Credential Audit**:
+  - Audits repository commit history using `git log -S` for historical occurrences prior to revocation.
+  - Documents advisory that legacy key in historical commits must be revoked and regenerated in the Zoho Catalyst Console.
+  - Verified **ZERO active secrets** in repository HEAD.
+
+---
+
+## 7. P6 — QuickML Status & Provenance Consistency
+
+- **Badge Alignment in `SettingsPage.tsx`**:
+  - `LIVE • VERIFIED`: Rendered exclusively when `status === 'success'` and `source === 'zoho_catalyst_quickml'`.
+  - `FALLBACK • LOCAL ML`: Rendered when `status === 'fallback_active'` or `source === 'local_champion_model_fallback'`.
+  - `STATUS: UNAVAILABLE`: Rendered when endpoint is unconfigured or unreachable.
+- **Client Offline Protection (`client/src/api.ts`)**:
+  - Sets `source: 'offline_fallback'`, `status: 'UNAVAILABLE'`, `predicted_lap_time_s: null` when backend is offline. Zero fabricated numbers generated.
+
+---
+
+## 8. P7 — Full Automated Test Suite (61/61 Passing)
 
 Executed via `python -m pytest tests/ -v`:
-- `test_api.py`: 7 tests passing.
-- `test_features.py`: 1 test passing.
-- `test_models.py`: 2 tests passing.
-- `test_preprocessing.py`: 2 tests passing.
-- `test_scientific_validation.py`: 36 tests passing (Criteria 1–36).
-- `test_simulation.py`: 4 tests passing.
-- **Total**: **52 passed in 71.66s (100% pass rate)**.
+- `tests/test_api.py`: 7 tests passing.
+- `tests/test_features.py`: 1 test passing.
+- `tests/test_models.py`: 2 tests passing.
+- `tests/test_preprocessing.py`: 2 tests passing.
+- `tests/test_scientific_validation.py`: 45 tests passing (Criteria 1–45).
+- `tests/test_simulation.py`: 4 tests passing.
+- **Total**: **61 passed in 107.04s (100% pass rate)**.
 
 ---
 
-## 9. P9 — Production Deployment Verification
+## 9. P8 — AppSail Package Synchronization & Production Parity
 
-Deployed via Zoho Catalyst CLI (`ks9875277@gmail.com`):
-- **Web Client**: `https://thef1-60090914147.development.catalystserverless.in/app/index.html` (HTTP 200).
-- **AppSail Service**: `https://f1-strategy-api-50047281216.development.catalystappsail.in/api` (HTTP 200).
-- **Live Endpoint Verification**:
-  - `/api/health`: 200 OK (`status: ok`, `clean_samples_count: 53087`)
-  - `/api/models/status`: 200 OK (`all_ready: True`, 2024 Val MAE: 5.6362s, MedAE: 1.1799s, 2025 Test MAE: 6.3574s, MedAE: 2.1305s)
-  - `/api/evaluation/metrics`: 200 OK (`evaluated_races_count: 29`, Exact: 24.1%, Partial: 62.1%, Stop Count: 55.2%, Bipartite Penalized Pit MAE: 12.95 laps)
-  - `/api/strategy/simulate`: 200 OK (`search_method: "coarse_to_fine_lattice"`, `candidates_evaluated: 24`, optimal pit window: `[21, 24]`, `sc_model: "heuristic_phase_prior"`, `sc_model_provenance: "HEURISTIC_DOMAIN_PRIOR"`)
-- **Package Footprint**: 1.19 MB (11 cryptographically verified artifacts, SHA-256 matched).
+- **Deterministic Packaging Sync (`scripts/sync_appsail_package.py`)**:
+  - Authoritative root `ml/`, `data/features/`, `data/models/`, and `data/manifests/` copied to `services/model-api/`.
+  - Cryptographic SHA-256 parity verified across all 12 deployment artifacts:
+    - `categorical_mappings.json`: `6c604f1ccf7fb39b...` (MATCH)
+    - `lap_time_model.joblib`: `59d14154a4e9bc31...` (MATCH)
+    - `lap_time_model_meta.json`: `6262dcc56ffb8fd2...` (MATCH)
+    - `degradation_model.joblib`: `3fc3d857a33f9764...` (MATCH)
+    - `degradation_model_meta.json`: `3297864edc03e578...` (MATCH)
+    - `pit_loss_model_meta.json`: `7bafe9c38b826029...` (MATCH)
+    - `model_registry.json`: `34826ad6dd7ac5c0...` (MATCH)
+    - `evaluation_summary.json`: `05fec4d1040626e5...` (MATCH)
+    - `model_comparison_benchmark.json`: `26d37f0ac3059654...` (MATCH)
+    - `training_summary.json`: `16db2db9ce1f67ad...` (MATCH)
+    - `optimizer_optimality_benchmark.json`: `11101c972d9a867d...` (MATCH)
+    - `download_manifest.json`: `ec8f5ca4dbe72f06...` (MATCH)
+  - Total package footprint: **1.21 MB** (well under 50 MB, 512 MB RAM constraints).

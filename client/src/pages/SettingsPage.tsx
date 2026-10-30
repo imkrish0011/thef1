@@ -197,13 +197,17 @@ export const SettingsPage: React.FC = () => {
                   <p className="text-xs text-slate-400">Cloud AutoML Pipeline (Project ID: 81667000000064002)</p>
                 </div>
               </div>
-              {quickMLResult?.source === 'catalyst_quickml' ? (
+              {(quickMLResult?.source === 'catalyst_quickml' || quickMLResult?.source === 'zoho_catalyst_quickml') && quickMLResult?.status === 'success' ? (
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/30 font-mono">
                   LIVE • VERIFIED
                 </span>
-              ) : quickMLResult?.status === 'fallback_active' ? (
+              ) : quickMLResult?.status === 'fallback_active' || quickMLResult?.source === 'local_champion_model_fallback' ? (
                 <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold border border-amber-500/30 font-mono">
                   FALLBACK • LOCAL ML
+                </span>
+              ) : quickMLResult?.status === 'UNAVAILABLE' ? (
+                <span className="px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 text-xs font-bold border border-red-500/30 font-mono">
+                  STATUS: UNAVAILABLE
                 </span>
               ) : (
                 <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-400 text-xs font-bold border border-slate-500/30 font-mono">

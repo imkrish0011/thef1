@@ -37,6 +37,7 @@ class StrategyAlternativeDto(BaseModel):
     local_refinement_radius_laps: Optional[int] = 2
     is_exhaustive: Optional[bool] = False
     search_runtime_ms: Optional[float] = None
+    sc_type: Optional[str] = "FULL_SC"
 
 class SimulateRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
@@ -78,6 +79,7 @@ class SimulateResponse(BaseModel):
     local_refinement_radius_laps: Optional[int] = None
     is_exhaustive: Optional[bool] = False
     search_runtime_ms: Optional[float] = None
+    sc_type: Optional[str] = "FULL_SC"
     sc_model: Optional[str] = "heuristic_phase_prior"
     sc_model_provenance: Optional[str] = "HEURISTIC_DOMAIN_PRIOR"
     sc_type: Optional[str] = "FULL_SC"

@@ -39,7 +39,8 @@ def simulate_strategy(req: SimulateRequest):
         reg_era = "turbo_hybrid_13in"
 
     from ml.src.f1_strategy.features.builder import normalize_team_name
-    resolved_team = normalize_team_name(req.team, req.driver)
+    resolved_team = normalize_team_name(req.team, req.driver, season=season)
+    sc_type = getattr(req, "sc_type", "FULL_SC") or "FULL_SC"
 
     try:
         ranked_strategies = simulator.optimize_strategies(
@@ -57,7 +58,8 @@ def simulate_strategy(req: SimulateRequest):
             traffic_penalty=req.traffic_penalty,
             sc_start_lap=req.sc_start_lap,
             sc_end_lap=req.sc_end_lap,
-            sc_duration_laps=req.sc_duration_laps
+            sc_duration_laps=req.sc_duration_laps,
+            sc_type=sc_type
         )
 
         if not ranked_strategies:

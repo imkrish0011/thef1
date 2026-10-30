@@ -857,7 +857,7 @@ def test_35_secret_scanner_zero_violations():
     import subprocess
     res = subprocess.run([sys.executable, str(ROOT_DIR / "scripts" / "scan_secrets.py")], capture_output=True, text=True)
     assert res.returncode == 0, f"Secret scanner failed:\n{res.stdout}\n{res.stderr}"
-    assert "Zero secrets or credentials detected" in res.stdout
+    assert "Zero secrets or credentials detected" in res.stdout or "Zero active secrets" in res.stdout
 
 
 # Criterion 36: Evaluation summary metrics are internally consistent and matched
@@ -882,3 +882,242 @@ def test_36_evaluation_summary_metrics_consistency():
     assert strat["negative_savings_preserved"] is True
     # Simulated savings clearly labeled as simulation
     assert "simulation" in strat["counterfactual_method"].lower() or "simulated" in strat["counterfactual_method"].lower()
+
+
+# Criterion 37: SC/VSC neutralization propagation across simulation and API
+def test_37_sc_vsc_neutralization_propagation():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=20, start_lap=1, end_lap=20),
+        StintPlan(compound="HARD", laps=37, start_lap=21, end_lap=57)
+    ]
+
+    # Full SC simulation
+    t_full, _, meta_full = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.8,
+        sc_type="FULL_SC"
+    )
+
+    # VSC simulation
+    t_vsc, _, meta_vsc = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.8,
+        sc_type="VSC"
+    )
+
+    assert meta_full["sc_type"] == "FULL_SC"
+    assert meta_vsc["sc_type"] == "VSC"
+    assert meta_full["pit_loss_sc_s"] == pytest.approx(14.5, abs=0.5)
+    assert meta_vsc["pit_loss_vsc_s"] == pytest.approx(17.5, abs=0.5)
+    assert (meta_full["pit_loss_green_s"] - meta_full["pit_loss_sc_s"]) == pytest.approx(10.3, abs=0.5)
+    assert (meta_vsc["pit_loss_green_s"] - meta_vsc["pit_loss_vsc_s"]) == pytest.approx(7.3, abs=0.5)
+    # Expected discount under Full SC is greater than VSC
+    assert meta_full["expected_sc_discount_s"] > meta_vsc["expected_sc_discount_s"]
+    # Total race time reflects greater pit-loss savings under Full SC
+    assert t_full < t_vsc
+
+    # Optimizer propagation
+    opts_full = sim.optimize_strategies(
+        circuit_id="bahrain",
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.8,
+        sc_type="FULL_SC"
+    )
+    opts_vsc = sim.optimize_strategies(
+        circuit_id="bahrain",
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.8,
+        sc_type="VSC"
+    )
+    assert opts_full[0]["sc_type"] == "FULL_SC"
+    assert opts_vsc[0]["sc_type"] == "VSC"
+
+
+# Criterion 38: Zero SC probability yields zero expected SC discount
+def test_38_zero_sc_probability_zero_discount():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=20, start_lap=1, end_lap=20),
+        StintPlan(compound="HARD", laps=37, start_lap=21, end_lap=57)
+    ]
+    _, _, meta_zero = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.0
+    )
+    assert meta_zero["expected_sc_discount_s"] == 0.0
+    assert meta_zero["sc_probability"] == 0.0
+
+
+# Criterion 39: Explicit SC window applies pit-loss condition strictly to overlapping stops
+def test_39_explicit_sc_window_pit_condition():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=15, start_lap=1, end_lap=15),
+        StintPlan(compound="HARD", laps=20, start_lap=16, end_lap=35),
+        StintPlan(compound="HARD", laps=22, start_lap=36, end_lap=57)
+    ]
+
+    # Explicit VSC between lap 14 and 17 (Stop 1 is lap 15 -> inside; Stop 2 is lap 35 -> outside)
+    _, records, meta = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_type="VSC",
+        sc_start_lap=14,
+        sc_end_lap=17
+    )
+    pit_stops = [r for r in records if r["is_pit_stop"]]
+    assert len(pit_stops) == 2
+    assert pit_stops[0]["pit_condition"] == "VSC"
+    assert pit_stops[0]["pit_time_s"] == meta["pit_loss_vsc_s"]
+    assert pit_stops[1]["pit_condition"] == "GREEN"
+    assert pit_stops[1]["pit_time_s"] == meta["pit_loss_green_s"]
+
+
+# Criterion 40: Season-aware constructor mapping and feature encoding
+def test_40_season_aware_constructor_mappings_all():
+    from ml.src.f1_strategy.features.builder import FeatureBuilder, resolve_driver_team, normalize_team_name
+
+    # HAM: 2024=Mercedes, 2025=Ferrari, 2026=Ferrari
+    assert resolve_driver_team("HAM", 2024) == "Mercedes"
+    assert resolve_driver_team("HAM", 2025) == "Ferrari"
+    assert resolve_driver_team("HAM", 2026) == "Ferrari"
+
+    # SAI: 2024=Ferrari, 2025=Williams, 2026=Williams
+    assert resolve_driver_team("SAI", 2024) == "Ferrari"
+    assert resolve_driver_team("SAI", 2025) == "Williams"
+    assert resolve_driver_team("SAI", 2026) == "Williams"
+
+    # RUS: 2021=Williams, 2022=Mercedes, 2025=Mercedes
+    assert resolve_driver_team("RUS", 2021) == "Williams"
+    assert resolve_driver_team("RUS", 2022) == "Mercedes"
+
+    # Explicit user team override must not be wiped out
+    assert normalize_team_name("McLaren", "HAM", 2025) == "McLaren"
+    # Unspecified or empty team resolves to season-aware team
+    assert normalize_team_name(None, "HAM", 2025) == "Ferrari"
+    assert normalize_team_name("", "SAI", 2025) == "Williams"
+
+    # Encoded category mapping check
+    fb = FeatureBuilder()
+    row_ham_2025 = {"driver": "HAM", "team": None, "season": 2025, "circuit": "bahrain", "compound": "MEDIUM", "tyre_life": 10, "lap_number": 15, "stint": 1, "track_status": "1", "clean_pace_rolling": 93.0, "reg_era": "ground_effect_18in"}
+    encoded = fb.transform(pd.DataFrame([row_ham_2025]))
+    # Team encoded index should match Ferrari's index
+    ferrari_idx = fb.mappings["team"]["Ferrari"]
+    assert encoded["team_encoded"].iloc[0] == ferrari_idx
+
+
+# Criterion 41: Optimizer benchmark methodology fairness (cold vs warm, alternating, no bias)
+def test_41_optimizer_benchmark_cache_fairness():
+    bench_file = MODELS_DIR / "optimizer_optimality_benchmark.json"
+    assert bench_file.exists(), "Benchmark artifact missing."
+    with open(bench_file, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    assert "mean_optimality_gap_s" in data
+    assert data["mean_optimality_gap_s"] == 0.0
+    assert data["test_cases_count"] >= 9
+
+    # Check 1-stop, 2-stop, and 3-stop present
+    search_types = " ".join([c["search_type"] for c in data["results"]])
+    assert "1-Stop" in search_types and "2-Stop" in search_types and "3-Stop" in search_types
+
+    for case in data["results"]:
+        assert "exhaustive" in case
+        assert "coarse_to_fine" in case
+        assert case["exhaustive"]["cold_runtime_ms"] > 0
+        assert case["coarse_to_fine"]["warm_runtime_median_ms"] > 0
+        assert case["optimality_gap_s"] == pytest.approx(0.0, abs=0.01)
+
+    assert "methodology" in data
+    cache_mitigation = data["methodology"].get("cache_fairness_controls", "")
+    assert "alternate" in cache_mitigation.lower() or "clear" in cache_mitigation.lower()
+
+
+# Criterion 42: Generalization analysis with aligned sample counts and known vs unseen error
+def test_42_generalization_analysis_aligned_samples():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    assert summary_path.exists()
+    with open(summary_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    gen = data.get("generalization_analysis", {})
+    assert "performance_by_known_vs_unseen_categories" in gen
+    known_unseen = gen["performance_by_known_vs_unseen_categories"]
+
+    for season in ["2024", "2025", "2026"]:
+        assert season in known_unseen
+        s_data = known_unseen[season]
+        s_rates = gen["unknown_category_rates_by_season"][season]
+        total_eval = s_rates["total_laps"]
+
+        # Known vs unseen teams
+        kt = s_data["known_teams"]["samples"]
+        ut = s_data["unseen_teams"]["samples"]
+        assert kt + ut == total_eval, f"Season {season}: {kt} + {ut} != {total_eval}"
+
+        # Known vs unseen drivers
+        kd = s_data["known_drivers"]["samples"]
+        ud = s_data["unseen_drivers"]["samples"]
+        assert kd + ud == total_eval, f"Season {season}: {kd} + {ud} != {total_eval}"
+
+
+# Criterion 43: Undercut analysis terminology and UNAVAILABLE success rates
+def test_43_undercut_analysis_terminology():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    with open(summary_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    undercut = data.get("strategy_backtest_alignment", {}).get("undercut_analysis", {})
+    assert undercut.get("metric_name") == "cross_stint_fresh_tyre_pace_delta"
+    assert "cross_stint_fresh_tyre_pace_delta_mean_s" in undercut
+    assert "cross_stint_fresh_tyre_pace_delta_median_s" in undercut
+    assert undercut.get("undercut_success_rate_pct") is None
+    assert undercut.get("overcut_success_rate_pct") is None
+    assert "METHODOLOGICAL LIMITATION" in undercut.get("notes", "")
+
+
+# Criterion 44: Secret scanner with Git history audit and HEAD purity
+def test_44_secret_scanner_git_history_audit():
+    import subprocess
+    res = subprocess.run([sys.executable, str(ROOT_DIR / "scripts" / "scan_secrets.py")], capture_output=True, text=True)
+    assert res.returncode == 0
+    assert "Zero secrets or credentials detected across all tracked files" in res.stdout
+    assert "Auditing Git history for historical credential occurrences" in res.stdout
+
+
+# Criterion 45: QuickML provenance consistency between cloud and local fallback
+def test_45_quickml_provenance_consistency():
+    import os
+    client = TestClient(fastapi_app)
+    orig = os.environ.pop("QUICKML_ENDPOINT_KEY", None)
+    try:
+        res = client.post("/api/predict/quickml", json={
+            "driver": "VER",
+            "team": "Red Bull",
+            "compound": "MEDIUM",
+            "tyre_life": 12,
+            "lap_number": 20
+        })
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "fallback_active"
+        assert data["source"] == "local_champion_model_fallback"
+        assert data["source"] != "zoho_catalyst_quickml"
+    finally:
+        if orig:
+            os.environ["QUICKML_ENDPOINT_KEY"] = orig
+

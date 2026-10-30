@@ -74,6 +74,7 @@ class StrategyCandidate:
     local_refinement_radius_laps: int = 2
     is_exhaustive: bool = False
     search_runtime_ms: float = 0.0
+    sc_type: Optional[str] = "FULL_SC"
 
 
 def format_seconds(seconds: float) -> str:
@@ -253,7 +254,8 @@ class StrategyOptimizer:
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
         sc_end_lap: Optional[int] = None,
-        sc_duration_laps: Optional[int] = None
+        sc_duration_laps: Optional[int] = None,
+        sc_type: str = "FULL_SC"
     ) -> List[Dict[str, Any]]:
         """Evaluate candidate 1-stop, 2-stop, and 3-stop strategies dynamically.
         Ranks purely by minimum simulated race time with zero hardcoded favoritism.
@@ -265,8 +267,8 @@ class StrategyOptimizer:
         compounds = available_compounds or (["SOFT", "MEDIUM", "HARD"] if weather.upper() in ("DRY", "CLEAR") else ["INTERMEDIATE", "WET"])
 
         # Normalize team, season, and regulation era
-        team = normalize_team_name(team, driver)
         season = season or 2024
+        team = normalize_team_name(team, driver, season=season)
         if reg_era is None:
             reg_era = "active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in")
 
@@ -322,7 +324,8 @@ class StrategyOptimizer:
                     traffic_penalty=traffic_penalty,
                     sc_start_lap=sc_start_lap,
                     sc_end_lap=sc_end_lap,
-                    sc_duration_laps=sc_duration_laps
+                    sc_duration_laps=sc_duration_laps,
+                    sc_type=sc_type
                 )
                 if sim_time < best_1stop_time:
                     best_1stop_time = sim_time
@@ -366,7 +369,8 @@ class StrategyOptimizer:
                     local_refinement_step_laps=1,
                     local_refinement_radius_laps=0,
                     is_exhaustive=True,
-                    search_runtime_ms=0.0
+                    search_runtime_ms=0.0,
+                    sc_type=sc_type
                 ))
 
         # -------------------------------------------------------------
@@ -422,7 +426,8 @@ class StrategyOptimizer:
                             traffic_penalty=traffic_penalty,
                             sc_start_lap=sc_start_lap,
                             sc_end_lap=sc_end_lap,
-                            sc_duration_laps=sc_duration_laps
+                            sc_duration_laps=sc_duration_laps,
+                            sc_type=sc_type
                         )
                         if time_2s < best_2stop_time:
                             best_2stop_time = time_2s
@@ -462,7 +467,8 @@ class StrategyOptimizer:
                                 traffic_penalty=traffic_penalty,
                                 sc_start_lap=sc_start_lap,
                                 sc_end_lap=sc_end_lap,
-                                sc_duration_laps=sc_duration_laps
+                                sc_duration_laps=sc_duration_laps,
+                                sc_type=sc_type
                             )
                             if time_2s < best_2stop_time:
                                 best_2stop_time = time_2s
@@ -506,7 +512,8 @@ class StrategyOptimizer:
                         local_refinement_step_laps=1,
                         local_refinement_radius_laps=2,
                         is_exhaustive=False,
-                        search_runtime_ms=0.0
+                        search_runtime_ms=0.0,
+                        sc_type=sc_type
                     ))
 
         # -------------------------------------------------------------
@@ -591,7 +598,8 @@ class StrategyOptimizer:
                                 traffic_penalty=traffic_penalty,
                                 sc_start_lap=sc_start_lap,
                                 sc_end_lap=sc_end_lap,
-                                sc_duration_laps=sc_duration_laps
+                                sc_duration_laps=sc_duration_laps,
+                                sc_type=sc_type
                             )
                             if time_3s < best_3stop_time:
                                 best_3stop_time = time_3s
@@ -638,7 +646,8 @@ class StrategyOptimizer:
                                     traffic_penalty=traffic_penalty,
                                     sc_start_lap=sc_start_lap,
                                     sc_end_lap=sc_end_lap,
-                                    sc_duration_laps=sc_duration_laps
+                                    sc_duration_laps=sc_duration_laps,
+                                    sc_type=sc_type
                                 )
                                 if time_3s < best_3stop_time:
                                     best_3stop_time = time_3s
@@ -677,7 +686,8 @@ class StrategyOptimizer:
                         local_refinement_step_laps=1,
                         local_refinement_radius_laps=1,
                         is_exhaustive=False,
-                        search_runtime_ms=0.0
+                        search_runtime_ms=0.0,
+                        sc_type=sc_type
                     ))
 
         # -------------------------------------------------------------
@@ -755,8 +765,8 @@ class RaceSimulator:
         fallback_base = circ.get("base_laptime", 90.0)
 
         # Normalize team, season, and regulation era
-        team = normalize_team_name(team, driver)
         season = season or 2024
+        team = normalize_team_name(team, driver, season=season)
         if reg_era is None:
             reg_era = "active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in")
 
@@ -772,6 +782,7 @@ class RaceSimulator:
         pit_neutral = pit_vsc if is_vsc else pit_sc
         neutral_info = pit_vsc_info if is_vsc else pit_sc_info
         neutral_cond = "VSC" if is_vsc else "SC"
+        sc_type_norm = "VSC" if is_vsc else "FULL_SC"
         delta_neutral = max(0.0, pit_green - pit_neutral)
 
         raw_total_time = 0.0
@@ -863,7 +874,7 @@ class RaceSimulator:
 
                 # Pit stop check at end of stint (except final stint)
                 is_pit_lap = (stint_lap == stint.laps and stint_idx < len(stints) - 1)
-                dur = sc_duration_laps or 4
+                dur = sc_duration_laps if sc_duration_laps is not None else (2 if is_vsc else 4)
                 if is_pit_lap:
                     # Check if pit stop falls within explicit active Safety Car period
                     sc_active = False
@@ -913,7 +924,7 @@ class RaceSimulator:
             planned_pit_laps.append(cum_lap)
 
         stops_count = len(planned_pit_laps)
-        dur = sc_duration_laps or 4
+        dur = sc_duration_laps if sc_duration_laps is not None else (2 if is_vsc else 4)
 
         # Explicit vs Probabilistic Safety Car Calculation
         if sc_start_lap is not None:
@@ -965,18 +976,16 @@ class RaceSimulator:
             "sc_scenario_time_s": round(sc_scenario_time, 3),
             "sc_probability": sc_probability,
             "sc_duration_laps": dur,
-            "sc_type": neutral_cond,
+            "sc_type": sc_type_norm,
             "sc_model": "heuristic_phase_prior",
             "sc_model_provenance": "HEURISTIC_DOMAIN_PRIOR",
             "sc_overlap_probability": round(overlap_prob, 4),
             "pit_saving_per_stop_s": round(delta_neutral, 2),
-            "pit_loss_green_s": pit_green,
-            "pit_loss_sc_s": pit_sc,
-            "pit_loss_vsc_s": pit_vsc,
-            "sc_calculation_mode": sc_calc_mode,
-            "sc_deployment_distribution": "f1_historical_three_phase",
             "pit_loss_green_s": round(pit_green, 2),
             "pit_loss_sc_s": round(pit_sc, 2),
+            "pit_loss_vsc_s": round(pit_vsc, 2),
+            "sc_calculation_mode": sc_calc_mode,
+            "sc_deployment_distribution": "heuristic_phase_prior",
             "blanket_sc_discount_eliminated": True
         }
 
@@ -1003,7 +1012,8 @@ class RaceSimulator:
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
         sc_end_lap: Optional[int] = None,
-        sc_duration_laps: Optional[int] = None
+        sc_duration_laps: Optional[int] = None,
+        sc_type: str = "FULL_SC"
     ) -> List[Dict[str, Any]]:
         """Delegate strategy optimization to StrategyOptimizer."""
         return self.optimizer.optimize(
@@ -1021,8 +1031,12 @@ class RaceSimulator:
             traffic_penalty=traffic_penalty,
             sc_start_lap=sc_start_lap,
             sc_end_lap=sc_end_lap,
-            sc_duration_laps=sc_duration_laps
+            sc_duration_laps=sc_duration_laps,
+            sc_type=sc_type
         )
+
+    # Backward-compatible singular alias
+    optimize_strategy = optimize_strategies
 
     def simulate_undercut(
         self,

@@ -337,9 +337,12 @@ class FeatureBuilder:
 
         # Team encoding with canonical normalization and driver fallback
         if "team" in data.columns:
-            teams_norm = data.apply(lambda row: normalize_team_name(row.get("team"), row.get("driver")), axis=1)
+            teams_norm = data.apply(lambda row: normalize_team_name(row.get("team"), row.get("driver"), row.get("season")), axis=1)
         else:
-            teams_norm = driver_col.map(lambda d: normalize_team_name(None, d))
+            if "season" in data.columns:
+                teams_norm = data.apply(lambda row: normalize_team_name(None, row.get("driver"), row.get("season")), axis=1)
+            else:
+                teams_norm = driver_col.map(lambda d: normalize_team_name(None, d))
         data["team_encoded"] = teams_norm.map(self.mappings.get("team", {})).fillna(-1).astype(int)
 
         compound_col = data["compound"].astype(str).str.upper()

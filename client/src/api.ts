@@ -197,6 +197,8 @@ export async function simulateStrategy(params: {
   traffic_penalty: number;
   sc_start_lap?: number;
   sc_end_lap?: number;
+  sc_duration_laps?: number;
+  sc_type?: string;
 }): Promise<SimulateResponse> {
   if (isBackendConfigured()) {
     try {
@@ -545,7 +547,7 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
       });
       if (res.ok) {
         const data = await res.json();
-        data.provenance = data.is_ml_prediction ? 'LIVE_APPSAIL_ML' : 'LOCAL_PHYSICS_FALLBACK';
+        data.provenance = data.source === 'zoho_catalyst_quickml' ? 'ZOHO_CATALYST_QUICKML' : (data.source || (data.is_ml_prediction ? 'LIVE_APPSAIL_ML' : 'LOCAL_PHYSICS_FALLBACK'));
         return data;
       }
     } catch {
@@ -555,7 +557,7 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
 
   // Explicitly labelled offline fallback response
   return {
-    source: 'zoho_catalyst_quickml',
+    source: 'offline_fallback',
     endpoint: 'https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict',
     project_id: '81667000000064002',
     predicted_lap_time_s: null,

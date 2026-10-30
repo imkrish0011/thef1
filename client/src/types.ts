@@ -50,6 +50,7 @@ export interface StrategyAlternative {
   clean_total_time_s?: number;
   expected_sc_discount_s?: number;
   sc_scenario_time_s?: number;
+  sc_type?: string;
 }
 
 export interface SimulateResponse {
@@ -63,6 +64,9 @@ export interface SimulateResponse {
   weather: string;
   track_temp: number;
   sc_probability?: number;
+  sc_type?: string;
+  sc_model?: string;
+  sc_model_provenance?: string;
   strategies: StrategyAlternative[];
   optimal_pit_window: [number, number];
   recommended_strategy_id: string;

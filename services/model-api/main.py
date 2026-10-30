@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
+from typing import Optional, Dict, List, Any, Union
 
 CURRENT_DIR = Path(__file__).resolve().parent
 if str(CURRENT_DIR) not in sys.path:
@@ -123,6 +124,46 @@ DRIVERS = [
     {"code": "BOT", "number": "77", "name": "Valtteri Bottas", "team": "Kick Sauber"},
     {"code": "ZHO", "number": "24", "name": "Guanyu Zhou", "team": "Kick Sauber"}
 ]
+
+DRIVER_TEAMS_BY_SEASON = {
+    "HAM": {2021: "Mercedes", 2022: "Mercedes", 2023: "Mercedes", 2024: "Mercedes", 2025: "Ferrari", 2026: "Ferrari"},
+    "SAI": {2021: "Ferrari", 2022: "Ferrari", 2023: "Ferrari", 2024: "Ferrari", 2025: "Williams", 2026: "Williams"},
+    "RUS": {2021: "Williams", 2022: "Mercedes", 2023: "Mercedes", 2024: "Mercedes", 2025: "Mercedes", 2026: "Mercedes"},
+    "BOT": {2021: "Mercedes", 2022: "Alfa Romeo", 2023: "Alfa Romeo", 2024: "Kick Sauber"},
+    "ALO": {2021: "Alpine", 2022: "Alpine", 2023: "Aston Martin", 2024: "Aston Martin", 2025: "Aston Martin", 2026: "Aston Martin"},
+    "GAS": {2021: "AlphaTauri", 2022: "AlphaTauri", 2023: "Alpine", 2024: "Alpine", 2025: "Alpine", 2026: "Alpine"},
+    "OCO": {2021: "Alpine", 2022: "Alpine", 2023: "Alpine", 2024: "Alpine", 2025: "Haas", 2026: "Haas"},
+    "HUL": {2023: "Haas", 2024: "Haas", 2025: "Kick Sauber", 2026: "Audi"},
+    "BEA": {2024: "Ferrari", 2025: "Haas", 2026: "Haas"},
+    "ANT": {2025: "Mercedes", 2026: "Mercedes"},
+}
+
+CANONICAL_DRIVER_TEAMS = {
+    "VER": "Red Bull", "PER": "Red Bull",
+    "LEC": "Ferrari", "SAI": "Ferrari",
+    "HAM": "Mercedes", "RUS": "Mercedes",
+    "NOR": "McLaren", "PIA": "McLaren",
+    "ALO": "Aston Martin", "STR": "Aston Martin",
+    "GAS": "Alpine", "OCO": "Alpine",
+    "TSU": "RB", "RIC": "RB", "LAW": "RB",
+    "BOT": "Kick Sauber", "ZHO": "Kick Sauber",
+    "MAG": "Haas", "HUL": "Haas",
+    "ALB": "Williams", "SAR": "Williams", "COL": "Williams",
+}
+
+def resolve_driver_team(driver: str, team: Optional[str] = None, season: Optional[int] = 2024) -> str:
+    if team and str(team).strip():
+        return str(team).strip()
+    drv = str(driver).strip().upper()
+    yr = int(season) if season else 2024
+    if drv in DRIVER_TEAMS_BY_SEASON and yr in DRIVER_TEAMS_BY_SEASON[drv]:
+        return DRIVER_TEAMS_BY_SEASON[drv][yr]
+    if yr >= 2025:
+        if drv == "HAM": return "Ferrari"
+        if drv == "SAI": return "Williams"
+        if drv == "OCO": return "Haas"
+        if drv == "HUL": return "Kick Sauber"
+    return CANONICAL_DRIVER_TEAMS.get(drv, "Red Bull")
 
 
 def load_evaluation_summary() -> dict:
@@ -286,15 +327,68 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
         else:
             return self._send_json(404, {"error": "Endpoint not found", "path": path})
 
-    def do_POST(self):
-        content_length = int(self.headers.get("Content-Length", 0))
-        post_data = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
+    def _read_request_body(self) -> str:
+        te = (self.headers.get("Transfer-Encoding") or self.headers.get("transfer-encoding") or "").lower()
+        if "chunked" in te:
+            chunks = []
+            try:
+                while True:
+                    line = self.rfile.readline()
+                    if not line:
+                        break
+                    line_str = line.decode("utf-8", errors="replace").strip()
+                    if not line_str:
+                        continue
+                    chunk_size_str = line_str.split(";")[0].strip()
+                    try:
+                        chunk_len = int(chunk_size_str, 16)
+                    except ValueError:
+                        break
+                    if chunk_len == 0:
+                        while True:
+                            trailer = self.rfile.readline()
+                            if not trailer or trailer in (b"\r\n", b"\n"):
+                                break
+                        break
+                    chunk_data = self.rfile.read(chunk_len)
+                    chunks.append(chunk_data)
+                    self.rfile.readline()
+                return b"".join(chunks).decode("utf-8", errors="replace")
+            except Exception:
+                return "{}"
+
+        cl_val = self.headers.get("Content-Length") or self.headers.get("content-length")
         try:
-            payload = json.loads(post_data)
+            content_length = int(cl_val) if cl_val else 0
+        except Exception:
+            content_length = 0
+
+        if content_length > 0:
+            try:
+                return self.rfile.read(content_length).decode("utf-8", errors="replace")
+            except Exception:
+                return "{}"
+
+        return "{}"
+
+    def do_POST(self):
+        post_data = self._read_request_body()
+        content_length = len(post_data.encode("utf-8"))
+
+        try:
+            payload = json.loads(post_data) if post_data else {}
         except Exception:
             payload = {}
 
         path = self.path.split("?")[0].rstrip("/")
+
+        if path == "/api/debug/post":
+            return self._send_json(200, {
+                "headers": dict(self.headers),
+                "content_length": content_length,
+                "raw_post_data": post_data,
+                "payload": payload
+            })
 
         if path == "/api/strategy/simulate":
             circuit_id = payload.get("circuit_id", "bahrain")
@@ -305,6 +399,10 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             sc_prob = float(payload.get("sc_probability", 0.20))
             traffic_penalty = float(payload.get("traffic_penalty", 0.0))
             weather = payload.get("weather", "DRY")
+            sc_type = str(payload.get("sc_type", "FULL_SC"))
+            season = int(payload.get("season", 2024))
+            team = resolve_driver_team(driver, payload.get("team"), season=season)
+            reg_era = payload.get("reg_era")
 
             if is_ml_available and ml_simulator is not None:
                 try:
@@ -312,11 +410,15 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                         circuit_id=circuit_id,
                         total_laps=total_laps,
                         driver=driver,
+                        team=team,
+                        season=season,
+                        reg_era=reg_era,
                         start_compound=start_compound,
                         weather=weather,
                         track_temp=track_temp,
                         sc_probability=sc_prob,
-                        traffic_penalty=traffic_penalty
+                        traffic_penalty=traffic_penalty,
+                        sc_type=sc_type
                     )
                     top = ranked[0]
                     circ_info = CIRCUITS.get(circuit_id.lower(), CIRCUITS["bahrain"])
@@ -342,8 +444,16 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             laps = total_laps or circ["total_laps"]
             p1 = int(round(laps * 0.38))
             p2 = int(round(laps * 0.65))
-            time_1s = laps * circ["base_lap_s"] + circ["pit_loss_green_s"] + 8.5
-            time_2s = laps * circ["base_lap_s"] + (circ["pit_loss_green_s"] * 2) - 4.2
+
+            is_vsc = (str(sc_type).upper() in ("VSC", "VIRTUAL_SAFETY_CAR"))
+            sc_type_norm = "VSC" if is_vsc else "FULL_SC"
+            pit_loss_neutral = circ.get("pit_loss_vsc_s", 18.0) if is_vsc else circ.get("pit_loss_sc_s", 14.5)
+            pit_saving_per_stop = max(0.0, circ["pit_loss_green_s"] - pit_loss_neutral)
+            expected_discount_1s = round(pit_saving_per_stop * min(1.0, sc_prob * 0.40), 2)
+            expected_discount_2s = round(pit_saving_per_stop * min(1.0, sc_prob * 0.65), 2)
+
+            time_1s = laps * circ["base_lap_s"] + circ["pit_loss_green_s"] + 8.5 - expected_discount_1s
+            time_2s = laps * circ["base_lap_s"] + (circ["pit_loss_green_s"] * 2) - 4.2 - expected_discount_2s
             strats = [
                 {
                     "id": f"2STOP_{start_compound[0]}_H_H",
@@ -365,7 +475,9 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     "risk_level": "Medium",
                     "explanation": "Aggressive tyre management strategy with optimal track position retention.",
                     "is_ml_powered": False,
-                    "model_provenance": "Calibrated Physics Fallback Prior"
+                    "model_provenance": "Calibrated Physics Fallback Prior",
+                    "expected_sc_discount_s": expected_discount_2s,
+                    "sc_type": sc_type_norm
                 },
                 {
                     "id": f"1STOP_{start_compound[0]}_H",
@@ -387,6 +499,8 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     "explanation": "Conservative 1-stop strategy minimizing pit entry exposure.",
                     "is_ml_powered": False,
                     "model_provenance": "Calibrated Physics Fallback Prior",
+                    "expected_sc_discount_s": expected_discount_1s,
+                    "sc_type": sc_type_norm,
                     "search_resolution_laps": 1.0,
                     "candidates_evaluated": 24,
                     "search_method": "exhaustive_grid",
@@ -404,6 +518,8 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "driver": driver,
                 "weather": weather,
                 "track_temp": track_temp,
+                "sc_type": sc_type_norm,
+                "sc_probability": sc_prob,
                 "strategies": strats,
                 "optimal_pit_window": [p1 - 1, p1 + 2],
                 "recommended_strategy_id": strats[0]["id"],
@@ -419,13 +535,13 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
         elif path in ("/api/predict/lap", "/api/predict/lap-time"):
             circuit_id = payload.get("circuit_id", "bahrain")
             driver = payload.get("driver", "VER")
-            team = payload.get("team")
             compound = payload.get("compound", "MEDIUM")
             lap_number = int(payload.get("lap_number", 1))
             tyre_life = int(payload.get("tyre_life", 1))
             stint = int(payload.get("stint", 1))
             total_laps = payload.get("total_laps")
             season = int(payload.get("season", 2024))
+            team = resolve_driver_team(driver, payload.get("team"), season=season)
             reg_era = payload.get("reg_era")
             clean_pace_rolling = payload.get("clean_pace_rolling")
 
@@ -463,7 +579,7 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "formatted_lap_time": f"{int(pred//60)}:{pred%60:06.3f}",
                 "circuit_id": circuit_id,
                 "driver": driver,
-                "team": team or "Red Bull",
+                "team": team,
                 "compound": compound,
                 "lap_number": lap_number,
                 "tyre_life": tyre_life,
@@ -483,7 +599,8 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 data_row = data_row[0]
             circ = str(data_row.get("circuit_id", "bahrain"))
             drv = str(data_row.get("driver", "VER"))
-            team = data_row.get("team")
+            q_season = int(data_row.get("season", 2024))
+            team = resolve_driver_team(drv, data_row.get("team"), season=q_season)
             comp = str(data_row.get("compound", "MEDIUM"))
             lap_n = int(data_row.get("lap_number", 15))
             tyre_l = int(data_row.get("tyre_life", 10))
@@ -520,6 +637,7 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "is_ml_prediction": False,
                 "model_provenance": "AppSail Physics Prior",
                 "driver": drv,
+                "team": team,
                 "compound": comp,
                 "circuit_id": circ,
                 "note": "QuickML cloud endpoint bypassed or unavailable. Served via local AppSail physics prior."
