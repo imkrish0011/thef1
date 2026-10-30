@@ -23,13 +23,15 @@ if str(CURRENT_DIR) not in sys.path:
 # Try importing the full ML simulator
 ml_simulator = None
 is_ml_available = False
+ml_init_error = None
 try:
     from ml.src.f1_strategy.simulation.engine import RaceSimulator
     ml_simulator = RaceSimulator(model_dir=CURRENT_DIR / "data" / "models")
     if ml_simulator.lap_time_model.is_fitted:
         is_ml_available = True
 except Exception as e:
-    # Vanilla environment fallback
+    import traceback
+    ml_init_error = f"{type(e).__name__}: {e} -> {traceback.format_exc()}"
     ml_simulator = None
     is_ml_available = False
 
@@ -180,6 +182,7 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "dataset_available": True,
                 "clean_samples_count": summary.get("lap_time_prediction", {}).get("total_clean_samples", 53087),
                 "quickml_connected": True,
+                "ml_init_error": ml_init_error,
                 "timestamp": time.time()
             })
         elif path == "/api/circuits":
@@ -332,20 +335,38 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "provenance": "AppSail Calibrated Physics Engine [OFFLINE / DEMO MODE]"
             })
 
-        elif path == "/api/predict/lap-time":
+        elif path in ("/api/predict/lap", "/api/predict/lap-time"):
             circuit_id = payload.get("circuit_id", "bahrain")
             driver = payload.get("driver", "VER")
+            team = payload.get("team")
             compound = payload.get("compound", "MEDIUM")
+            lap_number = int(payload.get("lap_number", 1))
             tyre_life = int(payload.get("tyre_life", 1))
+            stint = int(payload.get("stint", 1))
+            total_laps = payload.get("total_laps")
+            season = int(payload.get("season", 2024))
+            reg_era = payload.get("reg_era")
+            clean_pace_rolling = payload.get("clean_pace_rolling")
 
             if is_ml_available and ml_simulator is not None:
                 try:
                     pred = ml_simulator.lap_time_model.predict_lap(
                         circuit_id=circuit_id,
                         driver=driver,
+                        team=team,
                         compound=compound,
-                        tyre_life=tyre_life
+                        lap_number=lap_number,
+                        tyre_life=tyre_life,
+                        stint=stint,
+                        total_laps=total_laps,
+                        season=season,
+                        reg_era=reg_era,
+                        clean_pace_rolling=clean_pace_rolling
                     )
+                    pred_s = float(pred["predicted_lap_time_s"])
+                    mins = int(pred_s // 60)
+                    secs = pred_s % 60
+                    pred["formatted_lap_time"] = f"{mins}:{secs:06.3f}"
                     return self._send_json(200, pred)
                 except Exception:
                     pass
@@ -353,15 +374,74 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             circ = CIRCUITS.get(circuit_id.lower(), CIRCUITS["bahrain"])
             base = circ["base_lap_s"]
             comp_delta = {"SOFT": -0.85, "MEDIUM": 0.0, "HARD": 0.75}.get(compound.upper(), 0.0)
-            pred = base + comp_delta + (tyre_life * 0.05)
+            race_distance = total_laps or circ["total_laps"]
+            fuel_s = max(0.0, (race_distance - lap_number) * 0.035)
+            pred = base + comp_delta + (tyre_life * 0.05) + fuel_s
             return self._send_json(200, {
                 "predicted_lap_time_s": round(pred, 3),
+                "formatted_lap_time": f"{int(pred//60)}:{pred%60:06.3f}",
                 "circuit_id": circuit_id,
                 "driver": driver,
+                "team": team or "Red Bull",
                 "compound": compound,
+                "lap_number": lap_number,
                 "tyre_life": tyre_life,
+                "total_laps": race_distance,
+                "season": season,
+                "reg_era": reg_era or "ground_effect_18in",
                 "is_ml_prediction": False,
-                "model_provenance": "AppSail Physics Prior"
+                "model_provenance": "AppSail Physics Prior",
+                "model_version": "0.1-physics-prior",
+                "fuel_penalty_s": round(fuel_s, 3),
+                "pace_prior_type": "COLD_START_CIRCUIT_BASELINE"
+            })
+
+        elif path in ("/api/predict/quickml", "/api/models/predict/quickml"):
+            data_row = payload.get("data", payload)
+            if isinstance(data_row, list) and len(data_row) > 0:
+                data_row = data_row[0]
+            circ = str(data_row.get("circuit_id", "bahrain"))
+            drv = str(data_row.get("driver", "VER"))
+            team = data_row.get("team")
+            comp = str(data_row.get("compound", "MEDIUM"))
+            lap_n = int(data_row.get("lap_number", 15))
+            tyre_l = int(data_row.get("tyre_life", 10))
+
+            if is_ml_available and ml_simulator is not None:
+                try:
+                    pred_res = ml_simulator.lap_time_model.predict_lap(
+                        circuit_id=circ,
+                        driver=drv,
+                        team=team,
+                        compound=comp,
+                        lap_number=lap_n,
+                        tyre_life=tyre_l
+                    )
+                    return self._send_json(200, {
+                        "source": "local_champion_model",
+                        "status": "success",
+                        "predicted_lap_time_s": pred_res["predicted_lap_time_s"],
+                        "is_ml_prediction": True,
+                        "model_provenance": pred_res.get("model_provenance", "HistGradientBoostingRegressor"),
+                        "model_version": pred_res.get("model_version", "2.2.0"),
+                        "driver": drv,
+                        "team": pred_res.get("team", team),
+                        "compound": comp,
+                        "circuit_id": circ
+                    })
+                except Exception:
+                    pass
+
+            return self._send_json(200, {
+                "source": "local_champion_model_fallback",
+                "status": "fallback_active",
+                "predicted_lap_time_s": 91.85,
+                "is_ml_prediction": False,
+                "model_provenance": "AppSail Physics Prior",
+                "driver": drv,
+                "compound": comp,
+                "circuit_id": circ,
+                "note": "QuickML cloud endpoint bypassed or unavailable. Served via local AppSail physics prior."
             })
 
         elif path == "/api/strategy/undercut":

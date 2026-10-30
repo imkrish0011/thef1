@@ -201,6 +201,13 @@
       "empirical_multiplier": 0.72,
       "note": "Calibrated from category prior due to sample size"
     },
+    "baku": {
+      "stints": 0,
+      "prior_category": "low",
+      "prior_multiplier": 0.72,
+      "empirical_multiplier": 0.72,
+      "note": "Calibrated from category prior due to sample size"
+    },
     "marina_bay": {
       "stints": 0,
       "prior_category": "high",

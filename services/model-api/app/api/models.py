@@ -134,7 +134,7 @@ def get_degradation_curve(
 @router.post("/predict/lap", response_model=LapPredictionResponse)
 def predict_lap(req: LapPredictionRequest):
     """Predict lap time for a given vehicle state."""
-    pred_s = lap_model.predict_lap(
+    pred_res = lap_model.predict_lap(
         circuit_id=req.circuit_id,
         driver=req.driver,
         team=req.team,
@@ -142,11 +142,16 @@ def predict_lap(req: LapPredictionRequest):
         lap_number=req.lap_number,
         tyre_life=req.tyre_life,
         stint=req.stint,
+        total_laps=req.total_laps,
         air_temp=req.air_temp,
         track_temp=req.track_temp,
-        rainfall=req.rainfall
+        rainfall=req.rainfall,
+        season=req.season,
+        reg_era=req.reg_era,
+        clean_pace_rolling=req.clean_pace_rolling
     )
 
+    pred_s = float(pred_res["predicted_lap_time_s"])
     mins = int(pred_s // 60)
     secs = pred_s % 60
     formatted = f"{mins}:{secs:06.3f}"
@@ -154,14 +159,24 @@ def predict_lap(req: LapPredictionRequest):
     return LapPredictionResponse(
         predicted_lap_time_s=round(pred_s, 3),
         formatted_lap_time=formatted,
-        circuit_id=req.circuit_id,
-        driver=req.driver,
-        compound=req.compound,
-        tyre_life=req.tyre_life,
-        model_version="1.0.0"
+        circuit_id=pred_res["circuit_id"],
+        driver=pred_res["driver"],
+        team=pred_res["team"],
+        compound=pred_res["compound"],
+        lap_number=pred_res["lap_number"],
+        tyre_life=pred_res["tyre_life"],
+        total_laps=pred_res["total_laps"],
+        season=pred_res["season"],
+        reg_era=pred_res["reg_era"],
+        is_ml_prediction=pred_res["is_ml_prediction"],
+        model_provenance=pred_res["model_provenance"],
+        model_version=pred_res["model_version"],
+        fuel_penalty_s=pred_res["fuel_penalty_s"],
+        pace_prior_type=pred_res["pace_prior_type"]
     )
 
 @router.post("/predict/quickml")
+@router.post("/models/predict/quickml")
 def predict_via_catalyst_quickml(
     payload: Dict[str, Any],
     authorization: Optional[str] = Header(None)
@@ -191,16 +206,18 @@ def predict_via_catalyst_quickml(
     except Exception as e:
         logger.warning(f"Error calling QuickML endpoint: {e}")
 
-    # Fallback to local 200-iteration champion model
+    # Fallback to local champion model
     data_row = payload.get("data", payload)
+    if isinstance(data_row, list) and len(data_row) > 0:
+        data_row = data_row[0]
     circ = str(data_row.get("circuit_id", "bahrain"))
     drv = str(data_row.get("driver", "VER"))
-    team = str(data_row.get("team", "Red Bull Racing"))
+    team = data_row.get("team")
     comp = str(data_row.get("compound", "MEDIUM"))
     lap_n = int(data_row.get("lap_number", 15))
     tyre_l = int(data_row.get("tyre_life", 10))
 
-    pred = lap_model.predict_lap(
+    pred_res = lap_model.predict_lap(
         circuit_id=circ,
         driver=drv,
         team=team,
@@ -209,9 +226,22 @@ def predict_via_catalyst_quickml(
         tyre_life=tyre_l
     )
 
+    pred_s = float(pred_res["predicted_lap_time_s"])
+    mins = int(pred_s // 60)
+    secs = pred_s % 60
+    formatted = f"{mins}:{secs:06.3f}"
+
     return {
         "source": "local_champion_model_fallback",
         "status": "fallback_active",
-        "predicted_lap_time_s": round(pred, 3),
-        "note": "QuickML requires active Zoho-oauthtoken. Served via local 200-iteration HistGradientBoosting model."
+        "predicted_lap_time_s": round(pred_s, 3),
+        "formatted_lap_time": formatted,
+        "is_ml_prediction": pred_res.get("is_ml_prediction", True),
+        "model_provenance": pred_res.get("model_provenance", "HistGradientBoostingRegressor"),
+        "model_version": pred_res.get("model_version", "2.2.0"),
+        "driver": drv,
+        "team": pred_res.get("team", team),
+        "compound": comp,
+        "circuit_id": circ,
+        "note": "QuickML cloud endpoint bypassed or unavailable. Served via local HistGradientBoosting model."
     }

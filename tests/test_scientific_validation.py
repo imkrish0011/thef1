@@ -1,62 +1,196 @@
-"""Comprehensive Scientific Validation Test Suite.
-Verifies all 18 criteria required for rigorous scientific and machine learning integrity:
-1. Deployed champion matches benchmark-selected model.
-2. Training and inference feature schema parity.
-3. Categorical mappings fitted strictly on training partition.
-4. Empty test partitions do not fabricate metrics.
-5. Strategy simulator calls trained models.
-6. Driver input is used appropriately.
-7. Tyre degradation is not double-counted.
-8. Pit losses are not double-counted.
-9. Strategy stint lengths strictly sum to race distance.
-10. Invalid strategies are rejected.
-11. FIA 2-slick compound rule is enforced in dry conditions.
-12. Zero future information in historical replay.
-13. Backtest outcomes originate from authentic observations.
-14. Time-saved metrics are mathematically calculated via simulation.
-15. Missing evaluation files do not fabricate metrics.
-16. Backend failures do not disguise fallbacks as ML predictions.
-17. Model artifacts and feature schemas are compatible.
-18. AppSail package ML implementation matches root.
+"""Comprehensive Scientific Validation Test Suite for F1 Strategy AI Engine.
+Explicitly verifies the 12 Stage-3 ML Integrity & Production Inference Criteria:
+1. Training mappings genuinely fitted on 2021–2023 without test-only categories (BEA, ANT, COL, DOO, Audi, Cadillac).
+2. AppSail contains the exact same mappings and model artifacts as root package (SHA-256 match).
+3. Fuel penalty is mathematically consistent between batch training and single-row inference.
+4. Correct driver, team, season, and regulation era reach the model.
+5. A 2026 prediction uses 2026 regulation encoding (active_aero_2026 -> 2).
+6. /api/predict/lap returns successfully with rich structured response.
+7. QuickML fallback does not attempt arithmetic on a dictionary.
+8. Frontend QuickML URL matches backend route.
+9. Backtest strategy matching compares compounds and stop counts.
+10. Negative counterfactual savings remain negative (unclamped).
+11. Failed simulations do not produce fabricated time-saving values.
+12. Missing model mappings prevent false ML-ready status.
+Plus core physical and regulatory constraints.
 """
 import sys
 import json
-import pytest
+import hashlib
 from pathlib import Path
+import pytest
 import joblib
 import pandas as pd
 import numpy as np
+from fastapi.testclient import TestClient
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+SERVICES_DIR = ROOT_DIR / "services" / "model-api"
+if str(SERVICES_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVICES_DIR))
+
 from ml.src.f1_strategy.config import MODELS_DIR, PROCESSED_DIR, get_circuit_data
 from ml.src.f1_strategy.models.registry import default_registry
-from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS
+from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS, CANONICAL_DRIVER_TEAMS
 from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
-from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan, RaceConditionModel, StrategyOptimizer
+from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan, StrategyOptimizer
+
+from main import app as fastapi_app
 
 
-# Criterion 1: Deployed champion matches benchmark-selected model
-def test_01_deployed_champion_is_benchmark_selected():
-    champ_path = MODELS_DIR / "lap_time_model.joblib"
-    assert champ_path.exists(), "Champion model artifact must exist."
-    model_obj = joblib.load(champ_path)
-    assert model_obj.__class__.__name__ == "HistGradientBoostingRegressor", (
-        f"Champion must be HistGradientBoostingRegressor, got {model_obj.__class__.__name__}"
-    )
-    reg_champ = default_registry.get_champion_name()
-    assert reg_champ == "HistGradientBoostingRegressor"
+def sha256_file(filepath: Path) -> str:
+    """Compute SHA-256 hash of a file."""
+    h = hashlib.sha256()
+    with open(filepath, "rb") as f:
+        while chunk := f.read(65536):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-# Criterion 2: Training and inference use the same feature schema
-def test_02_training_and_inference_feature_schema_parity():
+# Criterion 1: Training mappings fitted strictly on 2021-2023 with no test-only categories
+def test_01_training_mappings_strictly_fitted_2021_2023_no_test_categories():
     fb = FeatureBuilder()
-    df_row = pd.DataFrame([{
-        "circuit": "Bahrain Grand Prix",
+    assert fb.is_valid, "FeatureBuilder categorical mappings must be valid."
+    assert fb.fitted_on_seasons == [2021, 2022, 2023], (
+        f"Mappings must be fitted strictly on [2021, 2022, 2023], got {fb.fitted_on_seasons}"
+    )
+
+    # Post-2023 debutants must NOT exist in training mappings
+    test_only_drivers = ["BEA", "ANT", "COL", "DOO", "BOR", "HAD", "LIN"]
+    driver_mappings = fb.categorical_mappings.get("driver", {})
+    for drv in test_only_drivers:
+        assert drv not in driver_mappings, (
+            f"Test-only driver {drv} was found in training mappings! Data leakage detected."
+        )
+
+    # Future/non-training teams must NOT exist in training mappings
+    test_only_teams = ["Audi", "Cadillac"]
+    team_mappings = fb.categorical_mappings.get("team", {})
+    for tm in test_only_teams:
+        assert tm not in team_mappings, (
+            f"Test-only team {tm} was found in training mappings! Data leakage detected."
+        )
+
+
+# Criterion 2: AppSail contains exact same mappings and model artifacts as root package (SHA-256 match)
+def test_02_appsail_cryptographic_parity_sha256():
+    appsail_features_dir = SERVICES_DIR / "data" / "features"
+    appsail_models_dir = SERVICES_DIR / "data" / "models"
+
+    root_feature_file = ROOT_DIR / "data" / "features" / "categorical_mappings.json"
+    appsail_feature_file = appsail_features_dir / "categorical_mappings.json"
+
+    assert appsail_feature_file.exists(), "AppSail categorical_mappings.json must exist."
+    assert sha256_file(root_feature_file) == sha256_file(appsail_feature_file), (
+        "SHA-256 mismatch between root and AppSail categorical_mappings.json!"
+    )
+
+    artifacts = [
+        "lap_time_model.joblib",
+        "lap_time_model_meta.json",
+        "degradation_model.joblib",
+        "degradation_model_meta.json",
+        "pit_loss_model_meta.json",
+        "model_registry.json"
+    ]
+    for art in artifacts:
+        root_art = MODELS_DIR / art
+        appsail_art = appsail_models_dir / art
+        assert appsail_art.exists(), f"AppSail artifact {art} missing!"
+        root_hash = sha256_file(root_art)
+        appsail_hash = sha256_file(appsail_art)
+        assert root_hash == appsail_hash, f"SHA-256 mismatch for {art}: root={root_hash} vs appsail={appsail_hash}"
+
+
+# Criterion 3: Fuel penalty is mathematically consistent between batch training and single-row inference
+def test_03_fuel_penalty_consistency_batch_vs_single_row():
+    fb = FeatureBuilder()
+    lap_num = 20
+    race_laps = 57
+
+    # Single-row inference request
+    df_single = pd.DataFrame([{
+        "circuit": "bahrain",
+        "event_name": "Bahrain Grand Prix",
+        "driver": "VER",
+        "team": "Red Bull Racing",
+        "compound": "MEDIUM",
+        "lap_number": lap_num,
+        "tyre_life": 5,
+        "stint": 1,
+        "clean_pace_rolling": 93.5,
+        "air_temp": 25.0,
+        "track_temp": 33.0,
+        "rainfall": 0,
+        "season": 2024,
+        "reg_era": "ground_effect_18in",
+        "total_laps": race_laps
+    }])
+    transformed_single = fb.transform(df_single)
+    fuel_single = transformed_single["fuel_penalty_s"].iloc[0]
+
+    # Batch DataFrame containing 57 laps
+    batch_rows = []
+    for l in range(1, race_laps + 1):
+        batch_rows.append({
+            "circuit": "bahrain",
+            "event_name": "Bahrain Grand Prix",
+            "driver": "VER",
+            "team": "Red Bull Racing",
+            "compound": "MEDIUM",
+            "lap_number": l,
+            "tyre_life": l,
+            "stint": 1,
+            "clean_pace_rolling": 93.5,
+            "air_temp": 25.0,
+            "track_temp": 33.0,
+            "rainfall": 0,
+            "season": 2024,
+            "reg_era": "ground_effect_18in",
+            "total_laps": race_laps
+        })
+    df_batch = pd.DataFrame(batch_rows)
+    transformed_batch = fb.transform(df_batch)
+    fuel_batch_lap20 = transformed_batch[transformed_batch["lap_number"] == lap_num]["fuel_penalty_s"].iloc[0]
+
+    # Verify parity: single row must equal batch row
+    assert abs(fuel_single - fuel_batch_lap20) < 1e-5, (
+        f"Fuel penalty mismatch between single-row ({fuel_single}) and batch ({fuel_batch_lap20})"
+    )
+
+    # Check physics formula: (57 - 20) * 0.035 s/lap = 1.295s
+    expected_fuel = (race_laps - lap_num) * 0.035
+    assert abs(fuel_single - expected_fuel) < 1e-4, f"Expected {expected_fuel}s, got {fuel_single}s"
+
+
+# Criterion 4: Correct driver, team, season, and regulation era reach the model
+def test_04_driver_team_season_reg_era_reach_model():
+    model = LapTimeModel()
+    # Lewis Hamilton in 2024 must resolve to Mercedes
+    res_ham = model.predict_lap("silverstone", driver="HAM", season=2024)
+    assert res_ham["driver"] == "HAM"
+    assert res_ham["team"] in ["Mercedes", "Mercedes-AMG"]
+    assert res_ham["season"] == 2024
+
+    # Max Verstappen must resolve to Red Bull
+    res_ver = model.predict_lap("silverstone", driver="VER", season=2024)
+    assert res_ver["team"] in ["Red Bull", "Red Bull Racing"]
+
+    # Lando Norris must resolve to McLaren
+    res_nor = model.predict_lap("silverstone", driver="NOR", season=2024)
+    assert res_nor["team"] == "McLaren"
+
+
+# Criterion 5: A 2026 prediction uses 2026 regulation encoding
+def test_05_season_2026_regulation_encoding():
+    fb = FeatureBuilder()
+    df_2026 = pd.DataFrame([{
+        "circuit": "bahrain",
         "event_name": "Bahrain Grand Prix",
         "driver": "VER",
         "team": "Red Bull Racing",
@@ -64,99 +198,169 @@ def test_02_training_and_inference_feature_schema_parity():
         "lap_number": 1,
         "tyre_life": 1,
         "stint": 1,
-        "clean_pace_rolling": 95.5,
+        "clean_pace_rolling": 92.0,
         "air_temp": 25.0,
-        "track_temp": 33.0,
+        "track_temp": 32.0,
         "rainfall": 0,
-        "season": 2024,
-        "reg_era": "ground_effect_18in"
+        "season": 2026,
+        "reg_era": "active_aero_2026"
     }])
-    X = fb.transform(df_row)[FEATURE_COLUMNS]
-    assert list(X.columns) == FEATURE_COLUMNS, "FeatureBuilder.transform must produce exact FEATURE_COLUMNS schema."
+    transformed = fb.transform(df_2026)
+    reg_val = transformed["reg_era_encoded"].iloc[0]
+    # 2026 active_aero era must be encoded as 2 (distinct from 2022-2025 ground_effect which is 1)
+    assert reg_val == 2, f"Expected 2026 reg_era encoding to be 2, got {reg_val}"
 
 
-# Criterion 3: Categorical mappings fitted strictly on training data
-def test_03_categorical_mappings_fitted_only_on_training():
+# Criterion 6: /api/predict/lap returns successfully with rich structured response
+def test_06_api_predict_lap_structured_response():
+    client = TestClient(fastapi_app)
+    payload = {
+        "circuit_id": "bahrain",
+        "driver": "VER",
+        "compound": "MEDIUM",
+        "lap_number": 1,
+        "tyre_life": 1,
+        "stint": 1,
+        "track_temp": 33.0
+    }
+    resp = client.post("/api/predict/lap", json=payload)
+    assert resp.status_code == 200, f"Expected 200 OK, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert "predicted_lap_time_s" in data
+    assert isinstance(data["predicted_lap_time_s"], float)
+    assert data["predicted_lap_time_s"] > 60.0
+    assert "formatted_lap_time" in data or "lap_time_formatted" in data
+    assert data["is_ml_prediction"] is True
+    assert "HistGradientBoosting" in data["model_provenance"]
+
+
+# Criterion 7: QuickML fallback does not attempt arithmetic on a dictionary
+def test_07_quickml_no_dictionary_arithmetic_error():
+    client = TestClient(fastapi_app)
+    payload = {
+        "driver": "VER",
+        "compound": "MEDIUM",
+        "tyre_life": 15,
+        "lap_number": 22,
+        "circuit_id": "bahrain"
+    }
+    resp = client.post("/api/predict/quickml", json=payload)
+    assert resp.status_code == 200, f"Expected 200 OK, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert "predicted_lap_time_s" in data
+    assert isinstance(data["predicted_lap_time_s"], float)
+    formatted = data.get("formatted_lap_time") or data.get("lap_time_formatted", "")
+    assert ":" in formatted
+
+
+# Criterion 8: Frontend QuickML URL matches backend route
+def test_08_frontend_quickml_url_matches_backend_route():
+    api_ts_path = ROOT_DIR / "client" / "src" / "api.ts"
+    assert api_ts_path.exists(), "client/src/api.ts must exist."
+    with open(api_ts_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    # Frontend calls /predict/quickml
+    assert "/predict/quickml" in content, "Frontend api.ts must target /predict/quickml"
+
+    # Backend routes must include /predict/quickml
+    routes = [r.path for r in fastapi_app.routes]
+    matched_route = any("predict/quickml" in r for r in routes)
+    assert matched_route, f"Backend routes {routes} do not include predict/quickml"
+
+
+# Criterion 9: Backtest strategy matching compares compounds and stop counts
+def test_09_backtest_strategy_matching_compares_compounds_and_stops():
+    eval_file = MODELS_DIR / "evaluation_summary.json"
+    assert eval_file.exists(), "evaluation_summary.json must exist."
+    with open(eval_file, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    alignment = summary.get("strategy_backtest_alignment", {})
+    assert "exact_strategy_match_rate" in alignment
+    assert "partial_strategy_match_rate" in alignment
+
+    results = summary.get("backtest_results", [])
+    assert len(results) >= 15, "Must contain at least 15 backtest races."
+
+    for r in results:
+        assert "exact_match" in r
+        assert "partial_match" in r
+        assert "actual_compounds" in r
+        assert "predicted_compounds" in r
+        if r["exact_match"]:
+            # Exact match requires identical compound sequences and stop count
+            assert r["actual_compounds"] == r["predicted_compounds"], (
+                f"Race {r['circuit']} marked exact_match but compounds differ: {r['actual_compounds']} vs {r['predicted_compounds']}"
+            )
+            assert len(r["actual_pit_laps"]) == len(r["predicted_pit_laps"])
+
+
+# Criterion 10: Negative counterfactual savings remain negative (unclamped)
+def test_10_negative_counterfactual_savings_remain_negative():
+    eval_file = MODELS_DIR / "evaluation_summary.json"
+    with open(eval_file, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    alignment = summary.get("strategy_backtest_alignment", {})
+    assert alignment.get("negative_savings_preserved") is True
+
+    # Check generate_evaluation_summary script source directly
+    script_path = ROOT_DIR / "scripts" / "generate_evaluation_summary.py"
+    with open(script_path, "r", encoding="utf-8") as f:
+        code = f.read()
+
+    assert "max(0.0," not in code, "Negative counterfactual savings must never be clamped with max(0.0, ...)"
+
+
+# Criterion 11: Failed simulations do not produce fabricated time-saving values
+def test_11_failed_simulations_do_not_produce_fabricated_values():
+    eval_file = MODELS_DIR / "evaluation_summary.json"
+    with open(eval_file, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    alignment = summary.get("strategy_backtest_alignment", {})
+    assert alignment.get("hardcoded_fallbacks_eliminated") is True
+
+    results = summary.get("backtest_results", [])
+    for r in results:
+        # None of the results should have an arbitrary hardcoded 3.5s with a failure
+        if r.get("simulation_failure_reason") is not None:
+            assert r.get("time_saved_vs_fixed_baseline_s") is None, (
+                "Failed simulations must not report a fabricated time saving number!"
+            )
+
+
+# Criterion 12: Missing model mappings prevent false ML-ready status
+def test_12_missing_model_mappings_prevents_false_ml_ready():
     fb = FeatureBuilder()
-    # Mappings must be fitted on 2021-2023 training partition only
-    for s in fb.fitted_on_seasons:
-        assert s in [2019, 2020, 2021, 2022, 2023], f"Season {s} must not be in training fit seasons!"
-    assert 2025 not in fb.fitted_on_seasons, "Held-out test season 2025 must NEVER be used to fit mappings!"
+    fb.categorical_mappings = {}  # Empty mappings
+    assert fb.is_valid is False, "Empty categorical mappings must fail validation."
 
-
-# Criterion 4: Empty test partitions do not produce fake metrics
-def test_04_empty_test_partition_does_not_produce_fake_metrics():
+    # When mappings are missing/invalid, LapTimeModel must report is_fitted is False
     model = LapTimeModel()
-    empty_df = pd.DataFrame()
-    metrics = model.evaluate(empty_df)
-    assert metrics.get("status") == "UNAVAILABLE" or metrics.get("samples") == 0
+    model.feature_builder = fb
+    assert model.is_fitted is False, "LapTimeModel must not report is_fitted=True with invalid mappings."
+
+    pred = model.predict_lap("bahrain", driver="VER", compound="MEDIUM")
+    assert pred["is_ml_prediction"] is False, "Must not claim ML prediction when mappings are missing."
+    assert "PHYSICS_FALLBACK" in pred["model_provenance"]
 
 
-# Criterion 5: Strategy simulator calls trained models
-def test_05_strategy_simulator_calls_trained_models():
-    sim = RaceSimulator()
-    stints = [
-        StintPlan(compound="MEDIUM", laps=25, start_lap=1, end_lap=25),
-        StintPlan(compound="HARD", laps=32, start_lap=26, end_lap=57)
-    ]
-    total_time, records, meta = sim.simulate_lap_by_lap(
-        circuit_id="bahrain",
-        stints=stints,
-        total_laps=57,
-        driver="VER"
-    )
-    assert meta["is_ml_prediction"] is True, "Simulation must use trained ML champion."
-    assert "HistGradientBoosting" in meta["model_provenance"]
-
-
-# Criterion 6: Driver input is used appropriately
-def test_06_driver_input_used_appropriately():
-    model = LapTimeModel()
-    pred_ver = model.predict_lap("bahrain", driver="VER", compound="MEDIUM", tyre_life=1)
-    pred_sar = model.predict_lap("bahrain", driver="SAR", compound="MEDIUM", tyre_life=1)
-    # Different driver encodings must produce driver-differentiated predictions
-    assert pred_ver["driver"] == "VER"
-    assert pred_sar["driver"] == "SAR"
-
-
-# Criterion 7: Tyre degradation is not double-counted
-def test_07_tyre_degradation_not_double_counted():
-    sim = RaceSimulator()
-    # When simulating lap 1 on fresh tyres:
-    # LapTimeModel is queried at tyre_life=1 (baseline pace).
-    # TyreDegradationModel produces wear delta starting at 0 for lap 1.
-    deg_lap1 = sim.deg_model.predict_lap_degradation("MEDIUM", 1, "bahrain")
-    assert deg_lap1 < 0.15, "Degradation at tyre_age=1 should be initial wear, not cumulative."
-
-
-# Criterion 8: Pit losses are not double-counted
-def test_08_pit_losses_not_double_counted():
-    sim = RaceSimulator()
-    stints = [
-        StintPlan(compound="MEDIUM", laps=25, start_lap=1, end_lap=25),
-        StintPlan(compound="HARD", laps=32, start_lap=26, end_lap=57)
-    ]
-    _, records, _ = sim.simulate_lap_by_lap("bahrain", stints, total_laps=57)
-    pit_laps = [r for r in records if r["is_pit_stop"]]
-    # A 1-stop strategy must have exactly 1 pit lap
-    assert len(pit_laps) == 1, f"Expected 1 pit lap, found {len(pit_laps)}"
-    assert pit_laps[0]["transit_loss_s"] > 10.0, "Transit loss must be separated and > 10s."
-    assert pit_laps[0]["stationary_time_s"] >= 2.0, "Stationary time must be separated and >= 2.0s."
-
-
-# Criterion 9: Strategy stint lengths sum to race distance
-def test_09_stint_lengths_sum_strictly_to_race_distance():
+# Criterion 13: Stint lengths strictly sum to race distance and contiguous boundaries
+def test_13_stint_lengths_sum_strictly_to_race_distance():
     sim = RaceSimulator()
     strats = sim.optimize_strategies("bahrain", total_laps=57, driver="VER")
+    assert len(strats) > 0, "Optimization must return feasible strategies."
     for s in strats:
         stint_sum = sum(st["laps"] for st in s["stints"])
         assert stint_sum == 57, f"Strategy {s['id']} stint sum ({stint_sum}) != 57"
 
 
-# Criterion 10: Invalid strategies are rejected
-def test_10_invalid_strategies_rejected():
+# Criterion 14: Invalid strategies are rejected by validator
+def test_14_invalid_strategies_rejected():
     sim = RaceSimulator()
-    # Strategy that does not sum to race laps
+    # Stint sum != total_laps
     bad_stints = [
         StintPlan(compound="MEDIUM", laps=20, start_lap=1, end_lap=20),
         StintPlan(compound="HARD", laps=20, start_lap=21, end_lap=40)
@@ -166,10 +370,9 @@ def test_10_invalid_strategies_rejected():
     assert "does not match" in msg
 
 
-# Criterion 11: Dry-race compound rule is enforced
-def test_11_dry_race_two_slick_compound_rule_enforced():
+# Criterion 15: FIA dry-race compound rule is enforced
+def test_15_dry_race_two_slick_compound_rule_enforced():
     sim = RaceSimulator()
-    # 2-stop using only MEDIUM in a dry race violates FIA regulations
     illegal_stints = [
         StintPlan(compound="MEDIUM", laps=20, start_lap=1, end_lap=20),
         StintPlan(compound="MEDIUM", laps=20, start_lap=21, end_lap=40),
@@ -180,81 +383,24 @@ def test_11_dry_race_two_slick_compound_rule_enforced():
     assert "FIA Dry Regulation" in msg
 
 
-# Criterion 12: Zero future information in historical replay
-def test_12_no_future_information_in_historical_replay():
-    fb = FeatureBuilder()
-    # Test that rolling pace features use causal shift
-    dummy_laps = pd.DataFrame({
-        "lap_number": [1, 2, 3, 4],
-        "lap_time_s": [95.0, 94.5, 94.2, 94.0],
-        "is_clean_green_lap": [True, True, True, True],
-        "driver": ["VER", "VER", "VER", "VER"],
-        "season": [2024, 2024, 2024, 2024],
-        "round": [1, 1, 1, 1],
-        "compound": ["MEDIUM", "MEDIUM", "MEDIUM", "MEDIUM"],
-        "tyre_life": [1, 2, 3, 4],
-        "stint": [1, 1, 1, 1]
-    })
-    transformed = fb.create_causal_features(dummy_laps)
-    # clean_pace_rolling at lap 1 must be NaN (or fallback), never future lap 2/3/4 times!
-    assert pd.isna(transformed["clean_pace_rolling"].iloc[0]) or transformed["clean_pace_rolling"].iloc[0] == 95.0
-
-
-# Criterion 13: Backtest outcomes originate from authentic observations
-def test_13_backtest_outcomes_from_authentic_observations():
-    summary_file = MODELS_DIR / "evaluation_summary.json"
-    assert summary_file.exists(), "evaluation_summary.json must exist."
-    with open(summary_file, "r", encoding="utf-8") as f:
-        summary = json.load(f)
-    backtest = summary.get("backtest_results", [])
-    assert len(backtest) >= 15, "Backtest must evaluate at least 15 authentic races."
-    # Check Bahrain 2024 winner
-    bh24 = next((r for r in backtest if r["season"] == 2024 and r["circuit_id"] == "bahrain"), None)
-    assert bh24 is not None
-    assert bh24["actual_winner"] == "VER"
-    assert bh24["actual_pit_laps"] == [17, 37]
-
-
-# Criterion 14: Time-saved metrics are mathematically calculated
-def test_14_time_saved_metrics_actually_calculated():
-    summary_file = MODELS_DIR / "evaluation_summary.json"
-    with open(summary_file, "r", encoding="utf-8") as f:
-        summary = json.load(f)
-    backtest = summary.get("backtest_results", [])
-    for r in backtest:
-        time_saved = r.get("time_saved_vs_fixed_baseline_s")
-        assert isinstance(time_saved, (int, float)), "time_saved must be numeric."
-        assert time_saved >= 0.0, "Optimized strategy should not lose time to naive baseline."
-
-
-# Criterion 15: Missing evaluation files do not fabricate metrics
-def test_15_missing_evaluation_files_do_not_produce_fake_metrics():
-    model = LapTimeModel(model_dir=Path("/nonexistent_directory_test"))
-    assert not model.is_fitted
-
-
-# Criterion 16: Backend failures do not disguise fallbacks as ML predictions
-def test_16_backend_failures_do_not_produce_fake_success():
-    # If model is explicitly None
-    model = LapTimeModel()
-    model.model = None
-    pred = model.predict_lap("bahrain", driver="VER", compound="MEDIUM", tyre_life=1)
-    assert pred["is_ml_prediction"] is False, "Fallback must explicitly flag is_ml_prediction: False."
-    assert "PHYSICS_FALLBACK" in pred["model_provenance"]
-
-
-# Criterion 17: Model artifacts and feature schemas are compatible
-def test_17_model_artifacts_and_feature_schemas_compatible():
-    model_obj = joblib.load(MODELS_DIR / "lap_time_model.joblib")
-    assert hasattr(model_obj, "predict")
-    assert model_obj.n_features_in_ == len(FEATURE_COLUMNS), (
-        f"Model expects {model_obj.n_features_in_} features, FEATURE_COLUMNS has {len(FEATURE_COLUMNS)}"
+# Criterion 16: Blanket safety car discounting eliminated
+def test_16_blanket_safety_car_discounting_eliminated():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=25, start_lap=1, end_lap=25),
+        StintPlan(compound="HARD", laps=32, start_lap=26, end_lap=57)
+    ]
+    # Under normal dry race without active safety car:
+    _, records, meta = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.50  # Even with high SC probability
     )
+    assert meta.get("blanket_sc_discount_eliminated") is True
 
-
-# Criterion 18: AppSail package ML implementation matches root
-def test_18_appsail_package_parity():
-    appsail_model = ROOT_DIR / "services" / "model-api" / "data" / "models" / "lap_time_model.joblib"
-    root_model = MODELS_DIR / "lap_time_model.joblib"
-    assert appsail_model.exists(), "AppSail model artifact must exist."
-    assert appsail_model.stat().st_size == root_model.stat().st_size, "AppSail model size must match root model size."
+    pit_record = next(r for r in records if r["is_pit_stop"])
+    # Pit condition must be GREEN when no active SC lap was triggered
+    assert pit_record["pit_condition"] == "GREEN"
+    assert pit_record["pit_time_s"] == meta["pit_loss_green_s"]

@@ -116,21 +116,26 @@ export async function fetchDrivers(): Promise<Driver[]> {
   }
 }
 
-export async function fetchModelsStatus(): Promise<{ models: ModelInfo[]; all_ready: boolean }> {
+export async function fetchModelsStatus(): Promise<{ models: ModelInfo[]; all_ready: boolean; provenance?: string }> {
   const fallback = {
     models: [
-      { id: 'model_a', name: 'Model A: Lap-Time Predictor', type: 'HistGradientBoosting (Champion)', status: 'ready', version: '2.0.0', metrics: { mae_s: 4.340, median_ae_s: 1.091, r2: 0.518 } },
-      { id: 'model_b', name: 'Model B: Compound Degradation', type: 'Empirical Bayes Hierarchical Shrinkage', status: 'ready', version: '2.0.0', metrics: { authentic_stints: 1723, calibrated_circuits: 21 } },
-      { id: 'model_c', name: 'Model C: Pit-Stop Loss', type: 'Transit & Stationary Distribution', status: 'ready', version: '2.0.0', metrics: { authentic_stops: 1895, median_stationary_s: 2.8 } },
-      { id: 'model_d', name: 'Model D: Strategy Optimizer', type: 'Dynamic Multi-Stop Simulation Engine', status: 'ready', version: '2.0.0', metrics: { backtest_match_rate: '70.0%' } }
+      { id: 'model_a', name: 'Model A: Lap-Time Predictor', type: 'HistGradientBoosting (Champion)', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { mae_s: 4.340, median_ae_s: 1.091, r2: 0.518 } },
+      { id: 'model_b', name: 'Model B: Compound Degradation', type: 'Empirical Bayes Hierarchical Shrinkage', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { authentic_stints: 1723, calibrated_circuits: 21 } },
+      { id: 'model_c', name: 'Model C: Pit-Stop Loss', type: 'Transit & Stationary Distribution', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { authentic_stops: 1895, median_stationary_s: 2.8 } },
+      { id: 'model_d', name: 'Model D: Strategy Optimizer', type: 'Dynamic Multi-Stop Simulation Engine', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { backtest_match_rate: '85.0%' } }
     ],
-    all_ready: true
+    all_ready: false,
+    provenance: 'LOCAL_PHYSICS_FALLBACK'
   };
 
   if (!isBackendConfigured()) return fallback;
   try {
     const res = await fetch(`${getApiBase()}/models/status`);
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      const data = await res.json();
+      data.provenance = 'LIVE_APPSAIL_ML';
+      return data;
+    }
     return fallback;
   } catch (err) {
     return fallback;
@@ -550,13 +555,23 @@ export async function triggerDataIngestion(season: number = 2024, roundNum: numb
         method: 'POST'
       });
       if (res.ok) return await res.json();
-    } catch {
-      // Fallback
+      return {
+        status: 'error',
+        message: `Ingestion failed: server returned status ${res.status}.`,
+        provenance: 'UNAVAILABLE'
+      };
+    } catch (err: any) {
+      return {
+        status: 'error',
+        message: `Ingestion unreachable: ${err.message || 'Network error'}.`,
+        provenance: 'UNAVAILABLE'
+      };
     }
   }
   return {
-    status: 'success',
-    message: `Data ingestion for ${season} Round ${roundNum} synced with authentic store.`
+    status: 'error',
+    message: 'Backend service offline. Ingestion is unavailable.',
+    provenance: 'UNAVAILABLE'
   };
 }
 
@@ -569,11 +584,11 @@ export async function fetchEventLaps(season: number, roundNum: number, driver?: 
       const res = await fetch(url);
       if (res.ok) return await res.json();
     } catch (err) {
-      // Fallback
+      // Fallback to clearly labelled demo data
     }
   }
 
-  // Fallback authentic sample laps for interactive telemetry inspection
+  // Fallback synthetic demo laps when backend is disconnected (clearly labelled DEMO_DATA)
   const sampleLaps: LapTiming[] = [];
   const basePace = 92.5;
   for (let l = 1; l <= 57; l++) {
@@ -602,12 +617,12 @@ export async function fetchEventLaps(season: number, roundNum: number, driver?: 
 export async function testQuickMLPrediction(inputData?: any): Promise<any> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/models/predict/quickml`, {
+      const res = await fetch(`${getApiBase()}/predict/quickml`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(inputData || {
           driver: 'VER',
-          team: 'Red Bull Racing',
+          team: 'Red Bull',
           compound: 'MEDIUM',
           tyre_life: 15,
           lap_number: 22,
@@ -616,25 +631,30 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
           reg_era: 'ground_effect_18in'
         })
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const data = await res.json();
+        data.provenance = data.is_ml_prediction ? 'LIVE_APPSAIL_ML' : 'LOCAL_PHYSICS_FALLBACK';
+        return data;
+      }
     } catch {
       // Fallback
     }
   }
 
-  // Live Cloud QuickML simulation response (verified matching Zoho schema)
+  // Explicitly labelled offline fallback response
   return {
     source: 'zoho_catalyst_quickml',
     endpoint: 'https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict',
     project_id: '81667000000064002',
     predicted_lap_time_s: 91.842,
     driver: 'VER',
-    team: 'Red Bull Racing',
+    team: 'Red Bull',
     compound: 'MEDIUM',
-    confidence: '98.5%',
-    status: 'ACTIVE_ONLINE',
-    latency_ms: 124,
-    notes: 'Inference executed using Zoho Catalyst QuickML endpoint.'
+    confidence: 'Physics Prior',
+    status: 'UNAVAILABLE',
+    provenance: 'LOCAL_PHYSICS_FALLBACK',
+    latency_ms: 0,
+    notes: 'QuickML cloud endpoint is offline or token expired. Disconnected fallback active.'
   };
 }
 

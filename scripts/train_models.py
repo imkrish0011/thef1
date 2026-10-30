@@ -1,7 +1,13 @@
-"""CLI / Standalone Script: F1 Machine Learning Training Workflow.
-Trains Lap-Time Predictor, Tyre Degradation Model, and Calibrates Pit-Loss Model.
+"""Authoritative Model Training Entry Point for F1 Strategy AI.
+Trains Lap-Time Predictor (HistGradientBoosting Champion), Tyre Degradation Model,
+and Calibrates Pit-Loss Model using strict event-grouped chronological partitions:
+- Train: 2021–2023 (Feature mappings and preprocessing fitted exclusively here)
+- Validation: 2024 (Hyperparameter tuning and check)
+- Held-Out Test: 2025 (Final untouched benchmark)
+- Forward Test: 2026 (Forward evaluation reported separately)
 """
 import sys
+import json
 import logging
 from pathlib import Path
 import pandas as pd
@@ -9,53 +15,84 @@ import pandas as pd
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from ml.src.f1_strategy.config import PROCESSED_DIR, MODELS_DIR
+from ml.src.f1_strategy.config import PROCESSED_DIR, MODELS_DIR, FEATURES_DIR
 from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
+from ml.src.f1_strategy.models.registry import default_registry
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("TrainAuthoritative")
 
-def main():
-    logger.info("=== Starting F1 Machine Learning Training Pipeline ===")
-    
-    cleaned_file = PROCESSED_DIR / "all_races_cleaned.parquet"
-    if not cleaned_file.exists():
-        # Check if individual event cleaned parquets exist
-        individual_files = list(PROCESSED_DIR.glob("*_cleaned.parquet"))
-        if individual_files:
-            logger.info(f"Synthesizing {len(individual_files)} individual cleaned event files...")
-            dfs = [pd.read_parquet(f) for f in individual_files]
-            df = pd.concat(dfs, ignore_index=True)
-            df.to_parquet(cleaned_file, index=False)
+
+def run_training():
+    logger.info("================================================================================")
+    logger.info("   F1 STRATEGY AI — AUTHORITATIVE MODEL TRAINING PIPELINE                       ")
+    logger.info("================================================================================")
+
+    # 1. Load authentic cleaned dataset
+    authentic_file = PROCESSED_DIR / "all_authentic_races_cleaned.parquet"
+    if not authentic_file.exists():
+        fallback_file = PROCESSED_DIR / "all_races_cleaned.parquet"
+        if fallback_file.exists():
+            authentic_file = fallback_file
         else:
-            logger.error("No cleaned data found! Run ingestion and preprocessing first.")
-            return
+            logger.error(f"FATAL: Authentic dataset not found in {PROCESSED_DIR}!")
+            sys.exit(1)
 
-    df = pd.read_parquet(cleaned_file)
-    logger.info(f"Loaded {len(df)} records from {cleaned_file}")
+    df = pd.read_parquet(authentic_file)
+    logger.info(f"Loaded {len(df):,} authentic lap timing records from {authentic_file.name}")
 
-    # 1. Train Model A: Lap Time Predictor
-    logger.info("1/3: Training Model A (Lap-Time Prediction)...")
+    # 2. Train Model A: Lap Time Predictor (HistGradientBoosting Champion)
+    logger.info("\n--- 1/3: Training Model A (HistGradientBoosting Champion) ---")
     lap_model = LapTimeModel()
-    metrics_a = lap_model.train(df, test_season=2024)
-    logger.info(f"Model A Metrics: MAE={metrics_a['mae']}s, RMSE={metrics_a['rmse']}s, R²={metrics_a['r2']}")
+    train_meta = lap_model.train(
+        df,
+        train_seasons=[2021, 2022, 2023],
+        val_season=2024,
+        test_season=2025,
+        forward_season=2026
+    )
 
-    # 2. Train Model B: Tyre Degradation Estimator
-    logger.info("2/3: Training Model B (Tyre Degradation Curves)...")
+    val_res = train_meta.get("validation_2024_metrics", {})
+    test_res = train_meta.get("held_out_test_2025_metrics", {})
+    fwd_res = train_meta.get("forward_test_2026_metrics", {})
+
+    logger.info(f"Train metrics: {train_meta.get('train_metrics')}")
+    logger.info(f"Validation 2024: {val_res}")
+    logger.info(f"Held-Out 2025 Test: {test_res}")
+    logger.info(f"Forward 2026 Test: {fwd_res}")
+
+    # 3. Train Model B: Tyre Degradation Estimator
+    logger.info("\n--- 2/3: Training Model B (Tyre Degradation Curves) ---")
     deg_model = TyreDegradationModel()
-    metrics_b = deg_model.fit_from_laps(df)
-    logger.info(f"Model B Result: {metrics_b}")
+    deg_meta = deg_model.fit_from_laps(df)
+    logger.info(f"Fitted degradation curves on authentic stints: {deg_meta.get('total_authentic_stints', 0)} stints")
 
-    # 3. Calibrate Model C: Pit Stop Loss
-    logger.info("3/3: Calibrating Model C (Pit-Stop Loss)...")
+    # 4. Calibrate Model C: Pit Stop Loss
+    logger.info("\n--- 3/3: Calibrating Model C (Pit-Stop Loss Dynamics) ---")
     pit_model = PitLossModel()
-    pit_records = df[df["is_pit_in_lap"] == True].to_dict(orient="records")
-    metrics_c = pit_model.calibrate_from_measurements(pit_records)
-    logger.info(f"Model C Result: {metrics_c}")
+    pit_meta = pit_model.calibrate_from_dataframe(df)
+    logger.info(f"Calibrated pit losses across {pit_meta.get('total_clean_pit_stops_analyzed', 0)} clean stops")
 
-    logger.info("=== Model Training Completed Successfully ===")
+    # 5. Export Updated Model Registry
+    logger.info("\n--- Updating Authoritative Model Registry ---")
+    registry_file = MODELS_DIR / "model_registry.json"
+    registry_data = default_registry.export_registry()
+    val_dict = registry_data.setdefault("validation_results", {})
+    if isinstance(test_res, dict) and "mae_s" in test_res:
+        val_dict["held_out_test_2025"] = test_res
+    if isinstance(val_res, dict) and "mae_s" in val_res:
+        val_dict["validation_2024"] = val_res
+    if isinstance(fwd_res, dict) and "mae_s" in fwd_res:
+        val_dict["forward_test_2026"] = fwd_res
+
+    with open(registry_file, "w", encoding="utf-8") as f:
+        json.dump(registry_data, f, indent=2)
+
+    logger.info("=== Authoritative Training & Registration Complete ===")
+    return train_meta
+
 
 if __name__ == "__main__":
-    main()
+    run_training()

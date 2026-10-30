@@ -49,25 +49,38 @@ class SimulateResponse(BaseModel):
     recommended_strategy_id: str
 
 class LapPredictionRequest(BaseModel):
-    circuit_id: str
-    driver: str
-    team: str
-    compound: str
-    lap_number: int
-    tyre_life: int
-    stint: int = 1
-    air_temp: float = 25.0
-    track_temp: float = 33.0
-    rainfall: int = 0
+    circuit_id: str = Field("bahrain", description="Circuit identifier e.g. bahrain, silverstone")
+    driver: str = Field("VER", description="3-letter driver code")
+    team: Optional[str] = Field(None, description="Team name (auto-resolved from driver if omitted)")
+    compound: str = Field("MEDIUM", description="Tyre compound: SOFT, MEDIUM, HARD, INTERMEDIATE, WET")
+    lap_number: int = Field(1, description="Race lap number", ge=1)
+    tyre_life: int = Field(1, description="Current tyre age in laps", ge=1)
+    stint: int = Field(1, description="Stint index", ge=1)
+    total_laps: Optional[int] = Field(None, description="Total race distance in laps")
+    air_temp: float = Field(25.0, description="Ambient air temperature in Celsius")
+    track_temp: float = Field(33.0, description="Track surface temperature in Celsius")
+    rainfall: int = Field(0, description="0=Dry, 1=Rain")
+    season: int = Field(2024, description="Championship season")
+    reg_era: Optional[str] = Field(None, description="Regulation era e.g. ground_effect_18in, active_aero_2026")
+    clean_pace_rolling: Optional[float] = Field(None, description="Recent observed green-flag pace in seconds")
 
 class LapPredictionResponse(BaseModel):
     predicted_lap_time_s: float
     formatted_lap_time: str
     circuit_id: str
     driver: str
+    team: str
     compound: str
+    lap_number: int
     tyre_life: int
+    total_laps: int
+    season: int
+    reg_era: str
+    is_ml_prediction: bool
+    model_provenance: str
     model_version: str
+    fuel_penalty_s: float
+    pace_prior_type: str
 
 class UndercutRequest(BaseModel):
     circuit_id: str = "bahrain"

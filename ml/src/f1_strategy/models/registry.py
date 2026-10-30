@@ -136,6 +136,13 @@ class ModelRegistry:
         with open(self.registry_file, "w", encoding="utf-8") as f:
             json.dump(self.spec, f, indent=2)
 
+    def export_registry(self) -> Dict[str, Any]:
+        return dict(self.spec)
+
+    def update_validation_results(self, validation_results: Dict[str, Any]) -> None:
+        self.spec["validation_results"] = validation_results
+        self.save_registry()
+
     def get_champion_name(self) -> str:
         return self.spec["selected_champion"]
 

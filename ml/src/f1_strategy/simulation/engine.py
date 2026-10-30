@@ -120,29 +120,62 @@ class StrategyOptimizer:
         self.simulator = simulator
 
     def validate_candidate(self, stints: List[StintPlan], total_laps: int, weather: str = "DRY") -> Tuple[bool, str]:
-        """Validate candidate strategy against physical and regulatory rules."""
+        """Validate candidate strategy against physical and regulatory rules:
+        - Stint sum matches total race distance
+        - Contiguous stint boundaries (start and end laps match)
+        - Minimum stint length and maximum usable tyre life
+        - Legal compounds
+        - FIA dry race minimum 2 distinct slick compounds
+        - No invalid or duplicated pit laps
+        """
         # 1. Stint sum constraint
         sum_laps = sum(s.laps for s in stints)
         if sum_laps != total_laps:
             return False, f"Stint sum {sum_laps} does not match total race laps {total_laps}"
 
-        # 2. Minimum stint length (at least 4 laps per stint)
+        # 2. Contiguous stint boundaries
+        curr_lap = 1
+        for i, s in enumerate(stints):
+            if s.start_lap != curr_lap:
+                return False, f"Stint {i+1} start lap {s.start_lap} does not match expected lap {curr_lap}"
+            expected_end = curr_lap + s.laps - 1
+            if s.end_lap != expected_end:
+                return False, f"Stint {i+1} end lap {s.end_lap} does not match expected {expected_end}"
+            curr_lap = expected_end + 1
+
+        if curr_lap - 1 != total_laps:
+            return False, f"Final stint concludes at lap {curr_lap - 1}, expected total laps {total_laps}"
+
+        # 3. Minimum stint length (at least 4 laps per stint)
         for i, s in enumerate(stints):
             if s.laps < 4:
                 return False, f"Stint {i+1} too short ({s.laps} laps, min 4)"
 
-        # 3. Maximum usable tyre life
+        # 4. Maximum usable tyre life
         for i, s in enumerate(stints):
             comp = s.compound.upper()
             max_life = self.simulator.deg_model.compound_params.get(comp, {}).get("max_usable_life", 45)
             if s.laps > max_life:
                 return False, f"Stint {i+1} on {comp} ({s.laps} laps) exceeds max life ({max_life})"
 
-        # 4. FIA Dry Race Regulation: Must use at least 2 distinct slick compounds
+        # 5. Legal compounds
+        for s in stints:
+            if s.compound.upper() not in COMPOUNDS:
+                return False, f"Illegal compound: {s.compound}"
+
+        # 6. FIA Dry Race Regulation: Must use at least 2 distinct slick compounds
         if weather.upper() in ("DRY", "CLEAR"):
             slicks_used = set([s.compound.upper() for s in stints if s.compound.upper() in SLICK_COMPOUNDS])
             if len(stints) > 1 and len(slicks_used) < MINIMUM_SLICK_COMPOUNDS_PER_DRY_RACE:
                 return False, f"FIA Dry Regulation: Must use at least 2 distinct slick compounds, used: {slicks_used}"
+
+        # 7. No invalid or duplicated pit laps
+        pit_laps = [s.end_lap for s in stints[:-1]]
+        if len(pit_laps) != len(set(pit_laps)):
+            return False, f"Duplicated pit laps detected: {pit_laps}"
+        for p in pit_laps:
+            if p <= 1 or p >= total_laps:
+                return False, f"Pit lap {p} out of valid range (1, {total_laps})"
 
         return True, "Valid"
 
@@ -151,12 +184,17 @@ class StrategyOptimizer:
         circuit_id: str,
         total_laps: Optional[int] = None,
         driver: str = "VER",
+        team: Optional[str] = None,
+        season: int = 2024,
+        reg_era: Optional[str] = None,
         start_compound: str = "MEDIUM",
         available_compounds: Optional[List[str]] = None,
         weather: str = "DRY",
         track_temp: float = 33.0,
         sc_probability: float = 0.20,
-        traffic_penalty: float = 0.0
+        traffic_penalty: float = 0.0,
+        sc_start_lap: Optional[int] = None,
+        sc_end_lap: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """Evaluate candidate 1-stop, 2-stop, and 3-stop strategies dynamically.
         Ranks purely by minimum simulated race time with zero hardcoded favoritism.
@@ -168,7 +206,7 @@ class StrategyOptimizer:
         candidates: List[StrategyCandidate] = []
 
         # -------------------------------------------------------------
-        # 1-Stop Strategies (Dynamic Window Optimization)
+        # 1-Stop Strategies (Fine-grained Sweep over Valid Pit Windows)
         # -------------------------------------------------------------
         for comp2 in compounds:
             # FIA dry check
@@ -179,13 +217,13 @@ class StrategyOptimizer:
             max_c2 = self.simulator.deg_model.compound_params.get(comp2.upper(), {}).get("max_usable_life", 45)
 
             # Search range for pit lap
-            min_pit = max(10, race_laps - max_c2, int(race_laps * 0.28))
-            max_pit = min(race_laps - 10, max_c1, int(race_laps * 0.65))
+            min_pit = max(4, race_laps - max_c2)
+            max_pit = min(race_laps - 4, max_c1)
 
             if min_pit > max_pit:
                 continue
 
-            step = max(1, (max_pit - min_pit) // 6)
+            step = 1 if (max_pit - min_pit) <= 30 else 2
             best_1stop_time = float("inf")
             best_pit_lap = min_pit
             best_meta = {}
@@ -204,10 +242,15 @@ class StrategyOptimizer:
                     stints=stints,
                     total_laps=race_laps,
                     driver=driver,
+                    team=team,
+                    season=season,
+                    reg_era=reg_era,
                     weather=weather,
                     track_temp=track_temp,
                     sc_probability=sc_probability,
-                    traffic_penalty=traffic_penalty
+                    traffic_penalty=traffic_penalty,
+                    sc_start_lap=sc_start_lap,
+                    sc_end_lap=sc_end_lap
                 )
                 if sim_time < best_1stop_time:
                     best_1stop_time = sim_time
@@ -244,7 +287,7 @@ class StrategyOptimizer:
                 ))
 
         # -------------------------------------------------------------
-        # 2-Stop Strategies (Dynamic Window Optimization)
+        # 2-Stop Strategies (Permutations of Stint Lengths & Sequences)
         # -------------------------------------------------------------
         for comp2 in compounds:
             for comp3 in compounds:
@@ -252,24 +295,28 @@ class StrategyOptimizer:
                 if weather.upper() in ("DRY", "CLEAR") and len(set([start_compound, comp2, comp3])) < 2:
                     continue
 
+                max_c1 = self.simulator.deg_model.compound_params.get(start_compound.upper(), {}).get("max_usable_life", 40)
+                max_c2 = self.simulator.deg_model.compound_params.get(comp2.upper(), {}).get("max_usable_life", 45)
+                max_c3 = self.simulator.deg_model.compound_params.get(comp3.upper(), {}).get("max_usable_life", 45)
+
+                min_p1 = max(4, race_laps - max_c2 - max_c3)
+                max_p1 = min(max_c1, race_laps - 8)
+                if min_p1 > max_p1:
+                    continue
+
                 best_2stop_time = float("inf")
-                best_pits = [int(race_laps * 0.28), int(race_laps * 0.60)]
+                best_pits = [min_p1, min_p1 + 15]
                 best_meta_2s = {}
 
-                p1_candidates = [
-                    max(10, int(race_laps * 0.22)),
-                    max(12, int(race_laps * 0.28)),
-                    max(14, int(race_laps * 0.34))
-                ]
-                for p1 in p1_candidates:
-                    p2_candidates = [
-                        p1 + max(12, int(race_laps * 0.26)),
-                        p1 + max(14, int(race_laps * 0.32)),
-                        p1 + max(16, int(race_laps * 0.38))
-                    ]
-                    for p2 in p2_candidates:
-                        if p2 >= race_laps - 8:
-                            continue
+                step_p1 = max(2, (max_p1 - min_p1) // 8)
+                for p1 in range(min_p1, max_p1 + 1, step_p1):
+                    min_p2 = p1 + max(4, race_laps - p1 - max_c3)
+                    max_p2 = min(p1 + max_c2, race_laps - 4)
+                    if min_p2 > max_p2:
+                        continue
+
+                    step_p2 = max(2, (max_p2 - min_p2) // 8)
+                    for p2 in range(min_p2, max_p2 + 1, step_p2):
                         st1 = StintPlan(compound=start_compound, laps=p1, start_lap=1, end_lap=p1)
                         st2 = StintPlan(compound=comp2, laps=p2 - p1, start_lap=p1 + 1, end_lap=p2)
                         st3 = StintPlan(compound=comp3, laps=race_laps - p2, start_lap=p2 + 1, end_lap=race_laps)
@@ -283,10 +330,15 @@ class StrategyOptimizer:
                             stints=[st1, st2, st3],
                             total_laps=race_laps,
                             driver=driver,
+                            team=team,
+                            season=season,
+                            reg_era=reg_era,
                             weather=weather,
                             track_temp=track_temp,
                             sc_probability=sc_probability,
-                            traffic_penalty=traffic_penalty
+                            traffic_penalty=traffic_penalty,
+                            sc_start_lap=sc_start_lap,
+                            sc_end_lap=sc_end_lap
                         )
                         if time_2s < best_2stop_time:
                             best_2stop_time = time_2s
@@ -411,10 +463,15 @@ class RaceSimulator:
         stints: List[StintPlan],
         total_laps: int,
         driver: str = "VER",
+        team: Optional[str] = None,
+        season: int = 2024,
+        reg_era: Optional[str] = None,
         weather: str = "DRY",
         track_temp: float = 33.0,
         sc_probability: float = 0.20,
-        traffic_penalty: float = 0.0
+        traffic_penalty: float = 0.0,
+        sc_start_lap: Optional[int] = None,
+        sc_end_lap: Optional[int] = None
     ) -> Tuple[float, List[Dict[str, Any]], Dict[str, Any]]:
         """Simulate race lap-by-lap across planned stints and return total race time,
         lap telemetry records, and model provenance metadata.
@@ -425,6 +482,7 @@ class RaceSimulator:
            Degradation is NEVER added twice.
         3. Fuel burn: Weight burn (~1.75 kg/lap) reduces car mass, improving pace by ~0.033s per lap.
         4. Pit loss: PitLossModel separates transit loss from stationary service duration.
+           Base pit stops use green-flag pit loss. SC pit loss applies strictly when pit stop occurs within active SC window.
         """
         circ = get_circuit_data(circuit_id)
         fallback_base = circ.get("base_laptime", 90.0)
@@ -434,7 +492,6 @@ class RaceSimulator:
         pit_sc_info = self.pit_model.calculate_pit_loss(circuit_id, "SC")
         pit_green = pit_green_info["total_pit_loss_s"]
         pit_sc = pit_sc_info["total_pit_loss_s"]
-        effective_pit_loss = (1.0 - sc_probability) * pit_green + (sc_probability * pit_sc)
 
         total_time = 0.0
         lap_records: List[Dict[str, Any]] = []
@@ -447,7 +504,16 @@ class RaceSimulator:
 
             # 1. Obtain baseline pace on fresh tyres (tyre_life=1) for this driver/circuit/compound
             rainfall_val = 1 if weather.upper() in ("LIGHT_RAIN", "HEAVY_RAIN") else 0
-            cache_key = (circuit_id.lower(), driver.upper(), compound.upper(), round(track_temp, 1), rainfall_val)
+            cache_key = (
+                circuit_id.lower(),
+                driver.upper(),
+                (team or "").upper(),
+                season,
+                (reg_era or ""),
+                compound.upper(),
+                round(track_temp, 1),
+                rainfall_val
+            )
 
             if cache_key in self._pace_cache:
                 base_pace, is_ml_used, provenance = self._pace_cache[cache_key]
@@ -456,12 +522,16 @@ class RaceSimulator:
                     pred_res = self.lap_time_model.predict_lap(
                         circuit_id=circuit_id,
                         driver=driver,
+                        team=team,
+                        season=season,
+                        reg_era=reg_era,
                         compound=compound,
                         lap_number=1,
                         tyre_life=1,
                         stint=stint_idx + 1,
                         track_temp=track_temp,
-                        rainfall=rainfall_val
+                        rainfall=rainfall_val,
+                        total_laps=total_laps
                     )
                     base_pace = pred_res["predicted_lap_time_s"]
                     is_ml_used = pred_res.get("is_ml_prediction", True)
@@ -511,7 +581,26 @@ class RaceSimulator:
 
                 # Pit stop check at end of stint (except final stint)
                 is_pit_lap = (stint_lap == stint.laps and stint_idx < len(stints) - 1)
-                pit_time = effective_pit_loss if is_pit_lap else 0.0
+                if is_pit_lap:
+                    # Check if pit stop falls within active Safety Car period
+                    sc_active = False
+                    if sc_start_lap is not None and sc_end_lap is not None:
+                        sc_active = (sc_start_lap <= current_lap <= sc_end_lap)
+                    elif sc_start_lap is not None:
+                        sc_active = (sc_start_lap <= current_lap <= sc_start_lap + 3)
+
+                    if sc_active:
+                        pit_time = pit_sc
+                        applied_pit_info = pit_sc_info
+                        pit_condition = "SC"
+                    else:
+                        pit_time = pit_green
+                        applied_pit_info = pit_green_info
+                        pit_condition = "GREEN"
+                else:
+                    pit_time = 0.0
+                    applied_pit_info = pit_green_info
+                    pit_condition = "NONE"
 
                 total_time += (lap_time + pit_time)
 
@@ -525,9 +614,10 @@ class RaceSimulator:
                     "deg_loss_s": round(deg_loss, 3),
                     "fuel_delta_s": round(fuel_advantage, 3),
                     "is_pit_stop": is_pit_lap,
+                    "pit_condition": pit_condition,
                     "pit_time_s": round(pit_time, 2),
-                    "stationary_time_s": round(pit_green_info["stationary_time_s"], 2) if is_pit_lap else 0.0,
-                    "transit_loss_s": round(pit_green_info["transit_loss_s"], 2) if is_pit_lap else 0.0
+                    "stationary_time_s": round(applied_pit_info["stationary_time_s"], 2) if is_pit_lap else 0.0,
+                    "transit_loss_s": round(applied_pit_info["transit_loss_s"], 2) if is_pit_lap else 0.0
                 })
 
                 current_lap += 1
@@ -538,7 +628,9 @@ class RaceSimulator:
             "circuit_id": circuit_id,
             "driver": driver,
             "total_laps_simulated": len(lap_records),
-            "effective_pit_loss_s": round(effective_pit_loss, 2)
+            "pit_loss_green_s": round(pit_green, 2),
+            "pit_loss_sc_s": round(pit_sc, 2),
+            "blanket_sc_discount_eliminated": True
         }
 
         return total_time, lap_records, meta
@@ -553,24 +645,34 @@ class RaceSimulator:
         circuit_id: str,
         total_laps: Optional[int] = None,
         driver: str = "VER",
+        team: Optional[str] = None,
+        season: int = 2024,
+        reg_era: Optional[str] = None,
         start_compound: str = "MEDIUM",
         available_compounds: Optional[List[str]] = None,
         weather: str = "DRY",
         track_temp: float = 33.0,
         sc_probability: float = 0.20,
-        traffic_penalty: float = 0.0
+        traffic_penalty: float = 0.0,
+        sc_start_lap: Optional[int] = None,
+        sc_end_lap: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """Delegate strategy optimization to StrategyOptimizer."""
         return self.optimizer.optimize(
             circuit_id=circuit_id,
             total_laps=total_laps,
             driver=driver,
+            team=team,
+            season=season,
+            reg_era=reg_era,
             start_compound=start_compound,
             available_compounds=available_compounds,
             weather=weather,
             track_temp=track_temp,
             sc_probability=sc_probability,
-            traffic_penalty=traffic_penalty
+            traffic_penalty=traffic_penalty,
+            sc_start_lap=sc_start_lap,
+            sc_end_lap=sc_end_lap
         )
 
     def simulate_undercut(

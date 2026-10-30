@@ -107,6 +107,21 @@ def run_smoke_tests():
     sc_data = r.json()
     print(f"[PASS] /api/strategy/safety-car -> Result: {sc_data['recommendation']} (Time saved: +{sc_data['pit_window_time_savings_s']}s)")
 
+    # 12. Lap Prediction & QuickML endpoints
+    r = client.post("/api/predict/lap", json={
+        "circuit_id": "bahrain", "driver": "VER", "compound": "MEDIUM", "lap_number": 1, "tyre_life": 1, "stint": 1
+    })
+    assert r.status_code == 200, f"Lap predict failed: {r.text}"
+    p_data = r.json()
+    print(f"[PASS] /api/predict/lap -> Predicted Lap Time: {p_data['predicted_lap_time_s']}s (ML Powered: {p_data['is_ml_prediction']})")
+
+    r = client.post("/api/predict/quickml", json={
+        "circuit_id": "bahrain", "driver": "VER", "compound": "MEDIUM", "lap_number": 20, "tyre_life": 10
+    })
+    assert r.status_code == 200, f"QuickML failed: {r.text}"
+    q_data = r.json()
+    print(f"[PASS] /api/predict/quickml -> Predicted Lap Time: {q_data['predicted_lap_time_s']}s ({q_data['formatted_lap_time']})")
+
     print("\n>>> ALL SMOKE TESTS COMPLETED SUCCESSFULLY WITH ZERO ERRORS <<<")
 
 if __name__ == "__main__":

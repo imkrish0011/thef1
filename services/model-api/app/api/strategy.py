@@ -33,6 +33,7 @@ def simulate_strategy(req: SimulateRequest):
             circuit_id=req.circuit_id,
             total_laps=total_laps,
             driver=req.driver,
+            team=req.team,
             start_compound=req.start_compound,
             available_compounds=req.available_compounds,
             weather=req.weather,

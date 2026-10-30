@@ -1,6 +1,6 @@
 """Model A: Lap-Time Prediction Model.
-Predicts green-flag race lap times considering circuit, driver, compound, tyre age,
-fuel effect, and track conditions.
+Predicts green-flag race lap times considering circuit, driver, canonical team, compound,
+tyre age, fuel mass effect, technical regulation era, and track conditions.
 Uses authoritative champion model: HistGradientBoostingRegressor.
 """
 import os
@@ -15,7 +15,13 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score, median_absolute_error
 
 from ml.src.f1_strategy.config import MODELS_DIR, CIRCUIT_DATABASE, get_circuit_data
-from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS, TARGET_COLUMN
+from ml.src.f1_strategy.features.builder import (
+    FeatureBuilder,
+    FEATURE_COLUMNS,
+    TARGET_COLUMN,
+    normalize_team_name,
+    CANONICAL_DRIVER_TEAMS
+)
 from ml.src.f1_strategy.models.registry import default_registry
 
 logger = logging.getLogger(__name__)
@@ -34,7 +40,8 @@ class LapTimeModel:
 
     @property
     def is_fitted(self) -> bool:
-        return self.model is not None
+        """Model is considered fitted only if both model artifact and valid categorical mappings exist."""
+        return self.model is not None and self.feature_builder.is_valid
 
     def load_if_exists(self) -> bool:
         if self.model_path.exists() and self.metadata_path.exists():
@@ -48,8 +55,8 @@ class LapTimeModel:
         return False
 
     def evaluate(self, df: pd.DataFrame) -> Dict[str, Any]:
-        """Evaluate model on a dataset partition. Returns UNAVAILABLE if empty."""
-        if df.empty or self.model is None:
+        """Evaluate model on a dataset partition. Returns UNAVAILABLE if empty or unfitted."""
+        if df.empty or not self.is_fitted:
             return {"status": "UNAVAILABLE", "samples": 0}
         try:
             X, y = self.feature_builder.prepare_dataset(df, filter_clean_laps=True)
@@ -154,7 +161,7 @@ class LapTimeModel:
 
         self.metadata = {
             "model_type": default_registry.get_champion_name(),
-            "version": "2.1.0",
+            "version": "2.2.0",
             "features": FEATURE_COLUMNS,
             "target": TARGET_COLUMN,
             "hyperparameters": hparams,
@@ -188,27 +195,42 @@ class LapTimeModel:
         self,
         circuit_id: str,
         driver: str = "VER",
-        team: str = "Red Bull Racing",
+        team: Optional[str] = None,
         compound: str = "MEDIUM",
         lap_number: int = 1,
         tyre_life: int = 1,
         stint: int = 1,
+        total_laps: Optional[int] = None,
         air_temp: float = 25.0,
         track_temp: float = 33.0,
         rainfall: int = 0,
         season: int = 2024,
-        reg_era: Optional[str] = None
+        reg_era: Optional[str] = None,
+        clean_pace_rolling: Optional[float] = None
     ) -> Dict[str, Any]:
         """Inference for a single lap under given race conditions.
         Returns predicted lap time, decomposed physics factors, and model provenance.
         """
         circuit_info = get_circuit_data(circuit_id)
         base_lap = circuit_info.get("base_laptime", 90.0)
+        total_race_laps = total_laps or circuit_info.get("total_laps", 57)
         event_name = circuit_info.get("event_name", circuit_info.get("name", circuit_id))
 
+        # Canonical team resolution
+        resolved_team = normalize_team_name(team, driver=driver)
+
+        # Era resolution
         resolved_era = reg_era or ("active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in"))
 
-        if self.model is None:
+        # Rolling pace resolution
+        if clean_pace_rolling is not None and clean_pace_rolling > 0:
+            pace_prior_val = float(clean_pace_rolling)
+            pace_prior_type = "OBSERVED_RECENT_PACE"
+        else:
+            pace_prior_val = float(base_lap)
+            pace_prior_type = "COLD_START_CIRCUIT_BASELINE"
+
+        if not self.is_fitted:
             # Explicitly labelled physics fallback
             comp_delta = {"SOFT": -0.85, "MEDIUM": 0.0, "HARD": 0.75, "INTERMEDIATE": 5.0, "WET": 12.0}.get(compound.upper(), 0.0)
             deg_rate = {"SOFT": 0.115, "MEDIUM": 0.072, "HARD": 0.042}.get(compound.upper(), 0.075)
@@ -221,23 +243,30 @@ class LapTimeModel:
                 "model_provenance": "PHYSICS_FALLBACK_ONLY",
                 "model_version": "0.1-physics-prior",
                 "circuit_id": circuit_id,
-                "driver": driver,
+                "driver": driver.upper(),
+                "team": resolved_team,
                 "compound": compound.upper(),
                 "lap_number": lap_number,
-                "tyre_life": tyre_life
+                "tyre_life": tyre_life,
+                "total_laps": total_race_laps,
+                "season": season,
+                "reg_era": resolved_era,
+                "fuel_penalty_s": round(max(0.0, (total_race_laps - lap_number) * 0.035), 3),
+                "pace_prior_type": pace_prior_type
             }
 
-        # Build feature row
+        # Build feature row with all necessary features
         df_row = pd.DataFrame([{
             "circuit": event_name,
             "event_name": event_name,
             "driver": driver.upper(),
-            "team": team,
+            "team": resolved_team,
             "compound": compound.upper(),
             "lap_number": lap_number,
             "tyre_life": tyre_life,
             "stint": stint,
-            "clean_pace_rolling": base_lap,
+            "total_laps": total_race_laps,
+            "clean_pace_rolling": pace_prior_val,
             "air_temp": air_temp,
             "track_temp": track_temp,
             "rainfall": rainfall,
@@ -247,15 +276,22 @@ class LapTimeModel:
 
         X = self.feature_builder.transform(df_row)[FEATURE_COLUMNS]
         pred_time = float(self.model.predict(X)[0])
+        fuel_penalty = float(X["fuel_penalty_s"].iloc[0])
 
         return {
             "predicted_lap_time_s": round(pred_time, 3),
             "is_ml_prediction": True,
             "model_provenance": default_registry.get_champion_name(),
-            "model_version": self.metadata.get("version", "2.1.0"),
+            "model_version": self.metadata.get("version", "2.2.0"),
             "circuit_id": circuit_id,
-            "driver": driver,
+            "driver": driver.upper(),
+            "team": resolved_team,
             "compound": compound.upper(),
             "lap_number": lap_number,
-            "tyre_life": tyre_life
+            "tyre_life": tyre_life,
+            "total_laps": total_race_laps,
+            "season": season,
+            "reg_era": resolved_era,
+            "fuel_penalty_s": round(fuel_penalty, 3),
+            "pace_prior_type": pace_prior_type
         }
