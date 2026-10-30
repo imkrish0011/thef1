@@ -29,6 +29,8 @@ class StrategyAlternativeDto(BaseModel):
     clean_total_time_s: Optional[float] = None
     expected_sc_discount_s: Optional[float] = None
     sc_scenario_time_s: Optional[float] = None
+    search_resolution_laps: Optional[float] = 1.0
+    candidates_evaluated: Optional[int] = None
 
 class SimulateRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
@@ -45,6 +47,7 @@ class SimulateRequest(BaseModel):
     traffic_penalty: float = Field(0.0, description="Traffic factor between 0.0 and 1.0", ge=0.0, le=1.0)
     sc_start_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car start lap")
     sc_end_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car end lap")
+    sc_duration_laps: Optional[int] = Field(None, description="Expected or known Safety Car duration in laps")
 
 class SimulateResponse(BaseModel):
     circuit_id: str
@@ -60,6 +63,9 @@ class SimulateResponse(BaseModel):
     strategies: List[StrategyAlternativeDto]
     optimal_pit_window: Tuple[int, int]
     recommended_strategy_id: str
+    candidates_evaluated: Optional[int] = None
+    search_resolution_laps: Optional[float] = None
+    sc_model: Optional[str] = "empirical_phase_distribution_expected_value"
     is_offline_fallback: bool = False
     provenance: str = "LIVE_APPSAIL_ML"
 

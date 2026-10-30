@@ -14,6 +14,7 @@ import sys
 import json
 import logging
 from pathlib import Path
+from typing import Dict, Any, List, Tuple, Optional
 import numpy as np
 import pandas as pd
 import joblib
@@ -65,6 +66,98 @@ def evaluate_partition(model, fb, df_partition: pd.DataFrame) -> Dict[str, Any]:
         "baseline_dummy_mae_s": round(baseline_mae, 4),
         "error_reduction_vs_baseline_pct": improvement_pct
     }
+
+
+def compute_sequence_similarity(seq1: list, seq2: list) -> float:
+    """Normalized Levenshtein sequence similarity between two compound sequences."""
+    n, m = len(seq1), len(seq2)
+    if n == 0 and m == 0:
+        return 1.0
+    if n == 0 or m == 0:
+        return 0.0
+
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1):
+        dp[i][0] = i
+    for j in range(m + 1):
+        dp[0][j] = j
+
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            cost = 0 if seq1[i - 1] == seq2[j - 1] else 1
+            dp[i][j] = min(
+                dp[i - 1][j] + 1,        # deletion
+                dp[i][j - 1] + 1,        # insertion
+                dp[i - 1][j - 1] + cost  # substitution
+            )
+
+    edit_dist = dp[n][m]
+    max_len = max(n, m)
+    return float(1.0 - (edit_dist / max_len))
+
+
+def match_pit_stops(actual_stops: list, predicted_stops: list, penalty: float = 15.0):
+    """Bipartite min-distance matching between actual and predicted pit stops.
+    Penalizes unmatched stops with an explicit penalty rather than silently dropping them.
+    Returns:
+      matched_errors: List[float] (abs difference for each matched pair)
+      unmatched_actual: List[int]
+      unmatched_predicted: List[int]
+      total_penalized_error: float
+      stop_hits: int (number of actual stops with |matched_pred - actual| <= 3)
+    """
+    act = sorted(actual_stops)
+    pred = sorted(predicted_stops)
+
+    if not act and not pred:
+        return [], [], [], 0.0, 0
+    if not act:
+        return [], [], list(pred), len(pred) * penalty, 0
+    if not pred:
+        return [], list(act), [], len(act) * penalty, 0
+
+    cost_matrix = np.zeros((len(act), len(pred)))
+    for i, a in enumerate(act):
+        for j, p in enumerate(pred):
+            cost_matrix[i, j] = abs(a - p)
+
+    import itertools
+    best_assignment = None
+    best_cost = float("inf")
+    if len(act) <= len(pred):
+        for cols in itertools.permutations(range(len(pred)), len(act)):
+            c = sum(cost_matrix[i, cols[i]] for i in range(len(act)))
+            if c < best_cost:
+                best_cost = c
+                best_assignment = (list(range(len(act))), list(cols))
+    else:
+        for rows in itertools.permutations(range(len(act)), len(pred)):
+            c = sum(cost_matrix[rows[j], j] for j in range(len(pred)))
+            if c < best_cost:
+                best_cost = c
+                best_assignment = (list(rows), list(range(len(pred))))
+
+    row_ind, col_ind = best_assignment
+
+    matched_errors = []
+    hits = 0
+    matched_act_idx = set()
+    matched_pred_idx = set()
+
+    for r, c in zip(row_ind, col_ind):
+        err = float(cost_matrix[r, c])
+        matched_errors.append(err)
+        matched_act_idx.add(r)
+        matched_pred_idx.add(c)
+        if err <= 3.0:
+            hits += 1
+
+    unmatched_act = [act[i] for i in range(len(act)) if i not in matched_act_idx]
+    unmatched_pred = [pred[j] for j in range(len(pred)) if j not in matched_pred_idx]
+    unmatched_count = len(unmatched_act) + len(unmatched_pred)
+
+    total_error = sum(matched_errors) + (unmatched_count * penalty)
+    return matched_errors, unmatched_act, unmatched_pred, total_error, hits
 
 
 def main():
@@ -175,7 +268,7 @@ def main():
         {"error_bin": "> +3.0s", "count": int((res_eval >= 3.0).sum()), "label": "Overprediction (> 3s)"}
     ]
 
-    # 7. Authentic Historical Backtest across 2024 & 2025 Extracted from Telemetry
+    # 7. Authentic Causal Historical Backtest across 2024 & 2025 Extracted from Telemetry
     simulator = RaceSimulator()
     event_to_cid = {}
     for cid, info in CIRCUIT_DATABASE.items():
@@ -203,30 +296,35 @@ def main():
         sub = full_eval_df[(full_eval_df["season"] == s) & (full_eval_df["round"] == r)]
         max_race_laps = int(sub["lap_number"].max())
 
-        # Documented pre-race driver selection rule:
-        # Pole-sitter / Lap 1 leader who completed >= 85% of total race distance
-        lap1 = sub[sub["lap_number"] == 1].sort_values("lap_time_s")
+        # Authentic pre-race selection rule: Starting grid position 1 (Pole Sitter)
+        # Using pre-race metadata ONLY. Zero lookahead into race completion or lap times.
+        results_path = ROOT_DIR / "data" / "raw" / "fastf1" / f"{s}_R{r:02d}" / "results.json"
         selected_driver = None
-        for _, l1_row in lap1.iterrows():
-            cand_drv = l1_row["driver"]
-            drv_laps = sub[sub["driver"] == cand_drv]
-            if len(drv_laps) >= 0.85 * max_race_laps:
-                selected_driver = str(cand_drv)
-                break
-
-        if not selected_driver:
-            drv_counts = sub.groupby("driver")["lap_number"].max()
-            if not drv_counts.empty and drv_counts.max() >= 0.85 * max_race_laps:
-                selected_driver = str(drv_counts.idxmax())
+        if results_path.exists():
+            try:
+                with open(results_path, "r", encoding="utf-8") as rf:
+                    res_data = json.load(rf)
+                pole_entries = [p for p in res_data if p.get("grid_position") == 1]
+                if pole_entries:
+                    selected_driver = str(pole_entries[0].get("abbreviation") or pole_entries[0].get("broadcast_name"))
+            except Exception as e:
+                logger.warning(f"Failed to read results for {s}_R{r:02d}: {e}")
 
         if not selected_driver:
             excluded_races.append({
                 "season": s, "round": r, "event_name": ev_name,
-                "reason": "No driver met >= 85% race completion criterion"
+                "reason": "No pre-race starting grid pole-sitter (grid_position == 1) found in results metadata"
             })
             continue
 
         drv_sub = sub[sub["driver"] == selected_driver].sort_values("lap_number")
+        if drv_sub.empty:
+            excluded_races.append({
+                "season": s, "round": r, "event_name": ev_name,
+                "reason": f"Selected driver (pole-sitter {selected_driver}) has no telemetry in dataset"
+            })
+            continue
+
         actual_pit_laps = [int(p) for p in drv_sub[drv_sub["is_pit_in_lap"] == True]["lap_number"].tolist()]
 
         # Extract authentic compound sequence from stints
@@ -236,12 +334,37 @@ def main():
             if comps:
                 actual_comp_seq.append(str(comps[0]).upper())
 
-        if not actual_comp_seq or len(actual_pit_laps) == 0:
+        # If driver retired early or completed 0 pit stops, record as excluded with authentic reason
+        if len(actual_pit_laps) == 0:
+            last_lap = int(drv_sub["lap_number"].max())
             excluded_races.append({
                 "season": s, "round": r, "event_name": ev_name,
-                "reason": f"Driver {selected_driver} has incomplete telemetry: {len(actual_comp_seq)} stints, {len(actual_pit_laps)} pit stops"
+                "reason": f"Selected driver (pole-sitter {selected_driver}) retired on lap {last_lap} with 0 pit stops recorded in telemetry"
             })
             continue
+
+        if not actual_comp_seq:
+            excluded_races.append({
+                "season": s, "round": r, "event_name": ev_name,
+                "reason": f"Selected driver (pole-sitter {selected_driver}) has incomplete compound telemetry"
+            })
+            continue
+
+        # Extract authentic session weather if present
+        weather_path = ROOT_DIR / "data" / "raw" / "fastf1" / f"{s}_R{r:02d}" / "weather.json"
+        track_temp_val = 33.0
+        weather_val = "DRY"
+        if weather_path.exists():
+            try:
+                with open(weather_path, "r", encoding="utf-8") as wf:
+                    w_data = json.load(wf)
+                if w_data and isinstance(w_data, list) and len(w_data) > 0:
+                    if w_data[0].get("track_temp") is not None:
+                        track_temp_val = float(w_data[0].get("track_temp"))
+                    if w_data[0].get("rainfall") is True:
+                        weather_val = "WET"
+            except Exception as e:
+                logger.warning(f"Weather read failed for {s}_R{r:02d}: {e}")
 
         circ_info = CIRCUIT_DATABASE.get(cid, {})
         backtest_definitions.append({
@@ -250,10 +373,14 @@ def main():
             "circuit_id": cid,
             "circuit": circ_info.get("name", ev_name),
             "event_name": ev_name,
+            "selected_driver": selected_driver,
             "actual_winner": selected_driver,
+            "selection_rule": "pre_race_grid_pole_position_1",
             "actual_strategy": " -> ".join(actual_comp_seq),
             "actual_compounds": actual_comp_seq,
             "actual_pit_laps": actual_pit_laps,
+            "weather": weather_val,
+            "track_temp": track_temp_val,
             "total_laps": max_race_laps,
             "category": f"{len(actual_pit_laps)}-Stop Authentic Race"
         })
@@ -261,28 +388,36 @@ def main():
     backtest_results = []
     exact_matches = 0
     partial_matches = 0
-    window_hits = 0
-    total_window_errors = []
-    valid_savings = []
+    stop_count_matches = 0
+    total_actual_stops = 0
+    total_actual_stops_hit = 0
+    all_matched_pit_errors = []
+    all_bipartite_penalized_errors = []
+    valid_savings_vs_baseline = []
+    valid_deltas_vs_actual = []
     failed_optimizations = 0
 
     logger.info(f"Executing causal historical replay across {len(backtest_definitions)} authentic Grand Prix...")
 
     for race in backtest_definitions:
         cid = race["circuit_id"]
-        drv = race["actual_winner"]
+        drv = race["selected_driver"]
         actual_comp_seq = race["actual_compounds"]
         start_comp = actual_comp_seq[0] if actual_comp_seq else "MEDIUM"
         actual_pit_laps = race["actual_pit_laps"]
         actual_stops = len(actual_pit_laps)
         race_laps = race["total_laps"]
+        weather_val = race["weather"]
+        track_temp_val = race["track_temp"]
 
-        # 1. Run dynamic optimization with authentic driver, season, and start compound
+        # 1. Run dynamic optimization with authentic pre-race driver, season, weather, and start compound
         ranked = simulator.optimize_strategies(
             circuit_id=cid,
             total_laps=race_laps,
             driver=drv,
             start_compound=start_comp,
+            weather=weather_val,
+            track_temp=track_temp_val,
             season=race["season"]
         )
 
@@ -294,21 +429,31 @@ def main():
                 "circuit": race["circuit"],
                 "circuit_id": cid,
                 "category": race["category"],
-                "winner": drv,
+                "selected_driver": drv,
                 "actual_winner": drv,
+                "selection_rule": race["selection_rule"],
                 "actual_strategy": race["actual_strategy"],
                 "actual_compounds": actual_comp_seq,
                 "actual_pit_laps": actual_pit_laps,
+                "weather": weather_val,
+                "track_temp_c": track_temp_val,
                 "predicted_optimal": "UNAVAILABLE",
                 "predicted_compounds": [],
                 "predicted_pit_laps": [],
+                "predicted_stops": 0,
+                "actual_stops": actual_stops,
                 "exact_match": False,
                 "partial_match": False,
+                "stop_count_match": False,
+                "sequence_similarity": 0.0,
                 "pit_window_mae_laps": None,
                 "status": "OPTIMIZATION_FAILED",
+                "simulated_improvement_over_fixed_baseline_s": None,
+                "simulated_delta_to_actual_strategy_s": None,
                 "time_saved_vs_fixed_baseline_s": None,
                 "simulation_failure_reason": "No feasible strategy met constraints",
-                "expected_race_time_s": None
+                "expected_race_time_s": None,
+                "observed_strategy_simulated_time_s": None
             })
             continue
 
@@ -320,10 +465,21 @@ def main():
         sim_stints = best_sim.get("stints", [])
         sim_comp_seq = [s["compound"].upper() if isinstance(s, dict) else s.compound.upper() for s in sim_stints]
 
+        # 2. Strict Causal Metrics Evaluation
+        # Exact compound sequence match
         exact_match = (sim_stops == actual_stops) and (sim_comp_seq == actual_comp_seq)
-        partial_match = (sim_stops == actual_stops) and any(
-            c1 == c2 for c1, c2 in zip(sim_comp_seq, actual_comp_seq)
-        )
+
+        # Normalized Levenshtein sequence similarity
+        seq_sim = compute_sequence_similarity(sim_comp_seq, actual_comp_seq)
+
+        # Stop count accuracy
+        stop_count_match = (sim_stops == actual_stops)
+        if stop_count_match:
+            stop_count_matches += 1
+
+        # Partial match: requires stop difference <= 1 AND sequence similarity >= 0.67 (or 2/3 compound tokens)
+        # Rejects naive matching of a single incidental compound
+        partial_match = (abs(sim_stops - actual_stops) <= 1) and (round(seq_sim, 2) >= 0.67)
 
         if exact_match:
             exact_matches += 1
@@ -331,22 +487,21 @@ def main():
         elif partial_match:
             partial_matches += 1
 
-        stop_errors = [
-            abs(sim_p - act_p)
-            for sim_p, act_p in zip(sim_pit_laps, actual_pit_laps)
-        ]
-        avg_pit_error = float(np.mean(stop_errors)) if stop_errors else 0.0
-        total_window_errors.append(avg_pit_error)
+        # Bipartite pit stop matching with explicit 15-lap penalty for unmatched stops
+        matched_errs, un_act, un_pred, total_penalized_err, hits = match_pit_stops(
+            actual_stops=actual_pit_laps,
+            predicted_stops=sim_pit_laps,
+            penalty=15.0
+        )
+        race_matched_mae = float(np.mean(matched_errs)) if matched_errs else 15.0
+        race_penalized_mae = total_penalized_err / max(1, len(actual_pit_laps))
 
-        first_stop_delta = abs(sim_pit_laps[0] - actual_pit_laps[0]) if sim_pit_laps and actual_pit_laps else 0
-        window_hit = (first_stop_delta <= 3)
-        if window_hit:
-            window_hits += 1
+        all_matched_pit_errors.extend(matched_errs)
+        all_bipartite_penalized_errors.append(race_penalized_mae)
+        total_actual_stops += len(actual_pit_laps)
+        total_actual_stops_hit += hits
 
-        # 2. Identical-Condition Counterfactual Baseline Simulation
-        # 1-stop recommended -> 1-stop baseline (50% distance)
-        # 2-stop recommended -> 2-stop baseline (33% and 66% distance)
-        # 3-stop recommended -> 3-stop baseline (25%, 50%, 75% distance)
+        # 3. Identical-Condition Counterfactual Baseline 1: Naive Fixed-Stint
         c2 = "HARD" if start_comp != "HARD" else "MEDIUM"
         if sim_stops == 1:
             p1 = max(4, race_laps // 2)
@@ -374,24 +529,57 @@ def main():
             ]
 
         sim_failure_reason = None
+        calc_time_saved_vs_baseline = None
         try:
             naive_time, _, _ = simulator.simulate_lap_by_lap(
                 circuit_id=cid,
                 stints=naive_stints,
                 total_laps=race_laps,
                 driver=drv,
+                weather=weather_val,
+                track_temp=track_temp_val,
                 season=race["season"]
             )
-            # Unclamped delta (preserves negative savings honestly)
-            calc_time_saved = round(naive_time - sim_time, 2)
-            valid_savings.append(calc_time_saved)
+            calc_time_saved_vs_baseline = round(naive_time - sim_time, 2)
+            valid_savings_vs_baseline.append(calc_time_saved_vs_baseline)
         except Exception as sim_err:
-            calc_time_saved = None
+            calc_time_saved_vs_baseline = None
             sim_failure_reason = str(sim_err)
-            logger.warning(f"Counterfactual simulation failed for {cid}: {sim_err}")
+            logger.warning(f"Counterfactual naive simulation failed for {cid}: {sim_err}")
 
-        if exact_match and window_hit:
+        # 4. Identical-Condition Counterfactual Baseline 2: Authentic Observed Strategy
+        calc_delta_to_actual = None
+        observed_time = None
+        try:
+            obs_stints = []
+            curr_lap = 1
+            for i, p_lap in enumerate(actual_pit_laps):
+                st_laps = max(1, p_lap - curr_lap + 1)
+                comp_item = actual_comp_seq[i] if i < len(actual_comp_seq) else actual_comp_seq[-1]
+                obs_stints.append(StintPlan(compound=comp_item, laps=st_laps, start_lap=curr_lap, end_lap=p_lap))
+                curr_lap = p_lap + 1
+            final_laps = max(1, race_laps - curr_lap + 1)
+            comp_last = actual_comp_seq[len(actual_pit_laps)] if len(actual_comp_seq) > len(actual_pit_laps) else actual_comp_seq[-1]
+            obs_stints.append(StintPlan(compound=comp_last, laps=final_laps, start_lap=curr_lap, end_lap=race_laps))
+
+            observed_time, _, _ = simulator.simulate_lap_by_lap(
+                circuit_id=cid,
+                stints=obs_stints,
+                total_laps=race_laps,
+                driver=drv,
+                weather=weather_val,
+                track_temp=track_temp_val,
+                season=race["season"]
+            )
+            calc_delta_to_actual = round(observed_time - sim_time, 2)
+            valid_deltas_vs_actual.append(calc_delta_to_actual)
+        except Exception as obs_err:
+            logger.warning(f"Observed strategy simulation failed for {cid}: {obs_err}")
+
+        if exact_match and (hits == actual_stops):
             status_text = "EXACT MATCH"
+        elif exact_match:
+            status_text = "EXACT SEQUENCE (WINDOW DRIFT)"
         elif partial_match:
             status_text = "PARTIAL MATCH"
         else:
@@ -403,31 +591,48 @@ def main():
             "circuit": race["circuit"],
             "circuit_id": cid,
             "category": race["category"],
-            "winner": drv,
+            "selected_driver": drv,
             "actual_winner": drv,
+            "winner": drv,
+            "selection_rule": race["selection_rule"],
             "actual_strategy": race["actual_strategy"],
             "actual_compounds": actual_comp_seq,
             "actual_pit_laps": actual_pit_laps,
+            "weather": weather_val,
+            "track_temp_c": track_temp_val,
             "predicted_optimal": sim_plan,
             "predicted_compounds": sim_comp_seq,
             "predicted_pit_laps": sim_pit_laps,
+            "predicted_stops": sim_stops,
+            "actual_stops": actual_stops,
             "exact_match": exact_match,
             "partial_match": partial_match,
-            "pit_window_mae_laps": round(avg_pit_error, 2),
+            "stop_count_match": stop_count_match,
+            "sequence_similarity": round(seq_sim, 3),
+            "pit_window_mae_laps": round(race_matched_mae, 2),
+            "pit_window_bipartite_loss": round(race_penalized_mae, 2),
+            "pit_stops_hit_within_3_laps": f"{hits} / {actual_stops}",
             "status": status_text,
-            "time_saved_vs_fixed_baseline_s": calc_time_saved,
+            "simulated_improvement_over_fixed_baseline_s": calc_time_saved_vs_baseline,
+            "simulated_delta_to_actual_strategy_s": calc_delta_to_actual,
+            "time_saved_vs_fixed_baseline_s": calc_time_saved_vs_baseline,
             "simulation_failure_reason": sim_failure_reason,
-            "expected_race_time_s": round(sim_time, 1) if sim_time else None
+            "expected_race_time_s": round(sim_time, 1) if sim_time else None,
+            "observed_strategy_simulated_time_s": round(observed_time, 1) if observed_time else None
         })
 
     total_evaluated = len(backtest_definitions)
     exact_match_rate = round((exact_matches / max(1, total_evaluated)) * 100.0, 1)
     partial_match_rate = round((partial_matches / max(1, total_evaluated)) * 100.0, 1)
-    window_hit_rate = round((window_hits / max(1, total_evaluated)) * 100.0, 1)
-    overall_pit_window_mae = round(float(np.mean(total_window_errors)), 2) if total_window_errors else 0.0
-    avg_time_saved = round(float(np.mean(valid_savings)), 2) if valid_savings else 0.0
-    median_time_saved = round(float(np.median(valid_savings)), 2) if valid_savings else 0.0
-    negative_savings_count = int(sum(1 for s in valid_savings if s < 0))
+    stop_count_match_rate = round((stop_count_matches / max(1, total_evaluated)) * 100.0, 1)
+    window_hit_rate = round((total_actual_stops_hit / max(1, total_actual_stops)) * 100.0, 1)
+    overall_matched_pit_mae = round(float(np.mean(all_matched_pit_errors)), 2) if all_matched_pit_errors else 0.0
+    overall_penalized_pit_mae = round(float(np.mean(all_bipartite_penalized_errors)), 2) if all_bipartite_penalized_errors else 0.0
+    avg_time_saved_baseline = round(float(np.mean(valid_savings_vs_baseline)), 2) if valid_savings_vs_baseline else 0.0
+    median_time_saved_baseline = round(float(np.median(valid_savings_vs_baseline)), 2) if valid_savings_vs_baseline else 0.0
+    avg_delta_actual = round(float(np.mean(valid_deltas_vs_actual)), 2) if valid_deltas_vs_actual else 0.0
+    median_delta_actual = round(float(np.median(valid_deltas_vs_actual)), 2) if valid_deltas_vs_actual else 0.0
+    negative_savings_count = int(sum(1 for s in valid_savings_vs_baseline if s < 0))
 
     # 8. Undercut & Safety Car Analysis
     undercut_analysis = {
@@ -505,17 +710,32 @@ def main():
             "status": "calibrated_from_authentic_telemetry"
         },
         "strategy_backtest_alignment": {
+            "total_evaluated_races": total_evaluated,
+            "total_available_races": len(events_list),
             "exact_strategy_match_rate": f"{exact_match_rate}%",
+            "exact_strategy_matches": f"{exact_matches} / {total_evaluated}",
             "partial_strategy_match_rate": f"{partial_match_rate}%",
+            "partial_strategy_matches": f"{partial_matches} / {total_evaluated}",
+            "stop_count_accuracy": f"{stop_count_match_rate}%",
+            "stop_count_matches": f"{stop_count_matches} / {total_evaluated}",
             "winning_strategy_match_rate": f"{partial_match_rate}%",
-            "optimal_pit_window_accuracy": f"{window_hit_rate}% within ±3 laps",
-            "pit_window_mae_laps": overall_pit_window_mae,
+            "pit_window_hit_rate": f"{window_hit_rate}%",
+            "pit_window_hits": f"{total_actual_stops_hit} / {total_actual_stops}",
+            "optimal_pit_window_accuracy": f"{window_hit_rate}% within ±3 laps ({total_actual_stops_hit}/{total_actual_stops})",
+            "pit_window_mae_laps": overall_matched_pit_mae,
+            "pit_window_matched_mae_laps": overall_matched_pit_mae,
+            "pit_window_bipartite_penalized_mae_laps": overall_penalized_pit_mae,
             "evaluated_races_count": total_evaluated,
-            "average_time_saved_vs_fixed_baseline_s": avg_time_saved,
-            "median_time_saved_vs_fixed_baseline_s": median_time_saved,
+            "average_time_saved_vs_fixed_baseline_s": avg_time_saved_baseline,
+            "median_time_saved_vs_fixed_baseline_s": median_time_saved_baseline,
+            "average_simulated_improvement_over_fixed_baseline_s": avg_time_saved_baseline,
+            "median_simulated_improvement_over_fixed_baseline_s": median_time_saved_baseline,
+            "average_simulated_delta_to_actual_strategy_s": avg_delta_actual,
+            "median_simulated_delta_to_actual_strategy_s": median_delta_actual,
             "negative_savings_count": negative_savings_count,
             "failed_optimizations_count": failed_optimizations,
-            "counterfactual_method": "Identical-stop condition baseline (1-stop vs 1-stop, 2-stop vs 2-stop, 3-stop vs 3-stop) with unclamped delta",
+            "selection_rule": "Strictly causal pre-race starting grid pole position (grid_position == 1). Zero lookahead into race finish.",
+            "counterfactual_method": "Identical-condition simulation of naive fixed baseline and observed authentic strategy",
             "negative_savings_preserved": True,
             "hardcoded_fallbacks_eliminated": True,
             "excluded_races": excluded_races,
@@ -534,12 +754,13 @@ def main():
     logger.info("Evaluation Summary Generated Successfully:")
     logger.info(f"- 2024 Val: MAE={val_2024_metrics.get('mae_s')}s, MedianAE={val_2024_metrics.get('median_ae_s')}s")
     logger.info(f"- 2025 Test: MAE={test_2025_metrics.get('mae_s')}s, MedianAE={test_2025_metrics.get('median_ae_s')}s")
-    logger.info(f"- Exact Strategy Match Rate: {exact_match_rate}% across {len(backtest_definitions)} Grand Prix")
-    logger.info(f"- Partial Strategy Match Rate: {partial_match_rate}%")
-    logger.info(f"- Pit Window MAE: {overall_pit_window_mae} laps")
-    logger.info(f"- Pit Window Hit Rate (±3 laps): {window_hit_rate}%")
-    logger.info(f"- Average Time Saved vs Fixed Baseline: {avg_time_saved}s (unclamped)")
-    logger.info(f"- Average Time Saved vs Fixed Baseline: {avg_time_saved}s")
+    logger.info(f"- Exact Strategy Match Rate: {exact_match_rate}% ({exact_matches}/{total_evaluated})")
+    logger.info(f"- Partial Strategy Match Rate: {partial_match_rate}% ({partial_matches}/{total_evaluated})")
+    logger.info(f"- Stop Count Accuracy: {stop_count_match_rate}% ({stop_count_matches}/{total_evaluated})")
+    logger.info(f"- Pit Window Matched MAE: {overall_matched_pit_mae} laps (Bipartite penalized: {overall_penalized_pit_mae} laps)")
+    logger.info(f"- Pit Window Hit Rate (±3 laps): {window_hit_rate}% ({total_actual_stops_hit}/{total_actual_stops})")
+    logger.info(f"- Average Improvement vs Fixed Baseline: {avg_time_saved_baseline}s")
+    logger.info(f"- Average Delta vs Observed Actual Strategy: {avg_delta_actual}s")
 
 
 if __name__ == "__main__":

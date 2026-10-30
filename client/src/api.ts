@@ -384,7 +384,9 @@ export async function simulateUndercut(params: {
     net_undercut_delta_s: netDelta,
     undercut_successful: success,
     confidence_pct: Math.round(Math.min(95, Math.max(20, 50 + netDelta * 25))),
-    recommendation: success ? 'BOX THIS LAP TO UNDERCUT' : 'STAY OUT - GAP TOO LARGE FOR UNDERCUT'
+    recommendation: success ? 'BOX THIS LAP TO UNDERCUT' : 'STAY OUT - GAP TOO LARGE FOR UNDERCUT',
+    is_offline_fallback: true,
+    provenance: 'DEMO_PHYSICS_FALLBACK'
   };
 }
 
@@ -422,7 +424,9 @@ export async function simulateSafetyCar(params: {
     action: recommendBox ? 'BOX' : 'STAY_OUT',
     explanation: recommendBox
       ? `Cheap pit stop under SC saves ~${timeSaved}s compared to full-speed green flag stop. Pitting now eliminates second stop exposure.`
-      : `Pitting on lap ${params.sc_lap} leaves ${circ.total_laps - params.sc_lap} laps remaining, exceeding maximum usable tyre life.`
+      : `Pitting on lap ${params.sc_lap} leaves ${circ.total_laps - params.sc_lap} laps remaining, exceeding maximum usable tyre life.`,
+    is_offline_fallback: true,
+    provenance: 'DEMO_PHYSICS_FALLBACK'
   };
 }
 
@@ -437,14 +441,14 @@ export async function fetchIngestionStatus(): Promise<IngestionStatus> {
   }
 
   return {
-    total_events_recorded: 54,
-    successful_events: 54,
+    total_events_recorded: 0,
+    successful_events: 0,
     failed_events: 0,
     sources: {
-      fastf1: { status: 'auth_fallback', events_count: 0 },
-      jolpica: { status: 'active', events_count: 54 },
-      openf1: { status: 'active', events_count: 54 },
-      openmeteo: { status: 'active', events_count: 54 }
+      fastf1: { status: 'UNAVAILABLE', events_count: 0 },
+      jolpica: { status: 'UNAVAILABLE', events_count: 0 },
+      openf1: { status: 'UNAVAILABLE', events_count: 0 },
+      openmeteo: { status: 'UNAVAILABLE', events_count: 0 }
     }
   };
 }

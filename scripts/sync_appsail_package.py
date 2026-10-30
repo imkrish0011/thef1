@@ -27,11 +27,13 @@ logger = logging.getLogger("AppSailSync")
 ML_SRC_DIR = ROOT_DIR / "ml"
 FEATURES_SRC_DIR = ROOT_DIR / "data" / "features"
 MODELS_SRC_DIR = ROOT_DIR / "data" / "models"
+MANIFESTS_SRC_DIR = ROOT_DIR / "data" / "manifests"
 
 TARGET_APPSAIL_DIR = ROOT_DIR / "services" / "model-api"
 TARGET_ML_DIR = TARGET_APPSAIL_DIR / "ml"
 TARGET_FEATURES_DIR = TARGET_APPSAIL_DIR / "data" / "features"
 TARGET_MODELS_DIR = TARGET_APPSAIL_DIR / "data" / "models"
+TARGET_MANIFESTS_DIR = TARGET_APPSAIL_DIR / "data" / "manifests"
 
 
 def compute_sha256(filepath: Path) -> str:
@@ -81,9 +83,12 @@ def main():
         shutil.rmtree(TARGET_FEATURES_DIR)
     if TARGET_MODELS_DIR.exists():
         shutil.rmtree(TARGET_MODELS_DIR)
+    if TARGET_MANIFESTS_DIR.exists():
+        shutil.rmtree(TARGET_MANIFESTS_DIR)
 
     TARGET_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
     TARGET_MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    TARGET_MANIFESTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # Step 4: Copy ML source package (excluding caches)
     logger.info(f"Copying {ML_SRC_DIR} -> {TARGET_ML_DIR}")
@@ -128,6 +133,18 @@ def main():
         else:
             logger.warning(f"  - Optional file not found: {mf}")
 
+    # Step 6.5: Copy manifests
+    logger.info(f"Copying manifest metadata -> {TARGET_MANIFESTS_DIR}")
+    manifest_files = ["download_manifest.json"]
+    for mf in manifest_files:
+        src = MANIFESTS_SRC_DIR / mf
+        dst = TARGET_MANIFESTS_DIR / mf
+        if src.exists():
+            shutil.copy2(src, dst)
+            logger.info(f"  + Synced manifest {mf} ({src.stat().st_size / 1024:.1f} KB)")
+        else:
+            logger.warning(f"  - Optional manifest file not found: {mf}")
+
     # Step 7: Cryptographic SHA-256 Parity Verification
     logger.info("\n--- Cryptographic SHA-256 Parity Verification ---")
     verified_files = []
@@ -145,6 +162,17 @@ def main():
     for mf in model_files:
         src = MODELS_SRC_DIR / mf
         dst = TARGET_MODELS_DIR / mf
+        if src.exists() and dst.exists():
+            src_hash = compute_sha256(src)
+            dst_hash = compute_sha256(dst)
+            assert src_hash == dst_hash, f"SHA-256 parity mismatch for {mf}!\n  Root: {src_hash}\n  AppSail: {dst_hash}"
+            verified_files.append((mf, src_hash[:16]))
+            logger.info(f"  [PARITY VERIFIED] {mf:<30} SHA-256: {src_hash[:16]}... (MATCH)")
+
+    # Verify manifests
+    for mf in manifest_files:
+        src = MANIFESTS_SRC_DIR / mf
+        dst = TARGET_MANIFESTS_DIR / mf
         if src.exists() and dst.exists():
             src_hash = compute_sha256(src)
             dst_hash = compute_sha256(dst)

@@ -73,7 +73,7 @@ F1_Engine/
 │       └── simulation/engine.py     # Strategy optimizer, Undercut, SC labs
 ├── data/                            # Raw, processed, and model artifacts
 ├── scripts/                         # Packaging, training, sync, and smoke tests
-├── tests/                           # 37 Unit and scientific validation tests (100% pass)
+├── tests/                           # 44 Comprehensive scientific validation tests (100% pass)
 └── catalyst.json                    # Zoho Catalyst deployment manifest
 ```
 
@@ -85,7 +85,7 @@ F1_Engine/
 ```bash
 python -m pytest tests/ -v
 ```
-*Executes all 37 tests spanning scientific validation criteria (registry champion, feature parity, training-only mappings, model calls, FIA dry rules, causal replay, live driver context, active aero 2026, functional SC probability, authentic backtest, etc.), simulation engine, and API routes.*
+*Executes all unit and scientific validation tests spanning: champion registry, feature parity, training-only mappings, QuickML secret protection, causal historical backtest with pole-sitter selection, Levenshtein sequence similarity, bipartite pit stop matching, search completeness, empirical Safety Car lap distribution, live driver context, active aero 2026, and API routes.*
 
 ### 2. Run API Smoke Tests
 ```bash
@@ -97,7 +97,7 @@ python scripts/smoke_test_api.py
 ```bash
 python scripts/sync_appsail_package.py
 ```
-*Deterministically copies `ml/` and `data/models/` into `services/model-api/`, verifying that the total package footprint is under 1MB for Catalyst AppSail.*
+*Deterministically copies `ml/`, `data/features/`, `data/models/`, and `data/manifests/` into `services/model-api/`, cryptographically verifying SHA-256 checksum matches across all 11 deployment artifacts (1.15 MB package footprint).*
 
 ### 4. Rebuild Frontend
 ```bash
@@ -116,14 +116,15 @@ python services/model-api/main.py
 ## Deployment to Zoho Catalyst
 
 1. **Frontend (Web Client Hosting)**:
-   - Hosted at: `https://thef1-60090914147.development.catalystserverless.in/app/`
+   - Hosted at: `https://thef1-60090914147.development.catalystserverless.in/app/index.html`
    - Deploy using Catalyst CLI:
      ```bash
-     catalyst deploy --only hosting
+     catalyst deploy --only client
      ```
 
 2. **Backend (AppSail)**:
    - Service name: `f1-strategy-api` (Python 3.11, 512 MB).
+   - URL: `https://f1-strategy-api-50047281216.development.catalystappsail.in/api`
    - Deploy using Catalyst CLI:
      ```bash
      catalyst deploy --only appsail

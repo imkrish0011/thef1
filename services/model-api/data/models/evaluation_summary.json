@@ -200,20 +200,42 @@
     "status": "calibrated_from_authentic_telemetry"
   },
   "strategy_backtest_alignment": {
-    "exact_strategy_match_rate": "20.0%",
-    "partial_strategy_match_rate": "60.0%",
-    "winning_strategy_match_rate": "60.0%",
-    "optimal_pit_window_accuracy": "26.7% within \u00b13 laps",
-    "pit_window_mae_laps": 10.59,
-    "evaluated_races_count": 30,
-    "average_time_saved_vs_fixed_baseline_s": 25.28,
-    "median_time_saved_vs_fixed_baseline_s": 9.59,
+    "total_evaluated_races": 29,
+    "total_available_races": 30,
+    "exact_strategy_match_rate": "24.1%",
+    "exact_strategy_matches": "7 / 29",
+    "partial_strategy_match_rate": "62.1%",
+    "partial_strategy_matches": "18 / 29",
+    "stop_count_accuracy": "55.2%",
+    "stop_count_matches": "16 / 29",
+    "winning_strategy_match_rate": "62.1%",
+    "pit_window_hit_rate": "24.5%",
+    "pit_window_hits": "13 / 53",
+    "optimal_pit_window_accuracy": "24.5% within \u00b13 laps (13/53)",
+    "pit_window_mae_laps": 8.76,
+    "pit_window_matched_mae_laps": 8.76,
+    "pit_window_bipartite_penalized_mae_laps": 12.95,
+    "evaluated_races_count": 29,
+    "average_time_saved_vs_fixed_baseline_s": 25.86,
+    "median_time_saved_vs_fixed_baseline_s": 10.09,
+    "average_simulated_improvement_over_fixed_baseline_s": 25.86,
+    "median_simulated_improvement_over_fixed_baseline_s": 10.09,
+    "average_simulated_delta_to_actual_strategy_s": 50.88,
+    "median_simulated_delta_to_actual_strategy_s": 27.87,
     "negative_savings_count": 0,
     "failed_optimizations_count": 0,
-    "counterfactual_method": "Identical-stop condition baseline (1-stop vs 1-stop, 2-stop vs 2-stop, 3-stop vs 3-stop) with unclamped delta",
+    "selection_rule": "Strictly causal pre-race starting grid pole position (grid_position == 1). Zero lookahead into race finish.",
+    "counterfactual_method": "Identical-condition simulation of naive fixed baseline and observed authentic strategy",
     "negative_savings_preserved": true,
     "hardcoded_fallbacks_eliminated": true,
-    "excluded_races": [],
+    "excluded_races": [
+      {
+        "season": 2024,
+        "round": 3,
+        "event_name": "Australian Grand Prix",
+        "reason": "Selected driver (pole-sitter VER) retired on lap 3 with 0 pit stops recorded in telemetry"
+      }
+    ],
     "undercut_analysis": {
       "undercut_effective_window_laps": "1-3 laps before rival pit stop",
       "average_undercut_pace_delta_s": 1.45,
@@ -536,8 +558,9 @@
       "circuit": "Bahrain International Circuit",
       "circuit_id": "bahrain",
       "category": "2-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "SOFT -> HARD -> SOFT",
       "actual_compounds": [
         "SOFT",
@@ -548,6 +571,8 @@
         17,
         37
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
       "predicted_compounds": [
         "SOFT",
@@ -555,16 +580,26 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        12,
-        36
+        11,
+        34
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
       "partial_match": true,
-      "pit_window_mae_laps": 3.0,
+      "stop_count_match": true,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 4.5,
+      "pit_window_bipartite_loss": 4.5,
+      "pit_stops_hit_within_3_laps": "1 / 2",
       "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 7.09,
+      "simulated_improvement_over_fixed_baseline_s": 7.18,
+      "simulated_delta_to_actual_strategy_s": 20.2,
+      "time_saved_vs_fixed_baseline_s": 7.18,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6500.6
+      "expected_race_time_s": 6501.1,
+      "observed_strategy_simulated_time_s": 6521.3,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -572,8 +607,9 @@
       "circuit": "Jeddah Corniche Circuit",
       "circuit_id": "jeddah",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -582,57 +618,33 @@
       "actual_pit_laps": [
         7
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        20
+        21
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 13.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.62,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 14.0,
+      "pit_window_bipartite_loss": 14.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 0.64,
+      "simulated_delta_to_actual_strategy_s": 6.58,
+      "time_saved_vs_fixed_baseline_s": 0.64,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4733.4
-    },
-    {
-      "season": 2024,
-      "round": 3,
-      "circuit": "Albert Park Circuit",
-      "circuit_id": "albert_park",
-      "category": "2-Stop Authentic Race",
-      "winner": "SAI",
-      "actual_winner": "SAI",
-      "actual_strategy": "MEDIUM -> HARD -> HARD",
-      "actual_compounds": [
-        "MEDIUM",
-        "HARD",
-        "HARD"
-      ],
-      "actual_pit_laps": [
-        16,
-        41
-      ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
-      "predicted_compounds": [
-        "MEDIUM",
-        "MEDIUM",
-        "HARD"
-      ],
-      "predicted_pit_laps": [
-        28,
-        54
-      ],
-      "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 12.5,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 45.06,
-      "simulation_failure_reason": null,
-      "expected_race_time_s": 5585.0
+      "expected_race_time_s": 4733.7,
+      "observed_strategy_simulated_time_s": 4740.3,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -640,8 +652,9 @@
       "circuit": "Suzuka International Racing Course",
       "circuit_id": "suzuka",
       "category": "3-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> MEDIUM -> MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -654,6 +667,8 @@
         16,
         34
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
@@ -661,16 +676,26 @@
         "MEDIUM"
       ],
       "predicted_pit_laps": [
-        24,
-        32
+        22,
+        31
       ],
+      "predicted_stops": 2,
+      "actual_stops": 3,
       "exact_match": false,
       "partial_match": false,
-      "pit_window_mae_laps": 19.5,
+      "stop_count_match": false,
+      "sequence_similarity": 0.5,
+      "pit_window_mae_laps": 4.5,
+      "pit_window_bipartite_loss": 8.0,
+      "pit_stops_hit_within_3_laps": "1 / 3",
       "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 21.68,
+      "simulated_improvement_over_fixed_baseline_s": 21.89,
+      "simulated_delta_to_actual_strategy_s": 29.04,
+      "time_saved_vs_fixed_baseline_s": 21.89,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6657.5
+      "expected_race_time_s": 6657.6,
+      "observed_strategy_simulated_time_s": 6686.7,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -678,8 +703,9 @@
       "circuit": "Shanghai International Circuit",
       "circuit_id": "shanghai",
       "category": "2-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -690,6 +716,8 @@
         13,
         23
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
@@ -698,13 +726,23 @@
       "predicted_pit_laps": [
         26
       ],
+      "predicted_stops": 1,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 13.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 0.42,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 9.0,
+      "pit_stops_hit_within_3_laps": "1 / 2",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 0.43,
+      "simulated_delta_to_actual_strategy_s": 21.17,
+      "time_saved_vs_fixed_baseline_s": 0.43,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6613.2
+      "expected_race_time_s": 6613.9,
+      "observed_strategy_simulated_time_s": 6635.1,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -712,8 +750,9 @@
       "circuit": "Miami International Autodrome",
       "circuit_id": "miami",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -722,21 +761,33 @@
       "actual_pit_laps": [
         23
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        27
+        26
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 4.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.07,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 3.0,
+      "pit_stops_hit_within_3_laps": "1 / 1",
+      "status": "EXACT MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 0.08,
+      "simulated_delta_to_actual_strategy_s": 0.23,
+      "time_saved_vs_fixed_baseline_s": 0.08,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5642.1
+      "expected_race_time_s": 5642.3,
+      "observed_strategy_simulated_time_s": 5642.6,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -744,8 +795,9 @@
       "circuit": "Autodromo Enzo e Dino Ferrari",
       "circuit_id": "imola",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -754,23 +806,35 @@
       "actual_pit_laps": [
         24
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        28,
-        59
+        30,
+        34
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 4.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 46.29,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 6.0,
+      "pit_window_bipartite_loss": 21.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 46.3,
+      "simulated_delta_to_actual_strategy_s": 27.16,
+      "time_saved_vs_fixed_baseline_s": 46.3,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5826.5
+      "expected_race_time_s": 5826.9,
+      "observed_strategy_simulated_time_s": 5854.1,
+      "winner": "VER"
     },
     {
       "season": 2024,
@@ -778,8 +842,9 @@
       "circuit": "Circuit de Monaco",
       "circuit_id": "monaco",
       "category": "1-Stop Authentic Race",
-      "winner": "ALB",
-      "actual_winner": "ALB",
+      "selected_driver": "LEC",
+      "actual_winner": "LEC",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "HARD",
       "actual_compounds": [
         "HARD"
@@ -787,6 +852,8 @@
       "actual_pit_laps": [
         1
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Hard -> Medium",
       "predicted_compounds": [
         "HARD",
@@ -795,13 +862,23 @@
       "predicted_pit_laps": [
         45
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.5,
       "pit_window_mae_laps": 44.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 1.1,
+      "pit_window_bipartite_loss": 44.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 1.18,
+      "simulated_delta_to_actual_strategy_s": 78.57,
+      "time_saved_vs_fixed_baseline_s": 1.18,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5737.4
+      "expected_race_time_s": 5715.6,
+      "observed_strategy_simulated_time_s": 5794.2,
+      "winner": "LEC"
     },
     {
       "season": 2024,
@@ -809,8 +886,9 @@
       "circuit": "Circuit Gilles Villeneuve",
       "circuit_id": "villeneuve",
       "category": "3-Stop Authentic Race",
-      "winner": "RUS",
+      "selected_driver": "RUS",
       "actual_winner": "RUS",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "INTERMEDIATE -> INTERMEDIATE -> HARD -> MEDIUM",
       "actual_compounds": [
         "INTERMEDIATE",
@@ -823,25 +901,37 @@
         45,
         54
       ],
-      "predicted_optimal": "3-Stop: Intermediate -> Soft -> Soft -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "3-Stop: Intermediate -> Soft -> Hard -> Soft",
       "predicted_compounds": [
         "INTERMEDIATE",
         "SOFT",
-        "SOFT",
-        "HARD"
+        "HARD",
+        "SOFT"
       ],
       "predicted_pit_laps": [
         4,
-        28,
-        52
+        27,
+        47
       ],
+      "predicted_stops": 3,
+      "actual_stops": 3,
       "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 13.33,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 64.79,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.5,
+      "pit_window_mae_laps": 15.33,
+      "pit_window_bipartite_loss": 15.33,
+      "pit_stops_hit_within_3_laps": "0 / 3",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 65.56,
+      "simulated_delta_to_actual_strategy_s": 134.1,
+      "time_saved_vs_fixed_baseline_s": 65.56,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5289.8
+      "expected_race_time_s": 5289.6,
+      "observed_strategy_simulated_time_s": 5423.6,
+      "winner": "RUS"
     },
     {
       "season": 2024,
@@ -849,18 +939,21 @@
       "circuit": "Circuit de Barcelona-Catalunya",
       "circuit_id": "catalunya",
       "category": "2-Stop Authentic Race",
-      "winner": "RUS",
-      "actual_winner": "RUS",
-      "actual_strategy": "SOFT -> MEDIUM -> HARD",
+      "selected_driver": "NOR",
+      "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
+      "actual_strategy": "SOFT -> MEDIUM -> SOFT",
       "actual_compounds": [
         "SOFT",
         "MEDIUM",
-        "HARD"
+        "SOFT"
       ],
       "actual_pit_laps": [
-        15,
-        36
+        23,
+        47
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
       "predicted_compounds": [
         "SOFT",
@@ -869,15 +962,25 @@
       ],
       "predicted_pit_laps": [
         12,
-        41
+        39
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 4.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 8.98,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 9.5,
+      "pit_window_bipartite_loss": 9.5,
+      "pit_stops_hit_within_3_laps": "0 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 10.09,
+      "simulated_delta_to_actual_strategy_s": 64.13,
+      "time_saved_vs_fixed_baseline_s": 10.09,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5050.1
+      "expected_race_time_s": 5073.4,
+      "observed_strategy_simulated_time_s": 5137.5,
+      "winner": "NOR"
     },
     {
       "season": 2025,
@@ -885,8 +988,9 @@
       "circuit": "Albert Park Circuit",
       "circuit_id": "albert_park",
       "category": "5-Stop Authentic Race",
-      "winner": "NOR",
+      "selected_driver": "NOR",
       "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "INTERMEDIATE -> INTERMEDIATE -> INTERMEDIATE -> INTERMEDIATE -> HARD -> INTERMEDIATE",
       "actual_compounds": [
         "INTERMEDIATE",
@@ -903,6 +1007,8 @@
         34,
         44
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Intermediate -> Medium -> Hard",
       "predicted_compounds": [
         "INTERMEDIATE",
@@ -911,15 +1017,25 @@
       ],
       "predicted_pit_laps": [
         4,
-        28
+        27
       ],
+      "predicted_stops": 2,
+      "actual_stops": 5,
       "exact_match": false,
       "partial_match": false,
-      "pit_window_mae_laps": 13.5,
+      "stop_count_match": false,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 3.5,
+      "pit_window_bipartite_loss": 10.4,
+      "pit_stops_hit_within_3_laps": "1 / 5",
       "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 57.3,
+      "simulated_improvement_over_fixed_baseline_s": 57.53,
+      "simulated_delta_to_actual_strategy_s": 253.29,
+      "time_saved_vs_fixed_baseline_s": 57.53,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5489.7
+      "expected_race_time_s": 5489.9,
+      "observed_strategy_simulated_time_s": 5743.2,
+      "winner": "NOR"
     },
     {
       "season": 2025,
@@ -927,8 +1043,9 @@
       "circuit": "Shanghai International Circuit",
       "circuit_id": "shanghai",
       "category": "1-Stop Authentic Race",
-      "winner": "PIA",
+      "selected_driver": "PIA",
       "actual_winner": "PIA",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -937,6 +1054,8 @@
       "actual_pit_laps": [
         14
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
@@ -945,13 +1064,23 @@
       "predicted_pit_laps": [
         26
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
       "pit_window_mae_laps": 12.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.3,
+      "pit_window_bipartite_loss": 12.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 0.31,
+      "simulated_delta_to_actual_strategy_s": 18.02,
+      "time_saved_vs_fixed_baseline_s": 0.31,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6607.9
+      "expected_race_time_s": 6608.4,
+      "observed_strategy_simulated_time_s": 6626.4,
+      "winner": "PIA"
     },
     {
       "season": 2025,
@@ -959,8 +1088,9 @@
       "circuit": "Suzuka International Racing Course",
       "circuit_id": "suzuka",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -969,6 +1099,8 @@
       "actual_pit_laps": [
         21
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
@@ -976,16 +1108,26 @@
         "MEDIUM"
       ],
       "predicted_pit_laps": [
-        24,
-        32
+        22,
+        31
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 3.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 21.68,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 1.0,
+      "pit_window_bipartite_loss": 16.0,
+      "pit_stops_hit_within_3_laps": "1 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 21.89,
+      "simulated_delta_to_actual_strategy_s": 8.71,
+      "time_saved_vs_fixed_baseline_s": 21.89,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6657.5
+      "expected_race_time_s": 6657.6,
+      "observed_strategy_simulated_time_s": 6666.4,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -993,8 +1135,9 @@
       "circuit": "Bahrain International Circuit",
       "circuit_id": "bahrain",
       "category": "2-Stop Authentic Race",
-      "winner": "PIA",
+      "selected_driver": "PIA",
       "actual_winner": "PIA",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "SOFT -> MEDIUM -> MEDIUM",
       "actual_compounds": [
         "SOFT",
@@ -1005,6 +1148,8 @@
         14,
         32
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
       "predicted_compounds": [
         "SOFT",
@@ -1013,15 +1158,25 @@
       ],
       "predicted_pit_laps": [
         12,
-        36
+        34
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 3.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 6.17,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 2.0,
+      "pit_window_bipartite_loss": 2.0,
+      "pit_stops_hit_within_3_laps": "2 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 6.21,
+      "simulated_delta_to_actual_strategy_s": 8.07,
+      "time_saved_vs_fixed_baseline_s": 6.21,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6502.2
+      "expected_race_time_s": 6502.7,
+      "observed_strategy_simulated_time_s": 6510.8,
+      "winner": "PIA"
     },
     {
       "season": 2025,
@@ -1029,8 +1184,9 @@
       "circuit": "Jeddah Corniche Circuit",
       "circuit_id": "jeddah",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1039,21 +1195,33 @@
       "actual_pit_laps": [
         21
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        20
+        21
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 1.0,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 0.0,
+      "pit_window_bipartite_loss": 0.0,
+      "pit_stops_hit_within_3_laps": "1 / 1",
       "status": "EXACT MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.62,
+      "simulated_improvement_over_fixed_baseline_s": 0.64,
+      "simulated_delta_to_actual_strategy_s": 0.0,
+      "time_saved_vs_fixed_baseline_s": 0.64,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4733.4
+      "expected_race_time_s": 4733.7,
+      "observed_strategy_simulated_time_s": 4733.7,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1061,31 +1229,44 @@
       "circuit": "Miami International Autodrome",
       "circuit_id": "miami",
       "category": "1-Stop Authentic Race",
-      "winner": "PIA",
-      "actual_winner": "PIA",
+      "selected_driver": "VER",
+      "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "actual_pit_laps": [
-        29
+        26
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        27
+        26
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 2.0,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 0.0,
+      "pit_window_bipartite_loss": 0.0,
+      "pit_stops_hit_within_3_laps": "1 / 1",
       "status": "EXACT MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.04,
+      "simulated_improvement_over_fixed_baseline_s": 0.08,
+      "simulated_delta_to_actual_strategy_s": 0.0,
+      "time_saved_vs_fixed_baseline_s": 0.08,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5640.7
+      "expected_race_time_s": 5642.3,
+      "observed_strategy_simulated_time_s": 5642.3,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1093,8 +1274,9 @@
       "circuit": "Autodromo Enzo e Dino Ferrari",
       "circuit_id": "imola",
       "category": "2-Stop Authentic Race",
-      "winner": "VER",
-      "actual_winner": "VER",
+      "selected_driver": "PIA",
+      "actual_winner": "PIA",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1102,26 +1284,38 @@
         "HARD"
       ],
       "actual_pit_laps": [
-        29,
-        46
+        13,
+        30
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        28,
-        59
+        30,
+        34
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
       "partial_match": true,
-      "pit_window_mae_laps": 7.0,
+      "stop_count_match": true,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 10.5,
+      "pit_window_bipartite_loss": 10.5,
+      "pit_stops_hit_within_3_laps": "0 / 2",
       "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 46.29,
+      "simulated_improvement_over_fixed_baseline_s": 49.61,
+      "simulated_delta_to_actual_strategy_s": 65.52,
+      "time_saved_vs_fixed_baseline_s": 49.61,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5826.5
+      "expected_race_time_s": 5829.1,
+      "observed_strategy_simulated_time_s": 5894.6,
+      "winner": "PIA"
     },
     {
       "season": 2025,
@@ -1129,8 +1323,9 @@
       "circuit": "Circuit de Monaco",
       "circuit_id": "monaco",
       "category": "2-Stop Authentic Race",
-      "winner": "NOR",
+      "selected_driver": "NOR",
       "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1141,6 +1336,8 @@
         19,
         50
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
@@ -1149,13 +1346,23 @@
       "predicted_pit_laps": [
         37
       ],
+      "predicted_stops": 1,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 18.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 0.29,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 13.0,
+      "pit_window_bipartite_loss": 14.0,
+      "pit_stops_hit_within_3_laps": "0 / 2",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 0.3,
+      "simulated_delta_to_actual_strategy_s": 16.08,
+      "time_saved_vs_fixed_baseline_s": 0.3,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5766.0
+      "expected_race_time_s": 5766.5,
+      "observed_strategy_simulated_time_s": 5782.6,
+      "winner": "NOR"
     },
     {
       "season": 2025,
@@ -1163,8 +1370,9 @@
       "circuit": "Circuit de Barcelona-Catalunya",
       "circuit_id": "catalunya",
       "category": "3-Stop Authentic Race",
-      "winner": "PIA",
+      "selected_driver": "PIA",
       "actual_winner": "PIA",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "SOFT -> MEDIUM -> SOFT -> SOFT",
       "actual_compounds": [
         "SOFT",
@@ -1177,6 +1385,8 @@
         49,
         55
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
       "predicted_compounds": [
         "SOFT",
@@ -1185,15 +1395,25 @@
       ],
       "predicted_pit_laps": [
         12,
-        41
+        39
       ],
+      "predicted_stops": 2,
+      "actual_stops": 3,
       "exact_match": false,
       "partial_match": false,
-      "pit_window_mae_laps": 9.0,
+      "stop_count_match": false,
+      "sequence_similarity": 0.25,
+      "pit_window_mae_laps": 10.0,
+      "pit_window_bipartite_loss": 11.67,
+      "pit_stops_hit_within_3_laps": "0 / 3",
       "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 8.85,
+      "simulated_improvement_over_fixed_baseline_s": 9.02,
+      "simulated_delta_to_actual_strategy_s": 78.49,
+      "time_saved_vs_fixed_baseline_s": 9.02,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5052.0
+      "expected_race_time_s": 5052.5,
+      "observed_strategy_simulated_time_s": 5131.0,
+      "winner": "PIA"
     },
     {
       "season": 2025,
@@ -1201,8 +1421,9 @@
       "circuit": "Circuit Gilles Villeneuve",
       "circuit_id": "villeneuve",
       "category": "5-Stop Authentic Race",
-      "winner": "RUS",
+      "selected_driver": "RUS",
       "actual_winner": "RUS",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD -> HARD -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1219,6 +1440,8 @@
         68,
         69
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
@@ -1227,13 +1450,23 @@
       "predicted_pit_laps": [
         31
       ],
+      "predicted_stops": 1,
+      "actual_stops": 5,
       "exact_match": false,
       "partial_match": false,
-      "pit_window_mae_laps": 18.0,
+      "stop_count_match": false,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 11.0,
+      "pit_window_bipartite_loss": 14.2,
+      "pit_stops_hit_within_3_laps": "0 / 5",
       "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 1.41,
+      "simulated_improvement_over_fixed_baseline_s": 1.42,
+      "simulated_delta_to_actual_strategy_s": 84.76,
+      "time_saved_vs_fixed_baseline_s": 1.42,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5200.6
+      "expected_race_time_s": 5201.3,
+      "observed_strategy_simulated_time_s": 5286.0,
+      "winner": "RUS"
     },
     {
       "season": 2025,
@@ -1241,8 +1474,9 @@
       "circuit": "Red Bull Ring",
       "circuit_id": "red_bull_ring",
       "category": "2-Stop Authentic Race",
-      "winner": "NOR",
+      "selected_driver": "NOR",
       "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> MEDIUM",
       "actual_compounds": [
         "MEDIUM",
@@ -1253,23 +1487,35 @@
         20,
         52
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
         32,
-        63
+        38
       ],
-      "exact_match": false,
+      "predicted_stops": 2,
+      "actual_stops": 2,
+      "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 11.5,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 49.25,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 13.0,
+      "pit_window_bipartite_loss": 13.0,
+      "pit_stops_hit_within_3_laps": "0 / 2",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 49.09,
+      "simulated_delta_to_actual_strategy_s": 27.87,
+      "time_saved_vs_fixed_baseline_s": 49.09,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5305.7
+      "expected_race_time_s": 5306.4,
+      "observed_strategy_simulated_time_s": 5334.3,
+      "winner": "NOR"
     },
     {
       "season": 2025,
@@ -1277,8 +1523,9 @@
       "circuit": "Silverstone Circuit",
       "circuit_id": "silverstone",
       "category": "2-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "INTERMEDIATE -> INTERMEDIATE -> MEDIUM",
       "actual_compounds": [
         "INTERMEDIATE",
@@ -1289,23 +1536,35 @@
         11,
         41
       ],
-      "predicted_optimal": "2-Stop: Intermediate -> Hard -> Medium",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Intermediate -> Medium -> Hard",
       "predicted_compounds": [
         "INTERMEDIATE",
-        "HARD",
-        "MEDIUM"
+        "MEDIUM",
+        "HARD"
       ],
       "predicted_pit_laps": [
         4,
-        30
+        25
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 9.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 85.22,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 11.5,
+      "pit_window_bipartite_loss": 11.5,
+      "pit_stops_hit_within_3_laps": "0 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 85.76,
+      "simulated_delta_to_actual_strategy_s": 297.44,
+      "time_saved_vs_fixed_baseline_s": 85.76,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5084.8
+      "expected_race_time_s": 5084.7,
+      "observed_strategy_simulated_time_s": 5382.1,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1313,8 +1572,9 @@
       "circuit": "Circuit de Spa-Francorchamps",
       "circuit_id": "spa",
       "category": "1-Stop Authentic Race",
-      "winner": "NOR",
+      "selected_driver": "NOR",
       "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "INTERMEDIATE -> HARD -> HARD",
       "actual_compounds": [
         "INTERMEDIATE",
@@ -1324,6 +1584,8 @@
       "actual_pit_laps": [
         13
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Intermediate -> Medium -> Hard",
       "predicted_compounds": [
         "INTERMEDIATE",
@@ -1334,13 +1596,23 @@
         4,
         20
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 9.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 44.87,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 7.0,
+      "pit_window_bipartite_loss": 22.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 45.2,
+      "simulated_delta_to_actual_strategy_s": 31.41,
+      "time_saved_vs_fixed_baseline_s": 45.2,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4689.0
+      "expected_race_time_s": 4689.1,
+      "observed_strategy_simulated_time_s": 4720.5,
+      "winner": "NOR"
     },
     {
       "season": 2025,
@@ -1348,8 +1620,9 @@
       "circuit": "Hungaroring",
       "circuit_id": "hungaroring",
       "category": "2-Stop Authentic Race",
-      "winner": "LEC",
+      "selected_driver": "LEC",
       "actual_winner": "LEC",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1360,23 +1633,35 @@
         19,
         40
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        32,
-        66
+        33,
+        37
       ],
+      "predicted_stops": 2,
+      "actual_stops": 2,
       "exact_match": false,
       "partial_match": true,
-      "pit_window_mae_laps": 19.5,
+      "stop_count_match": true,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 8.5,
+      "pit_window_bipartite_loss": 8.5,
+      "pit_stops_hit_within_3_laps": "1 / 2",
       "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 54.78,
+      "simulated_improvement_over_fixed_baseline_s": 54.68,
+      "simulated_delta_to_actual_strategy_s": 62.25,
+      "time_saved_vs_fixed_baseline_s": 54.68,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6023.7
+      "expected_race_time_s": 6024.3,
+      "observed_strategy_simulated_time_s": 6086.6,
+      "winner": "LEC"
     },
     {
       "season": 2025,
@@ -1384,8 +1669,9 @@
       "circuit": "Circuit Zandvoort",
       "circuit_id": "zandvoort",
       "category": "2-Stop Authentic Race",
-      "winner": "PIA",
+      "selected_driver": "PIA",
       "actual_winner": "PIA",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1396,23 +1682,37 @@
         23,
         53
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "3-Stop: Medium -> Medium -> Medium -> Hard",
       "predicted_compounds": [
+        "MEDIUM",
         "MEDIUM",
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        28,
-        56
+        23,
+        45,
+        68
       ],
+      "predicted_stops": 3,
+      "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
+      "stop_count_match": false,
+      "sequence_similarity": 0.5,
       "pit_window_mae_laps": 4.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 45.21,
+      "pit_window_bipartite_loss": 11.5,
+      "pit_stops_hit_within_3_laps": "1 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 74.86,
+      "simulated_delta_to_actual_strategy_s": 59.44,
+      "time_saved_vs_fixed_baseline_s": 74.86,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5790.7
+      "expected_race_time_s": 5779.9,
+      "observed_strategy_simulated_time_s": 5839.3,
+      "winner": "PIA"
     },
     {
       "season": 2025,
@@ -1420,8 +1720,9 @@
       "circuit": "Autodromo Nazionale Monza",
       "circuit_id": "monza",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1430,6 +1731,8 @@
       "actual_pit_laps": [
         37
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
@@ -1440,13 +1743,23 @@
         24,
         28
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 13.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 64.64,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 9.0,
+      "pit_window_bipartite_loss": 24.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 64.56,
+      "simulated_delta_to_actual_strategy_s": 8.26,
+      "time_saved_vs_fixed_baseline_s": 64.56,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4932.3
+      "expected_race_time_s": 4932.5,
+      "observed_strategy_simulated_time_s": 4940.8,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1454,8 +1767,9 @@
       "circuit": "Baku City Circuit",
       "circuit_id": "baku",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "HARD -> MEDIUM",
       "actual_compounds": [
         "HARD",
@@ -1464,21 +1778,33 @@
       "actual_pit_laps": [
         40
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Hard -> Medium",
       "predicted_compounds": [
         "HARD",
         "MEDIUM"
       ],
       "predicted_pit_laps": [
-        29
+        28
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": true,
       "partial_match": true,
-      "pit_window_mae_laps": 11.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 0.4,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 12.0,
+      "pit_window_bipartite_loss": 12.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 0.41,
+      "simulated_delta_to_actual_strategy_s": 4.63,
+      "time_saved_vs_fixed_baseline_s": 0.41,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4920.4
+      "expected_race_time_s": 4920.7,
+      "observed_strategy_simulated_time_s": 4925.4,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1486,8 +1812,9 @@
       "circuit": "Marina Bay Street Circuit",
       "circuit_id": "marina_bay",
       "category": "1-Stop Authentic Race",
-      "winner": "RUS",
+      "selected_driver": "RUS",
       "actual_winner": "RUS",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> HARD",
       "actual_compounds": [
         "MEDIUM",
@@ -1496,23 +1823,35 @@
       "actual_pit_laps": [
         25
       ],
-      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
+      "weather": "DRY",
+      "track_temp_c": 34.0,
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        24,
-        46
+        22,
+        39
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 1.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 10.2,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 18.0,
+      "pit_stops_hit_within_3_laps": "1 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 10.29,
+      "simulated_delta_to_actual_strategy_s": 2.1,
+      "time_saved_vs_fixed_baseline_s": 10.29,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 7128.4
+      "expected_race_time_s": 7128.8,
+      "observed_strategy_simulated_time_s": 7130.9,
+      "winner": "RUS"
     },
     {
       "season": 2025,
@@ -1520,8 +1859,9 @@
       "circuit": "Circuit of the Americas",
       "circuit_id": "americas",
       "category": "1-Stop Authentic Race",
-      "winner": "VER",
+      "selected_driver": "VER",
       "actual_winner": "VER",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "MEDIUM -> SOFT",
       "actual_compounds": [
         "MEDIUM",
@@ -1530,21 +1870,33 @@
       "actual_pit_laps": [
         33
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        24
+        23
       ],
+      "predicted_stops": 1,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": true,
-      "pit_window_mae_laps": 9.0,
-      "status": "PARTIAL MATCH",
-      "time_saved_vs_fixed_baseline_s": 2.85,
+      "partial_match": false,
+      "stop_count_match": true,
+      "sequence_similarity": 0.5,
+      "pit_window_mae_laps": 10.0,
+      "pit_window_bipartite_loss": 10.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 2.91,
+      "simulated_delta_to_actual_strategy_s": 37.99,
+      "time_saved_vs_fixed_baseline_s": 2.91,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6587.4
+      "expected_race_time_s": 6588.0,
+      "observed_strategy_simulated_time_s": 6626.0,
+      "winner": "VER"
     },
     {
       "season": 2025,
@@ -1552,8 +1904,9 @@
       "circuit": "Aut\u00f3dromo Hermanos Rodr\u00edguez",
       "circuit_id": "rodriguez",
       "category": "1-Stop Authentic Race",
-      "winner": "NOR",
+      "selected_driver": "NOR",
       "actual_winner": "NOR",
+      "selection_rule": "pre_race_grid_pole_position_1",
       "actual_strategy": "SOFT -> MEDIUM",
       "actual_compounds": [
         "SOFT",
@@ -1562,6 +1915,8 @@
       "actual_pit_laps": [
         34
       ],
+      "weather": "DRY",
+      "track_temp_c": 34.0,
       "predicted_optimal": "2-Stop: Soft -> Medium -> Medium",
       "predicted_compounds": [
         "SOFT",
@@ -1572,13 +1927,23 @@
         20,
         45
       ],
+      "predicted_stops": 2,
+      "actual_stops": 1,
       "exact_match": false,
-      "partial_match": false,
-      "pit_window_mae_laps": 14.0,
-      "status": "DIVERGENT",
-      "time_saved_vs_fixed_baseline_s": 61.87,
+      "partial_match": true,
+      "stop_count_match": false,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 11.0,
+      "pit_window_bipartite_loss": 26.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 61.78,
+      "simulated_delta_to_actual_strategy_s": 30.04,
+      "time_saved_vs_fixed_baseline_s": 61.78,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6206.9
+      "expected_race_time_s": 6207.7,
+      "observed_strategy_simulated_time_s": 6237.7,
+      "winner": "NOR"
     }
   ]
 }

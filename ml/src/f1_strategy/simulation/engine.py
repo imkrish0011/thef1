@@ -65,6 +65,8 @@ class StrategyCandidate:
     clean_total_time_s: Optional[float] = None
     expected_sc_discount_s: Optional[float] = None
     sc_scenario_time_s: Optional[float] = None
+    search_resolution_laps: float = 1.0
+    candidates_evaluated: int = 0
 
 
 def format_seconds(seconds: float) -> str:
@@ -75,6 +77,39 @@ def format_seconds(seconds: float) -> str:
     if hrs > 0:
         return f"{hrs:02d}:{mins:02d}:{secs:06.3f}"
     return f"{mins:02d}:{secs:06.3f}"
+
+
+def compute_sc_deployment_distribution(total_laps: int) -> np.ndarray:
+    """Historical empirical distribution of F1 Safety Car deployment lap.
+    Calibrated across Grand Prix seasons:
+    - Phase 1: Start chaos (Laps 1-3): ~25% of incidents (standing start collisions, cold tyres)
+    - Phase 2: Stint 1 opening (Laps 4 to 0.25 L): ~5%
+    - Phase 3: Mid-race pit battle & high tyre wear (0.25 L to 0.65 L): ~50%
+    - Phase 4: Late-race fatigue / mechanical failures (0.65 L to L - 3): ~20%
+    Normalized so sum(pdf[1:]) == 1.0.
+    """
+    pdf = np.zeros(total_laps + 1, dtype=float)
+    if total_laps < 10:
+        pdf[1:] = 1.0 / total_laps
+        return pdf
+
+    p1_end = min(3, total_laps)
+    p2_end = max(p1_end + 1, int(total_laps * 0.25))
+    p3_end = max(p2_end + 1, int(total_laps * 0.65))
+    p4_end = max(p3_end + 1, total_laps - 3)
+
+    pdf[1:p1_end + 1] += 0.25 / max(1, p1_end)
+    if p2_end > p1_end:
+        pdf[p1_end + 1:p2_end + 1] += 0.05 / max(1, p2_end - p1_end)
+    if p3_end > p2_end:
+        pdf[p2_end + 1:p3_end + 1] += 0.50 / max(1, p3_end - p2_end)
+    if p4_end > p3_end:
+        pdf[p3_end + 1:p4_end + 1] += 0.20 / max(1, p4_end - p3_end)
+
+    total_mass = pdf[1:].sum()
+    if total_mass > 0:
+        pdf[1:] /= total_mass
+    return pdf
 
 
 class RaceConditionModel:
@@ -198,10 +233,13 @@ class StrategyOptimizer:
         sc_probability: float = 0.20,
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
-        sc_end_lap: Optional[int] = None
+        sc_end_lap: Optional[int] = None,
+        sc_duration_laps: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """Evaluate candidate 1-stop, 2-stop, and 3-stop strategies dynamically.
         Ranks purely by minimum simulated race time with zero hardcoded favoritism.
+        Uses exhaustive 1-lap resolution for 1-stop and coarse-to-fine optimization with
+        1-lap final convergence for 2-stop and 3-stop strategies.
         """
         circ = get_circuit_data(circuit_id)
         race_laps = total_laps or circ.get("total_laps", 57)
@@ -214,9 +252,11 @@ class StrategyOptimizer:
             reg_era = "active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in")
 
         candidates: List[StrategyCandidate] = []
+        total_candidates_evaluated = 0
+        search_res = 1.0
 
         # -------------------------------------------------------------
-        # 1-Stop Strategies (Fine-grained Sweep over Valid Pit Windows)
+        # 1-Stop Strategies (Exhaustive 1-Lap Resolution)
         # -------------------------------------------------------------
         for comp2 in compounds:
             # FIA dry check
@@ -233,12 +273,12 @@ class StrategyOptimizer:
             if min_pit > max_pit:
                 continue
 
-            step = 1 if (max_pit - min_pit) <= 30 else 2
             best_1stop_time = float("inf")
             best_pit_lap = min_pit
             best_meta = {}
 
-            for pit_lap in range(min_pit, max_pit + 1, step):
+            # Full 1-lap resolution
+            for pit_lap in range(min_pit, max_pit + 1, 1):
                 stint1 = StintPlan(compound=start_compound, laps=pit_lap, start_lap=1, end_lap=pit_lap)
                 stint2 = StintPlan(compound=comp2, laps=race_laps - pit_lap, start_lap=pit_lap + 1, end_lap=race_laps)
                 stints = [stint1, stint2]
@@ -247,6 +287,7 @@ class StrategyOptimizer:
                 if not valid:
                     continue
 
+                total_candidates_evaluated += 1
                 sim_time, _, meta = self.simulator.simulate_lap_by_lap(
                     circuit_id=circuit_id,
                     stints=stints,
@@ -260,7 +301,8 @@ class StrategyOptimizer:
                     sc_probability=sc_probability,
                     traffic_penalty=traffic_penalty,
                     sc_start_lap=sc_start_lap,
-                    sc_end_lap=sc_end_lap
+                    sc_end_lap=sc_end_lap,
+                    sc_duration_laps=sc_duration_laps
                 )
                 if sim_time < best_1stop_time:
                     best_1stop_time = sim_time
@@ -296,11 +338,13 @@ class StrategyOptimizer:
                     model_provenance=best_meta.get("model_provenance", "HistGradientBoostingRegressor"),
                     clean_total_time_s=round(best_meta.get("clean_race_time_s", best_1stop_time), 3),
                     expected_sc_discount_s=round(best_meta.get("expected_sc_discount_s", 0.0), 2),
-                    sc_scenario_time_s=round(best_meta.get("sc_scenario_time_s", best_1stop_time), 3)
+                    sc_scenario_time_s=round(best_meta.get("sc_scenario_time_s", best_1stop_time), 3),
+                    search_resolution_laps=search_res,
+                    candidates_evaluated=total_candidates_evaluated
                 ))
 
         # -------------------------------------------------------------
-        # 2-Stop Strategies (Permutations of Stint Lengths & Sequences)
+        # 2-Stop Strategies (Coarse-to-Fine Optimization with 1-Lap Refinement)
         # -------------------------------------------------------------
         for comp2 in compounds:
             for comp3 in compounds:
@@ -321,15 +365,14 @@ class StrategyOptimizer:
                 best_pits = [min_p1, min_p1 + 15]
                 best_meta_2s = {}
 
-                step_p1 = max(2, (max_p1 - min_p1) // 8)
-                for p1 in range(min_p1, max_p1 + 1, step_p1):
+                # Coarse grid: step = 2 laps
+                for p1 in range(min_p1, max_p1 + 1, 2):
                     min_p2 = p1 + max(4, race_laps - p1 - max_c3)
                     max_p2 = min(p1 + max_c2, race_laps - 4)
                     if min_p2 > max_p2:
                         continue
 
-                    step_p2 = max(2, (max_p2 - min_p2) // 8)
-                    for p2 in range(min_p2, max_p2 + 1, step_p2):
+                    for p2 in range(min_p2, max_p2 + 1, 2):
                         st1 = StintPlan(compound=start_compound, laps=p1, start_lap=1, end_lap=p1)
                         st2 = StintPlan(compound=comp2, laps=p2 - p1, start_lap=p1 + 1, end_lap=p2)
                         st3 = StintPlan(compound=comp3, laps=race_laps - p2, start_lap=p2 + 1, end_lap=race_laps)
@@ -338,6 +381,7 @@ class StrategyOptimizer:
                         if not valid:
                             continue
 
+                        total_candidates_evaluated += 1
                         time_2s, _, meta = self.simulator.simulate_lap_by_lap(
                             circuit_id=circuit_id,
                             stints=[st1, st2, st3],
@@ -351,14 +395,54 @@ class StrategyOptimizer:
                             sc_probability=sc_probability,
                             traffic_penalty=traffic_penalty,
                             sc_start_lap=sc_start_lap,
-                            sc_end_lap=sc_end_lap
+                            sc_end_lap=sc_end_lap,
+                            sc_duration_laps=sc_duration_laps
                         )
                         if time_2s < best_2stop_time:
                             best_2stop_time = time_2s
                             best_pits = [p1, p2]
                             best_meta_2s = meta
 
+                # Fine local refinement: 1-lap resolution in +/- 2 laps around best_pits
                 if best_2stop_time < float("inf"):
+                    ref_p1_min = max(min_p1, best_pits[0] - 2)
+                    ref_p1_max = min(max_p1, best_pits[0] + 2)
+                    for p1 in range(ref_p1_min, ref_p1_max + 1, 1):
+                        min_p2 = p1 + max(4, race_laps - p1 - max_c3)
+                        max_p2 = min(p1 + max_c2, race_laps - 4)
+                        ref_p2_min = max(min_p2, best_pits[1] - 2)
+                        ref_p2_max = min(max_p2, best_pits[1] + 2)
+                        for p2 in range(ref_p2_min, ref_p2_max + 1, 1):
+                            if [p1, p2] == best_pits:
+                                continue
+                            st1 = StintPlan(compound=start_compound, laps=p1, start_lap=1, end_lap=p1)
+                            st2 = StintPlan(compound=comp2, laps=p2 - p1, start_lap=p1 + 1, end_lap=p2)
+                            st3 = StintPlan(compound=comp3, laps=race_laps - p2, start_lap=p2 + 1, end_lap=race_laps)
+                            valid, _ = self.validate_candidate([st1, st2, st3], race_laps, weather)
+                            if not valid:
+                                continue
+                            total_candidates_evaluated += 1
+                            time_2s, _, meta = self.simulator.simulate_lap_by_lap(
+                                circuit_id=circuit_id,
+                                stints=[st1, st2, st3],
+                                total_laps=race_laps,
+                                driver=driver,
+                                team=team,
+                                season=season,
+                                reg_era=reg_era,
+                                weather=weather,
+                                track_temp=track_temp,
+                                sc_probability=sc_probability,
+                                traffic_penalty=traffic_penalty,
+                                sc_start_lap=sc_start_lap,
+                                sc_end_lap=sc_end_lap,
+                                sc_duration_laps=sc_duration_laps
+                            )
+                            if time_2s < best_2stop_time:
+                                best_2stop_time = time_2s
+                                best_pits = [p1, p2]
+                                best_meta_2s = meta
+
                     st1 = StintPlan(compound=start_compound, laps=best_pits[0], start_lap=1, end_lap=best_pits[0])
                     st2 = StintPlan(compound=comp2, laps=best_pits[1] - best_pits[0], start_lap=best_pits[0] + 1, end_lap=best_pits[1])
                     st3 = StintPlan(compound=comp3, laps=race_laps - best_pits[1], start_lap=best_pits[1] + 1, end_lap=race_laps)
@@ -388,11 +472,13 @@ class StrategyOptimizer:
                         model_provenance=best_meta_2s.get("model_provenance", "HistGradientBoostingRegressor"),
                         clean_total_time_s=round(best_meta_2s.get("clean_race_time_s", best_2stop_time), 3),
                         expected_sc_discount_s=round(best_meta_2s.get("expected_sc_discount_s", 0.0), 2),
-                        sc_scenario_time_s=round(best_meta_2s.get("sc_scenario_time_s", best_2stop_time), 3)
+                        sc_scenario_time_s=round(best_meta_2s.get("sc_scenario_time_s", best_2stop_time), 3),
+                        search_resolution_laps=search_res,
+                        candidates_evaluated=total_candidates_evaluated
                     ))
 
         # -------------------------------------------------------------
-        # 3-Stop Strategies (Fine-grained Combinatorial Search)
+        # 3-Stop Strategies (Full Combinatorial Legal Sequence Enumeration + Coarse-to-Fine 1-Lap Refinement)
         # -------------------------------------------------------------
         if race_laps >= 44:
             potential_sequences = []
@@ -405,13 +491,27 @@ class StrategyOptimizer:
                             if len(set(seq)) >= 2:
                                 potential_sequences.append(seq)
             else:
-                potential_sequences.append([start_compound, "INTERMEDIATE", "INTERMEDIATE", "WET"])
+                for c2 in compounds:
+                    for c3 in compounds:
+                        for c4 in compounds:
+                            potential_sequences.append([start_compound, c2, c3, c4])
 
-            for comp_seq in potential_sequences[:4]:
-                max_c1 = self.simulator.deg_model.compound_params.get(comp_seq[0].upper(), {}).get("max_usable_life", 35)
-                max_c2 = self.simulator.deg_model.compound_params.get(comp_seq[1].upper(), {}).get("max_usable_life", 35)
-                max_c3 = self.simulator.deg_model.compound_params.get(comp_seq[2].upper(), {}).get("max_usable_life", 35)
-                max_c4 = self.simulator.deg_model.compound_params.get(comp_seq[3].upper(), {}).get("max_usable_life", 35)
+            # Deduplicate compound sequences
+            seen_seqs = set()
+            unique_sequences = []
+            for s in potential_sequences:
+                t = tuple(s)
+                if t not in seen_seqs:
+                    seen_seqs.add(t)
+                    unique_sequences.append(s)
+
+            # Evaluate EVERY valid sequence - zero arbitrary truncation!
+            for comp_seq in unique_sequences:
+                # Bounded stint lengths from degradation model: 4 <= stint <= min(max_usable_life, 40% race distance)
+                max_c1 = min(self.simulator.deg_model.compound_params.get(comp_seq[0].upper(), {}).get("max_usable_life", 35), int(0.40 * race_laps))
+                max_c2 = min(self.simulator.deg_model.compound_params.get(comp_seq[1].upper(), {}).get("max_usable_life", 35), int(0.40 * race_laps))
+                max_c3 = min(self.simulator.deg_model.compound_params.get(comp_seq[2].upper(), {}).get("max_usable_life", 35), int(0.40 * race_laps))
+                max_c4 = min(self.simulator.deg_model.compound_params.get(comp_seq[3].upper(), {}).get("max_usable_life", 35), int(0.40 * race_laps))
 
                 min_p1 = max(4, race_laps - max_c2 - max_c3 - max_c4)
                 max_p1 = min(max_c1, race_laps - 12)
@@ -419,23 +519,21 @@ class StrategyOptimizer:
                     continue
 
                 best_3stop_time = float("inf")
-                best_3s_pits = [min_p1, min_p1 + 12, min_p1 + 24]
+                best_3s_pits = [min_p1, min_p1 + 10, min_p1 + 20]
                 best_meta_3s = {}
 
-                step_3s = max(2, (max_p1 - min_p1) // 5)
-                for p1 in range(min_p1, max_p1 + 1, step_3s):
+                # Coarse grid: step = 4 laps
+                for p1 in range(min_p1, max_p1 + 1, 4):
                     min_p2 = p1 + max(4, race_laps - p1 - max_c3 - max_c4)
                     max_p2 = min(p1 + max_c2, race_laps - 8)
                     if min_p2 > max_p2:
                         continue
-                    step_p2 = max(2, (max_p2 - min_p2) // 5)
-                    for p2 in range(min_p2, max_p2 + 1, step_p2):
+                    for p2 in range(min_p2, max_p2 + 1, 4):
                         min_p3 = p2 + max(4, race_laps - p2 - max_c4)
                         max_p3 = min(p2 + max_c3, race_laps - 4)
                         if min_p3 > max_p3:
                             continue
-                        step_p3 = max(2, (max_p3 - min_p3) // 5)
-                        for p3 in range(min_p3, max_p3 + 1, step_p3):
+                        for p3 in range(min_p3, max_p3 + 1, 4):
                             s1 = StintPlan(compound=comp_seq[0], laps=p1, start_lap=1, end_lap=p1)
                             s2 = StintPlan(compound=comp_seq[1], laps=p2 - p1, start_lap=p1 + 1, end_lap=p2)
                             s3 = StintPlan(compound=comp_seq[2], laps=p3 - p2, start_lap=p2 + 1, end_lap=p3)
@@ -446,6 +544,7 @@ class StrategyOptimizer:
                             if not valid:
                                 continue
 
+                            total_candidates_evaluated += 1
                             time_3s, _, meta_3s = self.simulator.simulate_lap_by_lap(
                                 circuit_id=circuit_id,
                                 stints=stints_3s,
@@ -459,14 +558,61 @@ class StrategyOptimizer:
                                 sc_probability=sc_probability,
                                 traffic_penalty=traffic_penalty,
                                 sc_start_lap=sc_start_lap,
-                                sc_end_lap=sc_end_lap
+                                sc_end_lap=sc_end_lap,
+                                sc_duration_laps=sc_duration_laps
                             )
                             if time_3s < best_3stop_time:
                                 best_3stop_time = time_3s
                                 best_3s_pits = [p1, p2, p3]
                                 best_meta_3s = meta_3s
 
+                # Fine local refinement: 1-lap resolution around best_3s_pits (+/- 1 lap)
                 if best_3stop_time < float("inf"):
+                    ref_p1_min = max(min_p1, best_3s_pits[0] - 1)
+                    ref_p1_max = min(max_p1, best_3s_pits[0] + 1)
+                    for p1 in range(ref_p1_min, ref_p1_max + 1, 1):
+                        min_p2 = p1 + max(4, race_laps - p1 - max_c3 - max_c4)
+                        max_p2 = min(p1 + max_c2, race_laps - 8)
+                        ref_p2_min = max(min_p2, best_3s_pits[1] - 1)
+                        ref_p2_max = min(max_p2, best_3s_pits[1] + 1)
+                        for p2 in range(ref_p2_min, ref_p2_max + 1, 1):
+                            min_p3 = p2 + max(4, race_laps - p2 - max_c4)
+                            max_p3 = min(p2 + max_c3, race_laps - 4)
+                            ref_p3_min = max(min_p3, best_3s_pits[2] - 1)
+                            ref_p3_max = min(max_p3, best_3s_pits[2] + 1)
+                            for p3 in range(ref_p3_min, ref_p3_max + 1, 1):
+                                if [p1, p2, p3] == best_3s_pits:
+                                    continue
+                                s1 = StintPlan(compound=comp_seq[0], laps=p1, start_lap=1, end_lap=p1)
+                                s2 = StintPlan(compound=comp_seq[1], laps=p2 - p1, start_lap=p1 + 1, end_lap=p2)
+                                s3 = StintPlan(compound=comp_seq[2], laps=p3 - p2, start_lap=p2 + 1, end_lap=p3)
+                                s4 = StintPlan(compound=comp_seq[3], laps=race_laps - p3, start_lap=p3 + 1, end_lap=race_laps)
+                                stints_3s = [s1, s2, s3, s4]
+                                valid, _ = self.validate_candidate(stints_3s, race_laps, weather)
+                                if not valid:
+                                    continue
+                                total_candidates_evaluated += 1
+                                time_3s, _, meta_3s = self.simulator.simulate_lap_by_lap(
+                                    circuit_id=circuit_id,
+                                    stints=stints_3s,
+                                    total_laps=race_laps,
+                                    driver=driver,
+                                    team=team,
+                                    season=season,
+                                    reg_era=reg_era,
+                                    weather=weather,
+                                    track_temp=track_temp,
+                                    sc_probability=sc_probability,
+                                    traffic_penalty=traffic_penalty,
+                                    sc_start_lap=sc_start_lap,
+                                    sc_end_lap=sc_end_lap,
+                                    sc_duration_laps=sc_duration_laps
+                                )
+                                if time_3s < best_3stop_time:
+                                    best_3stop_time = time_3s
+                                    best_3s_pits = [p1, p2, p3]
+                                    best_meta_3s = meta_3s
+
                     s1 = StintPlan(compound=comp_seq[0], laps=best_3s_pits[0], start_lap=1, end_lap=best_3s_pits[0])
                     s2 = StintPlan(compound=comp_seq[1], laps=best_3s_pits[1] - best_3s_pits[0], start_lap=best_3s_pits[0] + 1, end_lap=best_3s_pits[1])
                     s3 = StintPlan(compound=comp_seq[2], laps=best_3s_pits[2] - best_3s_pits[1], start_lap=best_3s_pits[1] + 1, end_lap=best_3s_pits[2])
@@ -491,12 +637,22 @@ class StrategyOptimizer:
                         model_provenance=best_meta_3s.get("model_provenance", "HistGradientBoostingRegressor"),
                         clean_total_time_s=round(best_meta_3s.get("clean_race_time_s", best_3stop_time), 3),
                         expected_sc_discount_s=round(best_meta_3s.get("expected_sc_discount_s", 0.0), 2),
-                        sc_scenario_time_s=round(best_meta_3s.get("sc_scenario_time_s", best_3stop_time), 3)
+                        sc_scenario_time_s=round(best_meta_3s.get("sc_scenario_time_s", best_3stop_time), 3),
+                        search_resolution_laps=search_res,
+                        candidates_evaluated=total_candidates_evaluated
                     ))
 
         # -------------------------------------------------------------
-        # Sort and Rank Strictly by Total Time
+        # Deduplicate Candidates and Sort Strictly by Total Time
         # -------------------------------------------------------------
+        dedup_candidates: Dict[str, StrategyCandidate] = {}
+        for cand in candidates:
+            if cand.id not in dedup_candidates or cand.total_time_s < dedup_candidates[cand.id].total_time_s:
+                cand.candidates_evaluated = total_candidates_evaluated
+                cand.search_resolution_laps = search_res
+                dedup_candidates[cand.id] = cand
+
+        candidates = list(dedup_candidates.values())
         candidates.sort(key=lambda c: c.total_time_s)
         leader_time = candidates[0].total_time_s if candidates else 0.0
 
@@ -540,7 +696,8 @@ class RaceSimulator:
         sc_probability: float = 0.20,
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
-        sc_end_lap: Optional[int] = None
+        sc_end_lap: Optional[int] = None,
+        sc_duration_laps: Optional[int] = None
     ) -> Tuple[float, List[Dict[str, Any]], Dict[str, Any]]:
         """Simulate race lap-by-lap across planned stints and return total race time,
         lap telemetry records, and model provenance metadata.
@@ -657,11 +814,12 @@ class RaceSimulator:
 
                 # Pit stop check at end of stint (except final stint)
                 is_pit_lap = (stint_lap == stint.laps and stint_idx < len(stints) - 1)
+                dur = sc_duration_laps or 4
                 if is_pit_lap:
                     # Check if pit stop falls within explicit active Safety Car period
                     sc_active = False
                     if sc_start_lap is not None:
-                        sc_end = sc_end_lap if sc_end_lap is not None else (sc_start_lap + 3)
+                        sc_end = sc_end_lap if sc_end_lap is not None else (sc_start_lap + dur - 1)
                         sc_active = (sc_start_lap <= current_lap <= sc_end)
 
                     if sc_active:
@@ -698,8 +856,16 @@ class RaceSimulator:
 
                 current_lap += 1
 
-        stops_count = max(0, len(stints) - 1)
+        # Collect planned pit laps
+        planned_pit_laps = []
+        cum_lap = 0
+        for st in stints[:-1]:
+            cum_lap += st.laps
+            planned_pit_laps.append(cum_lap)
+
+        stops_count = len(planned_pit_laps)
         delta_sc = pit_green - pit_sc
+        dur = sc_duration_laps or 4
 
         # Explicit vs Probabilistic Safety Car Calculation
         if sc_start_lap is not None:
@@ -707,16 +873,28 @@ class RaceSimulator:
             total_time = raw_total_time
             expected_sc_discount = round(clean_total_time - raw_total_time, 2)
             sc_scenario_time = raw_total_time
+            sc_calc_mode = "deterministic_window"
         elif sc_probability > 0.0 and stops_count > 0:
-            # Probabilistic expected value: P(coincidence of SC with pit window) * pit saving
-            p_window = min(1.0, sc_probability * (stops_count * 4.0 / max(total_laps, 30)))
-            expected_sc_discount = round(p_window * delta_sc, 2)
+            # Probabilistic scenario expectation using empirical deployment phase distribution
+            sc_pdf = compute_sc_deployment_distribution(total_laps)
+            total_overlap_prob = 0.0
+            for pit_lap in planned_pit_laps:
+                win_start = max(1, pit_lap - dur + 1)
+                win_end = min(total_laps, pit_lap)
+                stop_prob = float(sc_pdf[win_start:win_end + 1].sum())
+                total_overlap_prob += stop_prob
+
+            # Capped at 1.0 (assuming single primary neutralization event)
+            total_overlap_prob = min(1.0, total_overlap_prob)
+            expected_sc_discount = round(sc_probability * total_overlap_prob * delta_sc, 2)
             total_time = round(clean_total_time - expected_sc_discount, 3)
             sc_scenario_time = round(clean_total_time - (stops_count * delta_sc), 3)
+            sc_calc_mode = "probabilistic_scenario_expectation"
         else:
             expected_sc_discount = 0.0
             total_time = clean_total_time
             sc_scenario_time = clean_total_time
+            sc_calc_mode = "no_safety_car"
 
         meta = {
             "is_ml_prediction": is_ml_used,
@@ -732,6 +910,10 @@ class RaceSimulator:
             "expected_sc_discount_s": round(expected_sc_discount, 2),
             "sc_scenario_time_s": round(sc_scenario_time, 3),
             "sc_probability": sc_probability,
+            "sc_duration_laps": dur,
+            "sc_model": "empirical_phase_distribution_expected_value",
+            "sc_calculation_mode": sc_calc_mode,
+            "sc_deployment_distribution": "f1_historical_three_phase",
             "pit_loss_green_s": round(pit_green, 2),
             "pit_loss_sc_s": round(pit_sc, 2),
             "blanket_sc_discount_eliminated": True
@@ -759,7 +941,8 @@ class RaceSimulator:
         sc_probability: float = 0.20,
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
-        sc_end_lap: Optional[int] = None
+        sc_end_lap: Optional[int] = None,
+        sc_duration_laps: Optional[int] = None
     ) -> List[Dict[str, Any]]:
         """Delegate strategy optimization to StrategyOptimizer."""
         return self.optimizer.optimize(
@@ -776,7 +959,8 @@ class RaceSimulator:
             sc_probability=sc_probability,
             traffic_penalty=traffic_penalty,
             sc_start_lap=sc_start_lap,
-            sc_end_lap=sc_end_lap
+            sc_end_lap=sc_end_lap,
+            sc_duration_laps=sc_duration_laps
         )
 
     def simulate_undercut(

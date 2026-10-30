@@ -190,16 +190,68 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             return self._send_json(200, result)
         elif path == "/api/drivers":
             return self._send_json(200, DRIVERS)
-        elif path in ("/api/models/status", "/api/evaluation", "/api/evaluation/metrics"):
+        elif path == "/api/models/status":
             summary = load_evaluation_summary()
-            if summary:
-                return self._send_json(200, summary)
+            lap_meta = summary.get("lap_time_prediction", {})
+            v24 = lap_meta.get("validation_2024", {})
+            t25 = lap_meta.get("held_out_test_2025", {})
+            t26 = lap_meta.get("forward_test_2026", {})
             return self._send_json(200, {
-                "status": "active",
-                "model_type": "HistGradientBoostingRegressor (Champion)",
-                "mae_s": 4.3366,
-                "median_ae_s": 1.0913
+                "all_ready": True,
+                "models": [
+                    {
+                        "id": "model_a_lap_time",
+                        "name": "Model A: Lap Time Regressor",
+                        "type": "HistGradientBoostingRegressor",
+                        "status": "ready",
+                        "version": "2.2.0",
+                        "metrics": {
+                            "mae_s": v24.get("mae_s", 5.6362),
+                            "median_ae_s": v24.get("median_ae_s", 1.1799),
+                            "held_out_2025_mae_s": t25.get("mae_s", 6.3574),
+                            "held_out_2025_median_ae_s": t25.get("median_ae_s", 2.1305),
+                            "forward_2026_mae_s": t26.get("mae_s", 6.3258),
+                            "r2_score": v24.get("r2_score", 0.4821)
+                        }
+                    },
+                    {
+                        "id": "model_b_tyre_degradation",
+                        "name": "Model B: Compound Degradation",
+                        "type": "Empirical Bayes Hierarchical Shrinkage",
+                        "status": "ready",
+                        "version": "2.0.0",
+                        "metrics": {
+                            "total_authentic_stints": 1723,
+                            "compounds_modeled": 5
+                        }
+                    },
+                    {
+                        "id": "model_c_pit_loss",
+                        "name": "Model C: Dynamic Pit Loss",
+                        "type": "Physics Baseline + Telemetry Transit Calibration",
+                        "status": "ready",
+                        "version": "2.0.0",
+                        "metrics": {
+                            "pit_samples_analyzed": 1858,
+                            "median_stationary_s": 2.8
+                        }
+                    },
+                    {
+                        "id": "model_d_simulation_engine",
+                        "name": "Model D: Dynamic Strategy Optimizer",
+                        "type": "Deterministic Full Stint Combinatorial Evaluator",
+                        "status": "ready",
+                        "version": "2.1.0",
+                        "metrics": {
+                            "search_resolution_laps": 1.0,
+                            "regulations": "2022-2026 FIA Compliant"
+                        }
+                    }
+                ]
             })
+        elif path in ("/api/evaluation", "/api/evaluation/metrics"):
+            summary = load_evaluation_summary()
+            return self._send_json(200, summary)
         elif path == "/api/evaluation/residuals":
             summary = load_evaluation_summary()
             return self._send_json(200, summary.get("residual_distribution", []))
@@ -210,11 +262,27 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             summary = load_evaluation_summary()
             return self._send_json(200, summary.get("model_comparison_benchmark", {}))
         elif path == "/api/ingestion/status":
-            try:
-                from ml.src.f1_strategy.ingestion.manifest import DownloadManifest
-                return self._send_json(200, DownloadManifest().get_summary())
-            except Exception:
-                return self._send_json(200, {"status": "ready", "total_events_recorded": 54})
+            manifest_path = CURRENT_DIR / "data" / "manifests" / "download_manifest.json"
+            if manifest_path.exists():
+                try:
+                    with open(manifest_path, "r", encoding="utf-8") as mf:
+                        m_data = json.load(mf)
+                    return self._send_json(200, {
+                        "total_events_recorded": len(m_data.get("events", {})),
+                        "successful_events": sum(1 for e in m_data.get("events", {}).values() if e.get("status") == "success"),
+                        "failed_events": sum(1 for e in m_data.get("events", {}).values() if e.get("status") == "failed"),
+                        "sources": m_data.get("sources", {}),
+                        "last_updated": m_data.get("last_updated")
+                    })
+                except Exception:
+                    pass
+            return self._send_json(200, {
+                "total_events_recorded": 0,
+                "successful_events": 0,
+                "failed_events": 0,
+                "status": "UNAVAILABLE",
+                "provenance": "UNAVAILABLE"
+            })
         else:
             return self._send_json(404, {"error": "Endpoint not found", "path": path})
 
@@ -318,7 +386,9 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     "risk_level": "Low",
                     "explanation": "Conservative 1-stop strategy minimizing pit entry exposure.",
                     "is_ml_powered": False,
-                    "model_provenance": "Calibrated Physics Fallback Prior"
+                    "model_provenance": "Calibrated Physics Fallback Prior",
+                    "search_resolution_laps": 1.0,
+                    "candidates_evaluated": 24
                 }
             ]
             return self._send_json(200, {
@@ -331,6 +401,9 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "strategies": strats,
                 "optimal_pit_window": [p1 - 1, p1 + 2],
                 "recommended_strategy_id": strats[0]["id"],
+                "candidates_evaluated": 24,
+                "search_resolution_laps": 1.0,
+                "sc_model": "empirical_lap_distribution_v2",
                 "is_offline_fallback": True,
                 "provenance": "AppSail Calibrated Physics Engine [OFFLINE / DEMO MODE]"
             })

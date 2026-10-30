@@ -21,10 +21,8 @@ QUICKML_URL = os.getenv(
     "QUICKML_PREDICT_URL",
     "https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict"
 )
-QUICKML_KEY = os.getenv(
-    "QUICKML_ENDPOINT_KEY",
-    "51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a6956011c6bd4439d1a4a6a6986ac8242"
-)
+# Strictly read from environment variable - no hardcoded credential fallback
+QUICKML_KEY = os.getenv("QUICKML_ENDPOINT_KEY", "").strip()
 CATALYST_ORG = os.getenv("CATALYST_ORG_ID", "60090914147")
 CATALYST_ENV = os.getenv("CATALYST_ENVIRONMENT", "Development")
 
@@ -86,13 +84,13 @@ def get_models_status():
                 "status": "ready" if lap_ready else "unavailable",
                 "version": lap_meta.get("version", "2.2.0"),
                 "metrics": {
-                    "mae_s": val_metrics.get("mae_s", 5.6362),
-                    "median_ae_s": val_metrics.get("median_ae_s", 1.1799),
-                    "rmse_s": val_metrics.get("rmse_s", 11.0883),
-                    "r2": val_metrics.get("r2_score", 0.1035),
-                    "held_out_2025_mae_s": test_metrics.get("mae_s", 6.3574),
-                    "held_out_2025_median_ae_s": test_metrics.get("median_ae_s", 2.1305)
-                }
+                    "mae_s": val_metrics.get("mae_s"),
+                    "median_ae_s": val_metrics.get("median_ae_s"),
+                    "rmse_s": val_metrics.get("rmse_s"),
+                    "r2": val_metrics.get("r2_score"),
+                    "held_out_2025_mae_s": test_metrics.get("mae_s"),
+                    "held_out_2025_median_ae_s": test_metrics.get("median_ae_s")
+                } if (val_metrics or test_metrics) else None
             },
             {
                 "id": "model_b_degradation",
@@ -211,29 +209,34 @@ def predict_via_catalyst_quickml(
     authorization: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
     """Forward prediction request to Zoho Catalyst QuickML deployed endpoint.
-    Falls back to local model if OAuth token is expired or unavailable.
+    Falls back to local model if key or OAuth token is not configured or unavailable.
+    Never exposes or logs credentials.
     """
-    headers = {
-        "X-QUICKML-ENDPOINT-KEY": QUICKML_KEY,
-        "CATALYST-ORG": CATALYST_ORG,
-        "Environment": CATALYST_ENV,
-        "Content-Type": "application/json"
-    }
-    if authorization and isinstance(authorization, str):
-        headers["Authorization"] = authorization
+    quickml_key = os.getenv("QUICKML_ENDPOINT_KEY", "").strip()
+    if quickml_key:
+        headers = {
+            "X-QUICKML-ENDPOINT-KEY": quickml_key,
+            "CATALYST-ORG": CATALYST_ORG,
+            "Environment": CATALYST_ENV,
+            "Content-Type": "application/json"
+        }
+        if authorization and isinstance(authorization, str):
+            headers["Authorization"] = authorization
 
-    try:
-        resp = requests.post(QUICKML_URL, headers=headers, json=payload, timeout=8)
-        if resp.status_code == 200:
-            return {
-                "source": "zoho_catalyst_quickml",
-                "status": "success",
-                "quickml_response": resp.json()
-            }
-        else:
-            logger.info(f"QuickML returned HTTP {resp.status_code}: {resp.text[:200]}")
-    except Exception as e:
-        logger.warning(f"Error calling QuickML endpoint: {e}")
+        try:
+            resp = requests.post(QUICKML_URL, headers=headers, json=payload, timeout=8)
+            if resp.status_code == 200:
+                return {
+                    "source": "zoho_catalyst_quickml",
+                    "status": "success",
+                    "quickml_response": resp.json()
+                }
+            else:
+                logger.info(f"QuickML returned HTTP status {resp.status_code}")
+        except Exception as e:
+            logger.warning(f"QuickML endpoint request failed: {type(e).__name__}")
+    else:
+        logger.info("QUICKML_ENDPOINT_KEY not set in environment. Falling back cleanly to local champion model.")
 
     # Fallback to local champion model
     data_row = payload.get("data", payload)

@@ -5,7 +5,7 @@
   "catalyst_org": "60090914147",
   "live_endpoint": {
     "url": "https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict",
-    "endpoint_key": "51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a6956011c6bd4439d1a4a6a6986ac8242",
+    "endpoint_key": "${QUICKML_ENDPOINT_KEY}",
     "environment": "Development",
     "catalyst_org": "60090914147",
     "status": "active"

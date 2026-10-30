@@ -56,7 +56,8 @@ def simulate_strategy(req: SimulateRequest):
             sc_probability=req.sc_probability,
             traffic_penalty=req.traffic_penalty,
             sc_start_lap=req.sc_start_lap,
-            sc_end_lap=req.sc_end_lap
+            sc_end_lap=req.sc_end_lap,
+            sc_duration_laps=req.sc_duration_laps
         )
 
         if not ranked_strategies:
@@ -79,6 +80,9 @@ def simulate_strategy(req: SimulateRequest):
             strategies=ranked_strategies,
             optimal_pit_window=optimal_window,
             recommended_strategy_id=top_strat["id"],
+            candidates_evaluated=top_strat.get("candidates_evaluated"),
+            search_resolution_laps=top_strat.get("search_resolution_laps", 1.0),
+            sc_model="empirical_phase_distribution_expected_value",
             is_offline_fallback=False,
             provenance="LIVE_APPSAIL_ML"
         )

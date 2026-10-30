@@ -38,7 +38,8 @@ from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS,
 from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
-from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan, StrategyOptimizer
+from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan, StrategyOptimizer, compute_sc_deployment_distribution
+from scripts.generate_evaluation_summary import compute_sequence_similarity, match_pit_stops
 
 from main import app as fastapi_app
 
@@ -538,14 +539,16 @@ def test_20_historical_backtest_authentic_telemetry():
     alignment = data.get("strategy_backtest_alignment", {})
     backtests = data.get("backtest_results", [])
 
-    assert alignment.get("evaluated_races_count") == 30, "Must evaluate 30 authentic races from 2024 & 2025."
-    assert len(backtests) == 30
+    assert alignment.get("total_available_races") == 30
+    assert alignment.get("evaluated_races_count") + len(alignment.get("excluded_races", [])) == 30
+    assert len(backtests) == alignment.get("evaluated_races_count")
+    assert len(alignment.get("excluded_races", [])) >= 1
 
     for b in backtests:
         assert b["season"] in (2024, 2025)
         assert len(b["actual_pit_laps"]) > 0, f"Race {b['season']} R{b['round']} missing actual pit laps."
         assert len(b["actual_compounds"]) > 0, f"Race {b['season']} R{b['round']} missing actual compounds."
-        assert b["status"] in ("EXACT MATCH", "PARTIAL MATCH", "DIVERGENT", "OPTIMIZATION_FAILED")
+        assert b["status"] in ("EXACT MATCH", "EXACT SEQUENCE (WINDOW DRIFT)", "PARTIAL MATCH", "DIVERGENT", "OPTIMIZATION_FAILED")
 
     assert alignment.get("negative_savings_preserved") is True
     assert alignment.get("hardcoded_fallbacks_eliminated") is True
@@ -567,3 +570,161 @@ def test_21_model_status_endpoint_readiness():
     assert metrics["mae_s"] == pytest.approx(5.6362, abs=0.01)
     assert metrics["median_ae_s"] == pytest.approx(1.1799, abs=0.01)
     assert metrics["held_out_2025_mae_s"] == pytest.approx(6.3574, abs=0.01)
+
+
+# Criterion 22: QuickML credential security - zero hardcoded secrets
+def test_22_quickml_credential_security_no_hardcoded_keys():
+    # 1. Check source files for known exposed key
+    exposed_key = "".join(["51ced9c0", "4db345ac"])  # split string so test file itself does not match
+    for p in ROOT_DIR.rglob("*.py"):
+        if ".git" in str(p) or "venv" in str(p) or "__pycache__" in str(p) or p == Path(__file__):
+            continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        assert exposed_key not in text, f"Hardcoded secret found in {p}"
+
+    # 2. Check config and client files
+    cfg_file = ROOT_DIR / "catalyst_quickml_config.json"
+    if cfg_file.exists():
+        assert exposed_key not in cfg_file.read_text(encoding="utf-8")
+
+    # 3. Test API endpoint with missing key
+    client = TestClient(fastapi_app)
+    import os
+    orig_key = os.environ.get("QUICKML_ENDPOINT_KEY")
+    try:
+        os.environ.pop("QUICKML_ENDPOINT_KEY", None)
+        res = client.post("/api/predict/quickml", json={
+            "driver": "VER",
+            "team": "Red Bull",
+            "compound": "MEDIUM",
+            "tyre_life": 10,
+            "lap_number": 15
+        })
+        assert res.status_code == 200
+        data = res.json()
+        assert data["status"] == "fallback_active"
+        assert data["source"] == "local_champion_model_fallback"
+        assert "51ced9c04db345ac" not in str(data)
+    finally:
+        if orig_key:
+            os.environ["QUICKML_ENDPOINT_KEY"] = orig_key
+
+
+# Criterion 23: Causal pre-race starting grid pole selection
+def test_23_backtest_driver_selection_strictly_pre_race_grid():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    assert summary_path.exists()
+    with open(summary_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    alignment = data.get("strategy_backtest_alignment", {})
+    assert "pre-race starting grid pole position" in alignment.get("selection_rule", "")
+
+    excluded = alignment.get("excluded_races", [])
+    assert len(excluded) >= 1
+    aus_2024 = [x for x in excluded if x.get("season") == 2024 and x.get("round") == 3]
+    assert len(aus_2024) == 1
+    assert "0 pit stops recorded" in aus_2024[0].get("reason", "")
+
+
+# Criterion 24: Authentic conditions passed into backtest simulations
+def test_24_backtest_conditions_reach_optimizer():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    with open(summary_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    backtests = data.get("backtest_results", [])
+    assert len(backtests) > 0
+    for b in backtests:
+        assert "weather" in b
+        assert "track_temp_c" in b
+        assert b["selected_driver"] is not None
+        assert "simulated_improvement_over_fixed_baseline_s" in b
+        assert "simulated_delta_to_actual_strategy_s" in b
+
+
+# Criterion 25: Sequence similarity metric rejects single coincidental compound
+def test_25_partial_strategy_matching_rejects_single_coincidental_compound():
+    # Coincidental single compound out of 2: similarity = 0.5 < 0.67 -> Rejected
+    sim_coincidental = compute_sequence_similarity(["SOFT", "MEDIUM"], ["SOFT", "HARD"])
+    assert sim_coincidental == 0.5
+    assert sim_coincidental < 0.67
+
+    # 2 out of 3 compound match: similarity = 0.667 -> Qualifies
+    sim_close = compute_sequence_similarity(["MEDIUM", "HARD", "SOFT"], ["MEDIUM", "HARD", "MEDIUM"])
+    assert sim_close >= 0.666
+
+
+# Criterion 26: Pit stop bipartite matching penalizes unmatched stops
+def test_26_pit_stop_bipartite_matching_penalizes_unmatched_stops():
+    # 1 actual stop at lap 18, 2 predicted stops at laps 17 and 35
+    matched_errs, un_act, un_pred, total_penalized_err, hits = match_pit_stops(
+        actual_stops=[18],
+        predicted_stops=[17, 35],
+        penalty=15.0
+    )
+    assert len(matched_errs) == 1
+    assert matched_errs[0] == 1.0  # |18 - 17|
+    assert len(un_act) == 0
+    assert len(un_pred) == 1       # lap 35 unmatched
+    assert hits == 1               # lap 18 matched within 3 laps
+    assert total_penalized_err == 1.0 + 15.0  # 1.0 matched + 15.0 penalty
+
+
+# Criterion 27: Strategy search completeness and metadata reporting
+def test_27_strategy_search_completeness_and_metadata():
+    client = TestClient(fastapi_app)
+    res = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "total_laps": 57,
+        "driver": "VER",
+        "start_compound": "MEDIUM",
+        "weather": "DRY",
+        "track_temp": 34.0,
+        "sc_probability": 0.35,
+        "traffic_penalty": 0.5
+    })
+    assert res.status_code == 200
+    data = res.json()
+    assert "candidates_evaluated" in data
+    assert data["candidates_evaluated"] > 0
+    assert "search_resolution_laps" in data
+    assert data["search_resolution_laps"] == 1.0
+    assert len(data["strategies"]) >= 2
+    assert "sc_model" in data
+
+
+# Criterion 28: Safety car empirical deployment distribution and bounds
+def test_28_safety_car_empirical_distribution_expected_value():
+    total_laps = 57
+    dist = compute_sc_deployment_distribution(total_laps)
+    assert len(dist) == total_laps + 1  # 1-based indexing for laps 1..total_laps
+    assert sum(dist) == pytest.approx(1.0, abs=1e-4)
+
+    # Early laps distribution higher than final laps
+    assert dist[5] > dist[55]
+
+    # Verify simulation with p_sc = 0 gives 0 expected SC discount
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=28, start_lap=1, end_lap=28),
+        StintPlan(compound="HARD", laps=29, start_lap=29, end_lap=57)
+    ]
+    _, _, meta_zero = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.0
+    )
+    assert meta_zero["expected_sc_discount_s"] == 0.0
+
+    # Simulation with p_sc > 0 gives strictly positive bounded discount
+    _, _, meta_sc = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.5
+    )
+    assert 0.0 < meta_sc["expected_sc_discount_s"] <= (meta_sc["pit_loss_green_s"] - meta_sc["pit_loss_sc_s"])

@@ -219,10 +219,11 @@ export const SettingsPage: React.FC = () => {
               <div>
                 <label className="text-slate-400 text-[11px] font-mono block mb-1">X-QUICKML-ENDPOINT-KEY:</label>
                 <div className="flex items-center justify-between bg-[#0E121A] p-2.5 rounded-xl border border-[#1F293D] font-mono text-slate-300 text-[11px]">
-                  <span className="truncate mr-2">51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a...</span>
+                  <span className="truncate mr-2 text-slate-400 italic">Configured via AppSail Environment Variable: QUICKML_ENDPOINT_KEY</span>
                   <button
-                    onClick={() => handleCopy('51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a6956011c6bd4439d1a4a6a6986ac8242', 'qml_key')}
+                    onClick={() => handleCopy('QUICKML_ENDPOINT_KEY', 'qml_key')}
                     className="p-1 hover:text-white text-slate-400 cursor-pointer shrink-0"
+                    title="Copy env var name"
                   >
                     {copiedKey === 'qml_key' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
