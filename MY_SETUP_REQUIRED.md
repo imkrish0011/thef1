@@ -87,7 +87,17 @@ Open in browser: `http://localhost:5173`
 
 ### 3. Run Automated Tests Anytime
 ```powershell
-.venv\Scripts\pytest -v tests
-.venv\Scripts\python scripts/smoke_test_api.py
+python -m pytest tests/ -v
+python scripts/smoke_test_api.py
 ```
-*(All 11/11 tests passing; all smoke tests passing with 0 errors!)*
+*(All 63/63 tests passing across 47 scientific criteria; all smoke tests passing with 0 errors!)*
+
+---
+
+## 🔒 QuickML Endpoint Key Security — Outstanding Manual Action
+If you previously deployed an endpoint in Catalyst QuickML:
+1. Open [https://catalyst.zoho.com/](https://catalyst.zoho.com/) ➔ **`theF1`** ➔ **AI** ➔ **QuickML** ➔ **Endpoints**.
+2. Select your endpoint and click **Revoke / Regenerate Key** to invalidate legacy keys.
+3. In AppSail (**Compute** ➔ **AppSail** ➔ **f1-strategy-api** ➔ **Configuration** ➔ **Environment Variables**), set:
+   - `QUICKML_ENDPOINT_KEY`: `<your_newly_generated_key>`
+*Note: Programmatic CLI commands cannot modify remote QuickML endpoint authorization. The codebase contains zero active hardcoded keys.*

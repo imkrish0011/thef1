@@ -73,7 +73,7 @@ F1_Engine/
 │       └── simulation/engine.py     # Strategy optimizer, Undercut, SC labs
 ├── data/                            # Raw, processed, and model artifacts
 ├── scripts/                         # Packaging, training, sync, and smoke tests
-├── tests/                           # 61 Comprehensive scientific validation tests (100% pass)
+├── tests/                           # 63 Comprehensive scientific validation tests across 47 criteria (100% pass)
 └── catalyst.json                    # Zoho Catalyst deployment manifest
 ```
 
@@ -85,7 +85,7 @@ F1_Engine/
 ```bash
 python -m pytest tests/ -v
 ```
-*Executes all 61 unit and scientific validation tests spanning: champion registry, feature parity, training-only mappings, QuickML secret protection, causal historical backtest with pole-sitter selection, Levenshtein sequence similarity, bipartite pit stop matching, search completeness with coarse-to-fine lattice optimality benchmark, empirical Safety Car prior and VSC distinction, weather coverage telemetry tracking, live driver/team context, active aero 2026, season-aware constructor mapping, fair optimizer benchmarks, row-aligned generalization error breakdown, undercut pace delta extraction, and API routes.*
+*Executes all 63 unit and scientific validation tests across 47 scientific criteria spanning: champion registry, feature parity, training-only mappings, QuickML secret protection, causal historical backtest with pole-sitter selection, Levenshtein sequence similarity, bipartite pit stop matching, search completeness with coarse-to-fine lattice optimality benchmark, empirical Safety Car prior and VSC distinction, weather coverage telemetry tracking, live driver/team context, active aero 2026, season-aware constructor mapping, fair optimizer benchmarks, row-aligned generalization error breakdown, undercut pace delta extraction, debug endpoint exposure prevention (Criterion 46), API-level VSC neutralization propagation (Criterion 47), and API routes.*
 
 ### 2. Run API Smoke Tests
 ```bash
@@ -97,7 +97,7 @@ python scripts/smoke_test_api.py
 ```bash
 python scripts/sync_appsail_package.py
 ```
-*Deterministically copies `ml/`, `data/features/`, `data/models/`, and `data/manifests/` into `services/model-api/`, cryptographically verifying SHA-256 checksum matches across all 11 deployment artifacts (1.19 MB package footprint).*
+*Deterministically copies `ml/`, `data/features/`, `data/models/`, and `data/manifests/` into `services/model-api/`, cryptographically verifying SHA-256 checksum matches across all 12 deployment artifacts (~1.22 MB package footprint).*
 
 ### 4. Rebuild Frontend
 ```bash

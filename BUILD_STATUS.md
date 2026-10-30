@@ -1,6 +1,6 @@
 # F1 Pit Strategy AI — Engineering & System Audit Status
 
-## Current Status: STAGE 7 COMPLETE — INTEGRATION CORRECTNESS, BENCHMARK INTEGRITY & PREDICTION ACCURACY (100% TEST PASSING - 61/61 TESTS)
+## Current Status: STAGE 7 COMPLETE — INTEGRATION CORRECTNESS, BENCHMARK INTEGRITY & PREDICTION ACCURACY (100% TEST PASSING - 63/63 TESTS)
 - **Application**: Formula 1 Pit Strategy AI Engine (Stage 7: Integration Correctness, Benchmark Integrity & Prediction Accuracy)
 - **Web Client URL**: `https://thef1-60090914147.development.catalystserverless.in/app/index.html`
 - **AppSail API URL**: `https://f1-strategy-api-50047281216.development.catalystappsail.in/api`
@@ -113,16 +113,20 @@
 
 ---
 
-## 8. P7 — Full Automated Test Suite (61/61 Passing)
+## 8. P7 — Full Automated Test Suite (63/63 Passing)
 
 Executed via `python -m pytest tests/ -v`:
 - `tests/test_api.py`: 7 tests passing.
 - `tests/test_features.py`: 1 test passing.
 - `tests/test_models.py`: 2 tests passing.
 - `tests/test_preprocessing.py`: 2 tests passing.
-- `tests/test_scientific_validation.py`: 45 tests passing (Criteria 1–45).
+- `tests/test_scientific_validation.py`: 47 tests passing (Criteria 1–47).
 - `tests/test_simulation.py`: 4 tests passing.
-- **Total**: **61 passed in 107.04s (100% pass rate)**.
+- **Total**: **63 passed in 119.67s (100% pass rate)**.
+
+### Criteria 46–47 Release Hardening:
+- **Criterion 46**: `/api/debug/post` is strictly unavailable (returns HTTP 404), ensuring request headers, authorization tokens, and raw payloads are never exposed.
+- **Criterion 47**: API-level VSC neutralization reaches the optimizer with deduplicated schema fields (`SimulateResponse`), ensuring distinct VSC pit loss ($+7.3\text{s}$ vs $+10.3\text{s}$) and lower expected discount relative to full safety car.
 
 ---
 
@@ -138,9 +142,9 @@ Executed via `python -m pytest tests/ -v`:
     - `degradation_model_meta.json`: `3297864edc03e578...` (MATCH)
     - `pit_loss_model_meta.json`: `7bafe9c38b826029...` (MATCH)
     - `model_registry.json`: `34826ad6dd7ac5c0...` (MATCH)
-    - `evaluation_summary.json`: `05fec4d1040626e5...` (MATCH)
+    - `evaluation_summary.json`: `69d2fe01ab154edd...` (MATCH)
     - `model_comparison_benchmark.json`: `26d37f0ac3059654...` (MATCH)
     - `training_summary.json`: `16db2db9ce1f67ad...` (MATCH)
-    - `optimizer_optimality_benchmark.json`: `11101c972d9a867d...` (MATCH)
+    - `optimizer_optimality_benchmark.json`: `b1e39cdcfa761b97...` (MATCH)
     - `download_manifest.json`: `ec8f5ca4dbe72f06...` (MATCH)
-  - Total package footprint: **1.21 MB** (well under 50 MB, 512 MB RAM constraints).
+  - Total package footprint: **1.22 MB** (well under 50 MB, 512 MB RAM constraints).
