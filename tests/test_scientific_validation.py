@@ -1121,3 +1121,81 @@ def test_45_quickml_provenance_consistency():
         if orig:
             os.environ["QUICKML_ENDPOINT_KEY"] = orig
 
+
+# Criterion 46: /api/debug/post endpoint is strictly unavailable and never leaks headers or body
+def test_46_debug_post_endpoint_strictly_unavailable():
+    client = TestClient(fastapi_app)
+    res = client.post("/api/debug/post", json={"test_payload": "secret_value"})
+    assert res.status_code == 404, f"Expected 404 for /api/debug/post, got {res.status_code}"
+
+    # Also test against native AppSail handler directly
+    from io import BytesIO
+    from unittest.mock import MagicMock
+    from main import F1AppSailHandler
+
+    handler = F1AppSailHandler.__new__(F1AppSailHandler)
+    handler.headers = {"Authorization": "Bearer test-secret-token", "Content-Length": "31"}
+    handler.rfile = BytesIO(b'{"test_payload": "secret_value"}')
+    handler.wfile = BytesIO()
+    handler.path = "/api/debug/post"
+    handler.send_response = MagicMock()
+    handler.send_header = MagicMock()
+    handler.end_headers = MagicMock()
+
+    handler.do_POST()
+    sent_output = handler.wfile.getvalue().decode("utf-8")
+    assert "Authorization" not in sent_output
+    assert "Bearer test-secret-token" not in sent_output
+    assert "POST endpoint not found" in sent_output or "Endpoint not found" in sent_output
+
+
+# Criterion 47: VSC neutralization reaches optimizer and changes pit loss & discount at API level
+def test_47_vsc_neutralization_api_level_optimizer_pit_loss():
+    from app.schemas.strategy import SimulateResponse
+
+    # Verify duplicate sc_type field removed from schema
+    assert "sc_type" in SimulateResponse.model_fields
+    # Field count / schema definition integrity
+    field_names = list(SimulateResponse.model_fields.keys())
+    assert field_names.count("sc_type") == 1
+
+    client = TestClient(fastapi_app)
+
+    # 1. Request with FULL_SC
+    res_full = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "driver": "VER",
+        "total_laps": 57,
+        "sc_probability": 0.50,
+        "sc_type": "FULL_SC"
+    })
+    assert res_full.status_code == 200
+    data_full = res_full.json()
+    assert data_full["sc_type"] == "FULL_SC"
+    top_full = data_full["strategies"][0]
+    assert top_full["sc_type"] == "FULL_SC"
+    discount_full = top_full.get("expected_sc_discount_s", 0.0)
+
+    # 2. Request with VSC
+    res_vsc = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "driver": "VER",
+        "total_laps": 57,
+        "sc_probability": 0.50,
+        "sc_type": "VSC"
+    })
+    assert res_vsc.status_code == 200
+    data_vsc = res_vsc.json()
+    assert data_vsc["sc_type"] == "VSC"
+    top_vsc = data_vsc["strategies"][0]
+    assert top_vsc["sc_type"] == "VSC"
+    discount_vsc = top_vsc.get("expected_sc_discount_s", 0.0)
+
+    # VSC savings (+7.3s) is lower than FULL_SC savings (+10.3s)
+    # Therefore, expected SC discount under VSC must be strictly less than FULL_SC
+    assert discount_full > 0.0
+    assert discount_vsc > 0.0
+    assert discount_vsc < discount_full
+    assert top_vsc["total_time_s"] != top_full["total_time_s"]
+
+

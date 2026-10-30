@@ -382,14 +382,6 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
 
         path = self.path.split("?")[0].rstrip("/")
 
-        if path == "/api/debug/post":
-            return self._send_json(200, {
-                "headers": dict(self.headers),
-                "content_length": content_length,
-                "raw_post_data": post_data,
-                "payload": payload
-            })
-
         if path == "/api/strategy/simulate":
             circuit_id = payload.get("circuit_id", "bahrain")
             total_laps = payload.get("total_laps")

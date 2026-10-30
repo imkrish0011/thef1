@@ -82,7 +82,6 @@ class SimulateResponse(BaseModel):
     sc_type: Optional[str] = "FULL_SC"
     sc_model: Optional[str] = "heuristic_phase_prior"
     sc_model_provenance: Optional[str] = "HEURISTIC_DOMAIN_PRIOR"
-    sc_type: Optional[str] = "FULL_SC"
     is_offline_fallback: bool = False
     provenance: str = "LIVE_APPSAIL_ML"
 

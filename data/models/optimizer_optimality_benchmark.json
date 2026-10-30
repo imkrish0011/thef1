@@ -1,17 +1,21 @@
 {
   "benchmark_name": "Multi-Stop Search Optimality & Cache Fairness Benchmark",
-  "timestamp": "2026-10-30 21:35:26",
+  "timestamp": "2026-10-30 22:30:39",
   "test_cases_count": 9,
   "mean_optimality_gap_s": 0.0,
   "max_optimality_gap_s": 0.0,
+  "sequence_optimum_hit_rate_pct": 100.0,
   "global_optimum_hit_rate_pct": 100.0,
+  "multi_stop_mean_cold_speedup_ratio": 10.17,
+  "multi_stop_mean_warm_speedup_ratio": 17.38,
   "methodology": {
-    "cache_fairness_controls": "Separate cold-cache runs after cache clear + warm-cache median over 3 repetitions. Execution order strictly alternated.",
+    "cache_fairness_controls": "Separate cold-cache runs after cache clear + warm-cache median over 3 repetitions. Execution order strictly alternated for both cold and warm trials.",
     "search_method_details": {
-      "1_stop": "Exhaustive 1-lap resolution (is_exhaustive=True, step=1)",
+      "1_stop": "Exhaustive 1-lap resolution in both paths (identical exhaustive baseline, step=1, is_exhaustive=True)",
       "2_stop": "Coarse-to-fine lattice (coarse_step=2, refinement_radius=2, refinement_step=1, is_exhaustive=False)",
       "3_stop": "Coarse-to-fine lattice (coarse_step=4, refinement_radius=1, refinement_step=1, is_exhaustive=False)"
     },
+    "optimality_scope": "Optimality across tested fixed compound sequences, not unconstrained global optimality across all possible permutations.",
     "provenance": "EMPIRICAL_OPTIMIZER_OPTIMALITY_AUDIT"
   },
   "performance_by_search_type": {
@@ -19,25 +23,32 @@
       "test_cases": 3,
       "mean_optimality_gap_s": 0.0,
       "max_optimality_gap_s": 0.0,
+      "sequence_optimum_hit_rate_pct": 100.0,
       "global_optimum_hit_rate_pct": 100.0,
-      "mean_cold_speedup_ratio": 20.34,
-      "mean_warm_speedup_ratio": 1.03
+      "speedup_classification": "identical_exhaustive_baseline",
+      "mean_cold_speedup_ratio": 1.0,
+      "mean_warm_speedup_ratio": 1.0,
+      "speedup_exclusion_note": "1-stop evaluated via exhaustive 1-lap lattice in both paths; no coarse approximation applied."
     },
     "2-Stop": {
       "test_cases": 4,
       "mean_optimality_gap_s": 0.0,
       "max_optimality_gap_s": 0.0,
+      "sequence_optimum_hit_rate_pct": 100.0,
       "global_optimum_hit_rate_pct": 100.0,
-      "mean_cold_speedup_ratio": 271.55,
-      "mean_warm_speedup_ratio": 3.65
+      "speedup_classification": "coarse_to_fine_speedup",
+      "mean_cold_speedup_ratio": 3.82,
+      "mean_warm_speedup_ratio": 4.12
     },
     "3-Stop": {
       "test_cases": 2,
       "mean_optimality_gap_s": 0.0,
       "max_optimality_gap_s": 0.0,
+      "sequence_optimum_hit_rate_pct": 100.0,
       "global_optimum_hit_rate_pct": 100.0,
-      "mean_cold_speedup_ratio": 24.89,
-      "mean_warm_speedup_ratio": 55.32
+      "speedup_classification": "coarse_to_fine_speedup",
+      "mean_cold_speedup_ratio": 22.89,
+      "mean_warm_speedup_ratio": 43.92
     }
   },
   "results": [
@@ -57,8 +68,8 @@
           25
         ],
         "candidates_evaluated": 34,
-        "cold_runtime_ms": 4474.43,
-        "warm_runtime_median_ms": 32.66,
+        "cold_runtime_ms": 6724.92,
+        "warm_runtime_median_ms": 43.93,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -67,14 +78,16 @@
           25
         ],
         "candidates_evaluated": 34,
-        "cold_runtime_ms": 75.28,
-        "warm_runtime_median_ms": 32.83,
+        "cold_runtime_ms": 125.68,
+        "warm_runtime_median_ms": 41.5,
         "is_exhaustive": true
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 59.44,
-      "warm_speedup_ratio": 0.99,
+      "cold_speedup_ratio": 1.0,
+      "warm_speedup_ratio": 1.0,
+      "speedup_classification": "identical_exhaustive_baseline",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -93,8 +106,8 @@
           26
         ],
         "candidates_evaluated": 23,
-        "cold_runtime_ms": 65.15,
-        "warm_runtime_median_ms": 22.44,
+        "cold_runtime_ms": 70.56,
+        "warm_runtime_median_ms": 24.63,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -103,14 +116,16 @@
           26
         ],
         "candidates_evaluated": 23,
-        "cold_runtime_ms": 83.3,
-        "warm_runtime_median_ms": 20.46,
+        "cold_runtime_ms": 89.07,
+        "warm_runtime_median_ms": 23.87,
         "is_exhaustive": true
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 0.78,
-      "warm_speedup_ratio": 1.1,
+      "cold_speedup_ratio": 1.0,
+      "warm_speedup_ratio": 1.0,
+      "speedup_classification": "identical_exhaustive_baseline",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -129,8 +144,8 @@
           23
         ],
         "candidates_evaluated": 35,
-        "cold_runtime_ms": 90.04,
-        "warm_runtime_median_ms": 28.95,
+        "cold_runtime_ms": 99.37,
+        "warm_runtime_median_ms": 34.89,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -139,14 +154,16 @@
           23
         ],
         "candidates_evaluated": 35,
-        "cold_runtime_ms": 112.12,
-        "warm_runtime_median_ms": 29.35,
+        "cold_runtime_ms": 122.13,
+        "warm_runtime_median_ms": 34.98,
         "is_exhaustive": true
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 0.8,
-      "warm_speedup_ratio": 0.99,
+      "cold_speedup_ratio": 1.0,
+      "warm_speedup_ratio": 1.0,
+      "speedup_classification": "identical_exhaustive_baseline",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -167,8 +184,8 @@
           34
         ],
         "candidates_evaluated": 805,
-        "cold_runtime_ms": 309493.53,
-        "warm_runtime_median_ms": 1284.14,
+        "cold_runtime_ms": 1025.24,
+        "warm_runtime_median_ms": 1159.06,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -178,14 +195,16 @@
           34
         ],
         "candidates_evaluated": 234,
-        "cold_runtime_ms": 287.41,
-        "warm_runtime_median_ms": 248.31,
+        "cold_runtime_ms": 403.37,
+        "warm_runtime_median_ms": 291.74,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 1076.85,
-      "warm_speedup_ratio": 5.17,
+      "cold_speedup_ratio": 2.54,
+      "warm_speedup_ratio": 3.97,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -206,8 +225,8 @@
           27
         ],
         "candidates_evaluated": 685,
-        "cold_runtime_ms": 756.85,
-        "warm_runtime_median_ms": 595.86,
+        "cold_runtime_ms": 1814.23,
+        "warm_runtime_median_ms": 731.15,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -217,14 +236,16 @@
           27
         ],
         "candidates_evaluated": 193,
-        "cold_runtime_ms": 228.03,
-        "warm_runtime_median_ms": 180.95,
+        "cold_runtime_ms": 266.12,
+        "warm_runtime_median_ms": 191.95,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 3.32,
-      "warm_speedup_ratio": 3.29,
+      "cold_speedup_ratio": 6.82,
+      "warm_speedup_ratio": 3.81,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -245,8 +266,8 @@
           33
         ],
         "candidates_evaluated": 840,
-        "cold_runtime_ms": 912.77,
-        "warm_runtime_median_ms": 895.94,
+        "cold_runtime_ms": 1097.42,
+        "warm_runtime_median_ms": 1525.8,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -256,14 +277,16 @@
           33
         ],
         "candidates_evaluated": 249,
-        "cold_runtime_ms": 268.27,
-        "warm_runtime_median_ms": 287.33,
+        "cold_runtime_ms": 351.63,
+        "warm_runtime_median_ms": 285.01,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 3.4,
-      "warm_speedup_ratio": 3.12,
+      "cold_speedup_ratio": 3.12,
+      "warm_speedup_ratio": 5.35,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -284,8 +307,8 @@
           24
         ],
         "candidates_evaluated": 561,
-        "cold_runtime_ms": 550.03,
-        "warm_runtime_median_ms": 418.64,
+        "cold_runtime_ms": 561.47,
+        "warm_runtime_median_ms": 502.31,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -295,14 +318,16 @@
           24
         ],
         "candidates_evaluated": 177,
-        "cold_runtime_ms": 207.97,
-        "warm_runtime_median_ms": 139.45,
+        "cold_runtime_ms": 201.37,
+        "warm_runtime_median_ms": 151.06,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 2.64,
-      "warm_speedup_ratio": 3.0,
+      "cold_speedup_ratio": 2.79,
+      "warm_speedup_ratio": 3.33,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -325,8 +350,8 @@
           35
         ],
         "candidates_evaluated": 4164,
-        "cold_runtime_ms": 4314.6,
-        "warm_runtime_median_ms": 6686.14,
+        "cold_runtime_ms": 5760.16,
+        "warm_runtime_median_ms": 4816.69,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -337,14 +362,16 @@
           35
         ],
         "candidates_evaluated": 82,
-        "cold_runtime_ms": 144.05,
-        "warm_runtime_median_ms": 86.79,
+        "cold_runtime_ms": 168.71,
+        "warm_runtime_median_ms": 103.08,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 29.95,
-      "warm_speedup_ratio": 77.04,
+      "cold_speedup_ratio": 34.14,
+      "warm_speedup_ratio": 46.73,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     },
     {
@@ -367,8 +394,8 @@
           32
         ],
         "candidates_evaluated": 3039,
-        "cold_runtime_ms": 3172.15,
-        "warm_runtime_median_ms": 2593.07,
+        "cold_runtime_ms": 4331.01,
+        "warm_runtime_median_ms": 3963.56,
         "is_exhaustive": true
       },
       "coarse_to_fine": {
@@ -379,16 +406,18 @@
           32
         ],
         "candidates_evaluated": 97,
-        "cold_runtime_ms": 159.93,
-        "warm_runtime_median_ms": 77.18,
+        "cold_runtime_ms": 372.16,
+        "warm_runtime_median_ms": 96.41,
         "is_exhaustive": false
       },
       "optimality_gap_s": 0.0,
       "pit_window_drift_laps": 0,
-      "cold_speedup_ratio": 19.83,
-      "warm_speedup_ratio": 33.6,
+      "cold_speedup_ratio": 11.64,
+      "warm_speedup_ratio": 41.11,
+      "speedup_classification": "coarse_to_fine_speedup",
+      "is_sequence_optimal": true,
       "is_globally_optimal": true
     }
   ],
-  "scientific_conclusion": "Evaluated across 9 representative Grand Prix configurations spanning 1-stop, 2-stop, and 3-stop strategies. Coarse-to-fine lattice optimization achieved a 100.0% global optimum hit rate (mean optimality gap: 0.0000s) relative to brute-force integer grid search, with cold-cache speedups between 1.0x and 28.5x."
+  "scientific_conclusion": "Evaluated across 9 representative Grand Prix configurations spanning 1-stop, 2-stop, and 3-stop strategies. Optimality across tested fixed compound sequences reached 100.0% (mean optimality gap: 0.0000s) relative to brute-force integer grid search. Note: This benchmark verifies lattice optimality within tested fixed compound sequences; it does not claim unconstrained global optimality across all permutations. 1-stop uses exhaustive search in both paths (identical baseline 1.0x), while multi-stop coarse-to-fine searches achieve an average cold speedup of 10.17x."
 }
