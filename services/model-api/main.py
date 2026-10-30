@@ -237,7 +237,24 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "timestamp": time.time()
             })
         elif path == "/api/circuits":
-            result = [{"id": cid, **cdata} for cid, cdata in CIRCUITS.items()]
+            result = []
+            for cid, cdata in CIRCUITS.items():
+                green_s = cdata.get("pit_loss_green_s", cdata.get("pit_loss_green", 24.2))
+                sc_s = cdata.get("pit_loss_sc_s", cdata.get("pit_loss_sc", 14.5))
+                vsc_s = cdata.get("pit_loss_vsc_s", cdata.get("pit_loss_vsc", 17.5))
+                base_s = cdata.get("base_lap_s", cdata.get("base_laptime", 95.5))
+                result.append({
+                    "id": cid,
+                    **cdata,
+                    "pit_loss_green": green_s,
+                    "pit_loss_sc": sc_s,
+                    "pit_loss_vsc": vsc_s,
+                    "base_laptime": base_s,
+                    "pit_loss_green_s": green_s,
+                    "pit_loss_sc_s": sc_s,
+                    "pit_loss_vsc_s": vsc_s,
+                    "base_lap_s": base_s,
+                })
             return self._send_json(200, result)
         elif path == "/api/drivers":
             return self._send_json(200, DRIVERS)

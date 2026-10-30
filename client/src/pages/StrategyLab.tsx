@@ -83,15 +83,25 @@ export const StrategyLab: React.FC = () => {
   }, []);
 
   const currentCircuit = useMemo(() => {
-    return circuits.find(c => c.id === selectedCircuitId) || {
-      id: 'bahrain',
-      name: 'Bahrain International Circuit',
-      location: 'Sakhir',
-      total_laps: 57,
-      base_laptime: 95.5,
-      pit_loss_green: 24.2,
-      pit_loss_sc: 14.5,
-      degradation_severity: 'high'
+    const found = circuits.find(c => c.id === selectedCircuitId);
+    const pitGreen = Number(found?.pit_loss_green ?? (found as any)?.pit_loss_green_s ?? 24.2);
+    const pitSc = Number(found?.pit_loss_sc ?? (found as any)?.pit_loss_sc_s ?? 14.5);
+    const baseLap = Number(found?.base_laptime ?? (found as any)?.base_lap_s ?? 95.5);
+    const totalLaps = Number(found?.total_laps ?? 57);
+
+    return {
+      id: found?.id || 'bahrain',
+      name: found?.name || 'Bahrain International Circuit',
+      location: found?.location || 'Sakhir',
+      country: found?.country || 'Bahrain',
+      total_laps: totalLaps,
+      base_laptime: baseLap,
+      pit_loss_green: pitGreen,
+      pit_loss_sc: pitSc,
+      degradation_severity: found?.degradation_severity || 'high',
+      overtake_difficulty: found?.overtake_difficulty || 'medium',
+      latitude: found?.latitude || 26.0325,
+      longitude: found?.longitude || 50.5106,
     };
   }, [circuits, selectedCircuitId]);
 
@@ -298,7 +308,9 @@ export const StrategyLab: React.FC = () => {
   const scAnalysis = useMemo(() => {
     const scheduledPit = activeStrat.pit_laps[0] || 25;
     const lapsToScheduled = scheduledPit - scTriggerLap;
-    const timeSavedUnderSC = (currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1);
+    const greenLoss = currentCircuit.pit_loss_green ?? 24.2;
+    const scLoss = currentCircuit.pit_loss_sc ?? 14.5;
+    const timeSavedUnderSC = (greenLoss - scLoss).toFixed(1);
     const shouldBoxNow = lapsToScheduled >= -2 && lapsToScheduled <= 14;
 
     return {
@@ -557,7 +569,7 @@ export const StrategyLab: React.FC = () => {
               </div>
             </div>
             <p className="text-[10px] text-slate-400 mt-2 font-mono">
-              Pit Loss: {currentCircuit.pit_loss_green.toFixed(1)}s (Green) • SC Discount: +{(currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1)}s
+              Pit Loss: {(currentCircuit.pit_loss_green ?? 24.2).toFixed(1)}s (Green) • SC Discount: +{((currentCircuit.pit_loss_green ?? 24.2) - (currentCircuit.pit_loss_sc ?? 14.5)).toFixed(1)}s
             </p>
           </div>
         </div>

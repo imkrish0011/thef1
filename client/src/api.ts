@@ -98,7 +98,25 @@ export async function fetchCircuits(): Promise<Circuit[]> {
   if (!isBackendConfigured()) return FALLBACK_CIRCUITS;
   try {
     const res = await fetch(`${getApiBase()}/circuits`);
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        return data.map((c: any) => ({
+          id: c.id || 'bahrain',
+          name: c.name || 'Grand Prix Circuit',
+          location: c.location || 'Circuit Location',
+          country: c.country || 'Global',
+          total_laps: Number(c.total_laps || 57),
+          pit_loss_green: Number(c.pit_loss_green ?? c.pit_loss_green_s ?? 24.2),
+          pit_loss_sc: Number(c.pit_loss_sc ?? c.pit_loss_sc_s ?? 14.5),
+          base_laptime: Number(c.base_laptime ?? c.base_lap_s ?? 95.5),
+          overtake_difficulty: c.overtake_difficulty || 'medium',
+          degradation_severity: c.degradation_severity || 'high',
+          latitude: Number(c.latitude || 0),
+          longitude: Number(c.longitude || 0),
+        }));
+      }
+    }
     return FALLBACK_CIRCUITS;
   } catch (err) {
     return FALLBACK_CIRCUITS;

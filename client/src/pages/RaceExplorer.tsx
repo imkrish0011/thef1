@@ -151,15 +151,15 @@ export const RaceExplorer: React.FC = () => {
                 </div>
                 <div className="p-3 rounded-lg bg-[#0E121A] border border-[#1F293D]">
                   <span className="text-slate-500 block text-[10px]">BASE LAP TIME</span>
-                  <span className="font-bold text-white text-sm">{activeCircuit.base_laptime.toFixed(1)}s</span>
+                  <span className="font-bold text-white text-sm">{(activeCircuit.base_laptime ?? (activeCircuit as any).base_lap_s ?? 90.0).toFixed(1)}s</span>
                 </div>
                 <div className="p-3 rounded-lg bg-[#0E121A] border border-[#1F293D]">
                   <span className="text-slate-500 block text-[10px]">PIT LOSS (GREEN)</span>
-                  <span className="font-bold text-white text-sm">{activeCircuit.pit_loss_green}s</span>
+                  <span className="font-bold text-white text-sm">{activeCircuit.pit_loss_green ?? (activeCircuit as any).pit_loss_green_s ?? 22.0}s</span>
                 </div>
                 <div className="p-3 rounded-lg bg-[#0E121A] border border-[#1F293D]">
                   <span className="text-slate-500 block text-[10px]">PIT LOSS (SC/VSC)</span>
-                  <span className="font-bold text-emerald-400 text-sm">{activeCircuit.pit_loss_sc}s</span>
+                  <span className="font-bold text-emerald-400 text-sm">{activeCircuit.pit_loss_sc ?? (activeCircuit as any).pit_loss_sc_s ?? 13.5}s</span>
                 </div>
               </div>
 
