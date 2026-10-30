@@ -2,10 +2,10 @@
 
 @layer base {
   :root {
-    --bg-main: #0B0E14;
-    --bg-card: #121722;
-    --bg-card-hover: #182030;
-    --border-subtle: #1F293D;
+    --bg-main: #070A10;
+    --bg-card: #0E1422;
+    --bg-card-hover: #151F33;
+    --border-subtle: #1C273C;
     --racing-red: #E10600;
     --racing-red-hover: #FF1801;
     --text-primary: #F8FAFC;
@@ -15,7 +15,11 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #0B0E14;
+    background-color: #070A10;
+    background-image: 
+      radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.09) 0%, transparent 45%),
+      radial-gradient(circle at 10% 30%, rgba(30, 58, 138, 0.06) 0%, transparent 35%),
+      radial-gradient(circle at 90% 70%, rgba(245, 158, 11, 0.04) 0%, transparent 40%);
     color: #F8FAFC;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -29,6 +33,36 @@
   }
 }
 
+/* Carbon weave micro-texture */
+.carbon-panel {
+  background-color: #0D131F;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%), 
+                    linear-gradient(225deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%), 
+                    linear-gradient(45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%), 
+                    linear-gradient(315deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%);
+  background-position: 10px 0, 10px 0, 0 0, 0 0;
+  background-size: 20px 20px;
+  background-repeat: repeat;
+}
+
+/* Glassmorphism card */
+.glass-panel {
+  background: rgba(14, 20, 34, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(39, 52, 79, 0.6);
+}
+
+.glass-panel:hover {
+  border-color: rgba(225, 6, 0, 0.4);
+}
+
+/* F1 Telemetry glowing text */
+.telemetry-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing: -0.03em;
+}
+
 /* Custom scrollbar for data tables and telemetry */
 ::-webkit-scrollbar {
   width: 6px;
@@ -36,14 +70,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0E14;
+  background: #070A10;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1F293D;
+  background: #1C273C;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #E10600;
 }
