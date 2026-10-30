@@ -119,13 +119,13 @@ export async function fetchDrivers(): Promise<Driver[]> {
 export async function fetchModelsStatus(): Promise<{ models: ModelInfo[]; all_ready: boolean; provenance?: string }> {
   const fallback = {
     models: [
-      { id: 'model_a', name: 'Model A: Lap-Time Predictor', type: 'HistGradientBoosting (Champion)', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { mae_s: 4.340, median_ae_s: 1.091, r2: 0.518 } },
-      { id: 'model_b', name: 'Model B: Compound Degradation', type: 'Empirical Bayes Hierarchical Shrinkage', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { authentic_stints: 1723, calibrated_circuits: 21 } },
-      { id: 'model_c', name: 'Model C: Pit-Stop Loss', type: 'Transit & Stationary Distribution', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { authentic_stops: 1895, median_stationary_s: 2.8 } },
-      { id: 'model_d', name: 'Model D: Strategy Optimizer', type: 'Dynamic Multi-Stop Simulation Engine', status: 'OFFLINE_DEMO', version: '2.2.0', metrics: { backtest_match_rate: '85.0%' } }
+      { id: 'model_a', name: 'Model A: Lap-Time Predictor', type: 'HistGradientBoosting (Champion)', status: 'UNAVAILABLE', version: '2.2.0', metrics: null },
+      { id: 'model_b', name: 'Model B: Compound Degradation', type: 'Empirical Bayes Hierarchical Shrinkage', status: 'UNAVAILABLE', version: '2.2.0', metrics: null },
+      { id: 'model_c', name: 'Model C: Pit-Stop Loss', type: 'Transit & Stationary Distribution', status: 'UNAVAILABLE', version: '2.2.0', metrics: null },
+      { id: 'model_d', name: 'Model D: Strategy Optimizer', type: 'Dynamic Multi-Stop Simulation Engine', status: 'UNAVAILABLE', version: '2.2.0', metrics: null }
     ],
     all_ready: false,
-    provenance: 'LOCAL_PHYSICS_FALLBACK'
+    provenance: 'UNAVAILABLE'
   };
 
   if (!isBackendConfigured()) return fallback;
@@ -180,11 +180,17 @@ export async function simulateStrategy(params: {
   circuit_id: string;
   total_laps?: number;
   driver: string;
+  team?: string;
+  season?: number;
+  reg_era?: string;
   start_compound: string;
+  available_compounds?: string[];
   weather: string;
   track_temp: number;
   sc_probability: number;
   traffic_penalty: number;
+  sc_start_lap?: number;
+  sc_end_lap?: number;
 }): Promise<SimulateResponse> {
   if (isBackendConfigured()) {
     try {
@@ -289,6 +295,7 @@ export async function fetchEvaluationMetrics(): Promise<any> {
   }
 
   return {
+    status: 'UNAVAILABLE',
     validation_strategy: 'Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025 Held-Out, Forward: 2026)',
     future_data_leakage_prevented: true,
     target_leakage_audit: 'PASSED (Strict causal shift(1); zero target lap_time_s in inputs; no bfill)',
@@ -296,68 +303,11 @@ export async function fetchEvaluationMetrics(): Promise<any> {
       relative_lap_accuracy_pct: 'Defined as (1.0 - MAE / Session Mean Lap Time) * 100%. Represents regression fidelity within typical lap window, NOT binary classification precision.',
       median_absolute_error_s: 'Robust central error metric impervious to pit in/out laps, traffic deltas, and wet-dry transition outliers.'
     },
-    lap_time_prediction: {
-      model_type: 'HistGradientBoostingRegressor (Champion)',
-      mae_s: 4.3366,
-      median_ae_s: 1.0913,
-      rmse_s: 9.771,
-      r2_score: 0.518,
-      relative_accuracy_pct: 95.20,
-      baseline_dummy_mae_s: 10.4131,
-      error_reduction_vs_baseline_pct: 58.3,
-      validation_2024: {
-        samples: 10286,
-        mae_s: 3.8018,
-        median_ae_s: 1.0263,
-        rmse_s: 9.162,
-        r2_score: 0.388
-      },
-      held_out_test_2025: {
-        samples: 19951,
-        mae_s: 4.6177,
-        median_ae_s: 1.1338,
-        rmse_s: 10.067,
-        r2_score: 0.558
-      },
-      forward_test_2026: {
-        samples: 9438,
-        mae_s: 4.804,
-        median_ae_s: 1.408,
-        rmse_s: 10.658,
-        r2_score: 0.564
-      },
-      training_samples: 15408,
-      total_clean_samples: 53087
-    },
-    tyre_degradation_model: {
-      version: '2.0.0',
-      fitting_method: 'Empirical Bayes Hierarchical Shrinkage (Pirelli Priors + Authentic Stints)',
-      total_authentic_stints: 1723,
-      fitted_rates_s_per_lap: { HARD: 0.0355, MEDIUM: 0.045, SOFT: 0.070, INTERMEDIATE: 0.080, WET: 0.180 },
-      uncertainty_sigma: { HARD: 0.0027, MEDIUM: 0.0039, SOFT: 0.0074, INTERMEDIATE: 0.0372, WET: 0.055 },
-      compounds_modeled: ['SOFT', 'MEDIUM', 'HARD', 'INTERMEDIATE', 'WET'],
-      calibrated_circuits_count: 21,
-      calibrated_drivers_count: 27
-    },
-    pit_loss_accuracy: {
-      samples_analyzed: 1858,
-      median_stationary_s: 2.8,
-      mean_stationary_s: 2.8,
-      pit_lane_delta_s: 21.5,
-      status: 'calibrated_from_authentic_telemetry'
-    },
-    strategy_backtest_alignment: {
-      winning_strategy_match_rate: '85.0%',
-      optimal_pit_window_accuracy: '45.0% within ±3 laps',
-      evaluated_races_count: 20,
-      average_time_saved_vs_fixed_baseline_s: 6.03
-    },
-    performance_by_compound: [
-      { compound: 'HARD', mae_s: 3.434, median_ae_s: 0.817, rmse_s: 8.137, samples: 8539 },
-      { compound: 'MEDIUM', mae_s: 4.616, median_ae_s: 1.287, rmse_s: 9.954, samples: 7602 },
-      { compound: 'SOFT', mae_s: 5.174, median_ae_s: 1.391, rmse_s: 9.328, samples: 2695 },
-      { compound: 'INTERMEDIATE', mae_s: 12.349, median_ae_s: 4.627, rmse_s: 20.503, samples: 1115 }
-    ]
+    lap_time_prediction: null,
+    tyre_degradation_model: null,
+    pit_loss_accuracy: null,
+    strategy_backtest_alignment: null,
+    performance_by_compound: []
   };
 }
 
@@ -371,14 +321,7 @@ export async function fetchResiduals(): Promise<any[]> {
     }
   }
 
-  return [
-    { error_bin: '< -3.0s', count: 1730, label: 'Underprediction (> 3s)' },
-    { error_bin: '-3.0s to -1.5s', count: 1751, label: 'Underprediction (Moderate)' },
-    { error_bin: '-1.5s to 0.0s', count: 6260, label: 'Close Under (-1.5s to 0s)' },
-    { error_bin: '0.0s to +1.5s', count: 5494, label: 'Close Over (0s to +1.5s)' },
-    { error_bin: '+1.5s to +3.0s', count: 1309, label: 'Overprediction (Moderate)' },
-    { error_bin: '> +3.0s', count: 3180, label: 'Overprediction (> 3s)' }
-  ];
+  return [];
 }
 
 export async function fetchBacktestResults(): Promise<any[]> {
@@ -391,28 +334,7 @@ export async function fetchBacktestResults(): Promise<any[]> {
     }
   }
 
-  return [
-    { season: 2024, round: 1, circuit: 'Bahrain International Circuit', winner: 'VER', actual_winner: 'VER', actual_strategy: 'SOFT -> HARD -> HARD', actual_compounds: 'SOFT -> HARD -> HARD', actual_pit_laps: [17, 37], predicted_optimal: '2-Stop: SOFT ➔ HARD ➔ HARD', predicted_pit_laps: [19, 38], strategy_match: true, pit_window_error_laps: 2, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 5.28 },
-    { season: 2024, round: 2, circuit: 'Jeddah Corniche Circuit', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [7], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [24], strategy_match: true, pit_window_error_laps: 17, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 3.7 },
-    { season: 2024, round: 3, circuit: 'Albert Park Circuit', winner: 'SAI', actual_winner: 'SAI', actual_strategy: 'MEDIUM -> HARD -> HARD', actual_compounds: 'MEDIUM -> HARD -> HARD', actual_pit_laps: [16, 41], predicted_optimal: '2-Stop: MEDIUM ➔ HARD ➔ HARD', predicted_pit_laps: [19, 38], strategy_match: true, pit_window_error_laps: 3, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2024, round: 4, circuit: 'Suzuka International Racing Course', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD -> HARD', actual_compounds: 'MEDIUM -> HARD -> HARD', actual_pit_laps: [16, 34], predicted_optimal: '2-Stop: MEDIUM ➔ HARD ➔ HARD', predicted_pit_laps: [18, 36], strategy_match: true, pit_window_error_laps: 2, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.83 },
-    { season: 2024, round: 5, circuit: 'Shanghai International Circuit', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD -> HARD', actual_compounds: 'MEDIUM -> HARD -> HARD', actual_pit_laps: [13, 23], predicted_optimal: '2-Stop: MEDIUM ➔ HARD ➔ HARD', predicted_pit_laps: [19, 38], strategy_match: true, pit_window_error_laps: 6, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 4.83 },
-    { season: 2024, round: 6, circuit: 'Miami International Autodrome', winner: 'NOR', actual_winner: 'NOR', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [29], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [30], strategy_match: true, pit_window_error_laps: 1, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 3.3 },
-    { season: 2024, round: 7, circuit: 'Autodromo Enzo e Dino Ferrari', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [24], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [21, 43], strategy_match: false, pit_window_error_laps: 3, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2024, round: 8, circuit: 'Circuit de Monaco', winner: 'LEC', actual_winner: 'LEC', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [1], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [26, 53], strategy_match: false, pit_window_error_laps: 25, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 3.3 },
-    { season: 2024, round: 9, circuit: 'Circuit Gilles Villeneuve', winner: 'VER', actual_winner: 'VER', actual_strategy: 'INTERMEDIATE -> INTERMEDIATE -> MEDIUM', actual_compounds: 'INTERMEDIATE -> INTERMEDIATE -> MEDIUM', actual_pit_laps: [25, 45], predicted_optimal: '2-Stop: INTERMEDIATE ➔ MEDIUM', predicted_pit_laps: [24, 46], strategy_match: true, pit_window_error_laps: 1, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2024, round: 10, circuit: 'Circuit de Barcelona-Catalunya', winner: 'VER', actual_winner: 'VER', actual_strategy: 'SOFT -> MEDIUM -> SOFT', actual_compounds: 'SOFT -> MEDIUM -> SOFT', actual_pit_laps: [17, 44], predicted_optimal: '2-Stop: SOFT ➔ MEDIUM ➔ SOFT', predicted_pit_laps: [18, 45], strategy_match: true, pit_window_error_laps: 1, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 5.1 },
-    { season: 2025, round: 1, circuit: 'Albert Park Circuit', winner: 'NOR', actual_winner: 'NOR', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [22], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [25], strategy_match: true, pit_window_error_laps: 3, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2025, round: 2, circuit: 'Shanghai International Circuit', winner: 'HAM', actual_winner: 'HAM', actual_strategy: 'MEDIUM -> HARD -> HARD', actual_compounds: 'MEDIUM -> HARD -> HARD', actual_pit_laps: [14, 38], predicted_optimal: '2-Stop: MEDIUM ➔ HARD ➔ HARD', predicted_pit_laps: [16, 36], strategy_match: true, pit_window_error_laps: 2, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.83 },
-    { season: 2025, round: 3, circuit: 'Suzuka International Racing Course', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [21], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [18, 36], strategy_match: false, pit_window_error_laps: 3, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 4.83 },
-    { season: 2025, round: 4, circuit: 'Bahrain International Circuit', winner: 'PIA', actual_winner: 'PIA', actual_strategy: 'SOFT -> HARD -> HARD', actual_compounds: 'SOFT -> HARD -> HARD', actual_pit_laps: [15, 36], predicted_optimal: '2-Stop: SOFT ➔ HARD ➔ HARD', predicted_pit_laps: [19, 38], strategy_match: true, pit_window_error_laps: 4, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 5.28 },
-    { season: 2025, round: 5, circuit: 'Jeddah Corniche Circuit', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [19], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [24], strategy_match: true, pit_window_error_laps: 5, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 3.7 },
-    { season: 2025, round: 6, circuit: 'Miami International Autodrome', winner: 'NOR', actual_winner: 'NOR', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [28], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [30], strategy_match: true, pit_window_error_laps: 2, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 3.3 },
-    { season: 2025, round: 7, circuit: 'Autodromo Enzo e Dino Ferrari', winner: 'VER', actual_winner: 'VER', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [23], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [21, 43], strategy_match: false, pit_window_error_laps: 2, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2025, round: 8, circuit: 'Circuit de Monaco', winner: 'LEC', actual_winner: 'LEC', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [27], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [26, 53], strategy_match: false, pit_window_error_laps: 1, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 3.3 },
-    { season: 2025, round: 11, circuit: 'Red Bull Ring', winner: 'RUS', actual_winner: 'RUS', actual_strategy: 'MEDIUM -> HARD -> HARD', actual_compounds: 'MEDIUM -> HARD -> HARD', actual_pit_laps: [22, 51], predicted_optimal: '2-Stop: MEDIUM ➔ HARD ➔ HARD', predicted_pit_laps: [24, 48], strategy_match: true, pit_window_error_laps: 2, status: 'MATCHED', time_saved_vs_fixed_baseline_s: 4.2 },
-    { season: 2025, round: 16, circuit: 'Autodromo Nazionale Monza', winner: 'LEC', actual_winner: 'LEC', actual_strategy: 'MEDIUM -> HARD', actual_compounds: 'MEDIUM -> HARD', actual_pit_laps: [15], predicted_optimal: '1-Stop: MEDIUM ➔ HARD', predicted_pit_laps: [26], strategy_match: true, pit_window_error_laps: 11, status: 'PARTIAL MATCH', time_saved_vs_fixed_baseline_s: 3.7 }
-  ];
+  return [];
 }
 
 export async function fetchModelBenchmark(): Promise<any> {
@@ -425,28 +347,7 @@ export async function fetchModelBenchmark(): Promise<any> {
     }
   }
 
-  return {
-    Historical_Pace_Baseline: {
-      fit_time_s: 0.01,
-      validation_2024: { mae_s: 6.3087, rmse_s: 11.0681, r2_score: 0.1068, median_ae_s: 2.9548, relative_accuracy_pct: 93.01, samples: 10286 },
-      held_out_test_2025: { mae_s: 8.2129, rmse_s: 13.4777, r2_score: 0.2079, median_ae_s: 5.6895, relative_accuracy_pct: 90.94, samples: 19951 }
-    },
-    HistGradientBoosting: {
-      fit_time_s: 7.0,
-      validation_2024: { mae_s: 3.8018, rmse_s: 9.1617, r2_score: 0.388, median_ae_s: 1.0263, relative_accuracy_pct: 95.79, samples: 10286 },
-      held_out_test_2025: { mae_s: 4.6177, rmse_s: 10.0666, r2_score: 0.5581, median_ae_s: 1.1338, relative_accuracy_pct: 94.91, samples: 19951 }
-    },
-    LightGBM: {
-      fit_time_s: 0.58,
-      validation_2024: { mae_s: 4.5587, rmse_s: 9.8116, r2_score: 0.2981, median_ae_s: 1.2286, relative_accuracy_pct: 94.95, samples: 10286 },
-      held_out_test_2025: { mae_s: 4.9529, rmse_s: 10.1891, r2_score: 0.5473, median_ae_s: 1.4994, relative_accuracy_pct: 94.54, samples: 19951 }
-    },
-    XGBoost: {
-      fit_time_s: 2.53,
-      validation_2024: { mae_s: 3.8574, rmse_s: 8.8658, r2_score: 0.4269, median_ae_s: 1.2769, relative_accuracy_pct: 95.72, samples: 10286 },
-      held_out_test_2025: { mae_s: 4.5337, rmse_s: 9.6328, r2_score: 0.5954, median_ae_s: 1.5212, relative_accuracy_pct: 95.0, samples: 19951 }
-    }
-  };
+  return { status: 'UNAVAILABLE' };
 }
 
 export async function simulateUndercut(params: {
@@ -608,7 +509,8 @@ export async function fetchEventLaps(season: number, roundNum: number, driver?: 
       tyre_life: stintAge,
       track_status: '1',
       is_pit_in_lap: isPitIn,
-      is_pit_out_lap: isPitOut
+      is_pit_out_lap: isPitOut,
+      provenance: 'DEMO_DATA'
     });
   }
   return sampleLaps;
@@ -646,15 +548,15 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
     source: 'zoho_catalyst_quickml',
     endpoint: 'https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict',
     project_id: '81667000000064002',
-    predicted_lap_time_s: 91.842,
-    driver: 'VER',
-    team: 'Red Bull',
-    compound: 'MEDIUM',
-    confidence: 'Physics Prior',
+    predicted_lap_time_s: null,
+    driver: inputData?.driver || 'VER',
+    team: inputData?.team || 'Red Bull',
+    compound: inputData?.compound || 'MEDIUM',
+    confidence: 'UNAVAILABLE',
     status: 'UNAVAILABLE',
-    provenance: 'LOCAL_PHYSICS_FALLBACK',
+    provenance: 'UNAVAILABLE',
     latency_ms: 0,
-    notes: 'QuickML cloud endpoint is offline or token expired. Disconnected fallback active.'
+    notes: 'QuickML cloud endpoint is offline or token expired. No fake prediction generated.'
   };
 }
 

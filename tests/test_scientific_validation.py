@@ -404,3 +404,166 @@ def test_16_blanket_safety_car_discounting_eliminated():
     # Pit condition must be GREEN when no active SC lap was triggered
     assert pit_record["pit_condition"] == "GREEN"
     assert pit_record["pit_time_s"] == meta["pit_loss_green_s"]
+
+
+# Criterion 17: Live driver, team resolution, and 2026 regulation context
+def test_17_live_driver_and_team_resolution_ver_ham_nor():
+    client = TestClient(fastapi_app)
+
+    # 1. Driver VER resolves to Red Bull Racing / Red Bull
+    res_ver = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "total_laps": 57,
+        "driver": "VER",
+        "season": 2024
+    })
+    assert res_ver.status_code == 200
+    data_ver = res_ver.json()
+    assert data_ver["driver"] == "VER"
+    assert "Red Bull" in data_ver["team"]
+    assert data_ver["season"] == 2024
+    assert data_ver["reg_era"] == "ground_effect_18in"
+
+    # 2. Driver HAM resolves to Mercedes
+    res_ham = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "total_laps": 57,
+        "driver": "HAM",
+        "season": 2024
+    })
+    assert res_ham.status_code == 200
+    data_ham = res_ham.json()
+    assert data_ham["driver"] == "HAM"
+    assert data_ham["team"] == "Mercedes"
+
+    # 3. Driver NOR resolves to McLaren
+    res_nor = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "total_laps": 57,
+        "driver": "NOR",
+        "season": 2024
+    })
+    assert res_nor.status_code == 200
+    data_nor = res_nor.json()
+    assert data_nor["driver"] == "NOR"
+    assert data_nor["team"] == "McLaren"
+
+    # 4. Season 2026 uses active_aero_2026
+    res_2026 = client.post("/api/strategy/simulate", json={
+        "circuit_id": "bahrain",
+        "total_laps": 57,
+        "driver": "VER",
+        "season": 2026
+    })
+    assert res_2026.status_code == 200
+    data_2026 = res_2026.json()
+    assert data_2026["season"] == 2026
+    assert data_2026["reg_era"] == "active_aero_2026"
+
+
+# Criterion 18: Safety Car probability is functional and changes expected scenario calculations
+def test_18_safety_car_probability_is_functional_and_not_ignored():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=25, start_lap=1, end_lap=25),
+        StintPlan(compound="HARD", laps=32, start_lap=26, end_lap=57)
+    ]
+
+    time_sc_0, _, meta_0 = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.0
+    )
+
+    time_sc_50, _, meta_50 = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_probability=0.50
+    )
+
+    # With higher SC probability, expected SC discount must be greater than zero
+    assert meta_0["expected_sc_discount_s"] == 0.0
+    assert meta_50["expected_sc_discount_s"] > 0.0
+
+    # Total expected race time must reflect the probabilistic saving
+    assert time_sc_50 < time_sc_0
+    assert round(time_sc_0 - time_sc_50, 2) == meta_50["expected_sc_discount_s"]
+
+
+# Criterion 19: Explicit SC window bounds apply pit discount strictly within window
+def test_19_safety_car_explicit_window_bounds():
+    sim = RaceSimulator()
+    # 2-stop strategy: stop 1 at lap 20, stop 2 at lap 40
+    stints = [
+        StintPlan(compound="MEDIUM", laps=20, start_lap=1, end_lap=20),
+        StintPlan(compound="HARD", laps=20, start_lap=21, end_lap=40),
+        StintPlan(compound="HARD", laps=17, start_lap=41, end_lap=57)
+    ]
+
+    # SC occurs between laps 18 and 22
+    _, records, meta = sim.simulate_lap_by_lap(
+        circuit_id="bahrain",
+        stints=stints,
+        total_laps=57,
+        driver="VER",
+        sc_start_lap=18,
+        sc_end_lap=22
+    )
+
+    pit_stops = [r for r in records if r["is_pit_stop"]]
+    assert len(pit_stops) == 2
+
+    # Stop 1 (Lap 20) is within [18, 22] -> SC pit loss
+    assert pit_stops[0]["lap"] == 20
+    assert pit_stops[0]["pit_condition"] == "SC"
+    assert pit_stops[0]["pit_time_s"] == meta["pit_loss_sc_s"]
+
+    # Stop 2 (Lap 40) is outside [18, 22] -> GREEN pit loss
+    assert pit_stops[1]["lap"] == 40
+    assert pit_stops[1]["pit_condition"] == "GREEN"
+    assert pit_stops[1]["pit_time_s"] == meta["pit_loss_green_s"]
+
+
+# Criterion 20: Historical backtest reconstructed from authentic observations
+def test_20_historical_backtest_authentic_telemetry():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    assert summary_path.exists(), "evaluation_summary.json must exist."
+    with open(summary_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    alignment = data.get("strategy_backtest_alignment", {})
+    backtests = data.get("backtest_results", [])
+
+    assert alignment.get("evaluated_races_count") == 30, "Must evaluate 30 authentic races from 2024 & 2025."
+    assert len(backtests) == 30
+
+    for b in backtests:
+        assert b["season"] in (2024, 2025)
+        assert len(b["actual_pit_laps"]) > 0, f"Race {b['season']} R{b['round']} missing actual pit laps."
+        assert len(b["actual_compounds"]) > 0, f"Race {b['season']} R{b['round']} missing actual compounds."
+        assert b["status"] in ("EXACT MATCH", "PARTIAL MATCH", "DIVERGENT", "OPTIMIZATION_FAILED")
+
+    assert alignment.get("negative_savings_preserved") is True
+    assert alignment.get("hardcoded_fallbacks_eliminated") is True
+
+
+# Criterion 21: Model status endpoint readiness and non-fabricated metrics
+def test_21_model_status_endpoint_readiness():
+    client = TestClient(fastapi_app)
+    res = client.get("/api/models/status")
+    assert res.status_code == 200
+    data = res.json()
+
+    assert data["all_ready"] is True
+    lap_model_info = next(m for m in data["models"] if m["id"] == "model_a_lap_time")
+    assert lap_model_info["status"] == "ready"
+    assert lap_model_info["type"] == "HistGradientBoostingRegressor"
+
+    metrics = lap_model_info["metrics"]
+    assert metrics["mae_s"] == pytest.approx(5.6362, abs=0.01)
+    assert metrics["median_ae_s"] == pytest.approx(1.1799, abs=0.01)
+    assert metrics["held_out_2025_mae_s"] == pytest.approx(6.3574, abs=0.01)

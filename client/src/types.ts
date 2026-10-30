@@ -43,10 +43,13 @@ export interface StrategyAlternative {
   time_delta_to_leader_s: number;
   fuel_corrected_pace_avg: number;
   pit_window_optimal: [number, number];
-  risk_level: 'Low' | 'Medium' | 'High';
+  risk_level: 'Low' | 'Medium' | 'High' | 'Very High';
   explanation: string;
   is_ml_powered?: boolean;
   model_provenance?: string;
+  clean_total_time_s?: number;
+  expected_sc_discount_s?: number;
+  sc_scenario_time_s?: number;
 }
 
 export interface SimulateResponse {
@@ -54,8 +57,12 @@ export interface SimulateResponse {
   circuit_name: string;
   total_laps: number;
   driver: string;
+  team?: string;
+  season?: number;
+  reg_era?: string;
   weather: string;
   track_temp: number;
+  sc_probability?: number;
   strategies: StrategyAlternative[];
   optimal_pit_window: [number, number];
   recommended_strategy_id: string;
@@ -77,7 +84,7 @@ export interface ModelInfo {
   type: string;
   status: string;
   version: string;
-  metrics: Record<string, any>;
+  metrics: Record<string, any> | null;
 }
 
 export interface IngestionStatus {
@@ -100,4 +107,5 @@ export interface LapTiming {
   is_pit_out_lap: boolean;
   is_safety_car?: boolean;
   is_vsc?: boolean;
+  provenance?: string;
 }

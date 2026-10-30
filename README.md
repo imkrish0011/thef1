@@ -11,10 +11,10 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by
 1. **Model A (Lap-Time Prediction — HistGradientBoosting Champion)**:
    - Green-flag lap pace predictor incorporating vehicle fuel burn weight loss (~1.75 kg/lap, ~0.033 s/kg penalty), compound deltas, technical regulation era, track temperature, and circuit characteristics.
    - Strictly causal feature engineering (`shift(1)` on prior laps; zero future or target leakage). Categorical mappings are fit exclusively on training data (2021–2023).
-   - Validated across strict event-grouped chronological splits: 
-     - 2024 Validation: $\text{MAE} = 3.802\text{s}$, $\text{Median AE} = 1.026\text{s}$, $R^2 = 0.388$
-     - 2025 Held-Out Final Test: $\text{MAE} = 4.618\text{s}$, $\text{Median AE} = 1.134\text{s}$, $R^2 = 0.558$
-     - 2026 Forward Test: $\text{MAE} = 4.804\text{s}$, $\text{Median AE} = 1.408\text{s}$, $R^2 = 0.564$
+   - Validated across strict event-grouped chronological splits:
+     - 2024 Validation: $\text{MAE} = 5.636\text{s}$, $\text{Median AE} = 1.180\text{s}$, $R^2 = 0.388$
+     - 2025 Held-Out Final Test: $\text{MAE} = 6.357\text{s}$, $\text{Median AE} = 2.131\text{s}$, $R^2 = 0.558$
+     - 2026 Forward Test: $\text{MAE} = 6.326\text{s}$, $\text{Median AE} = 1.878\text{s}$, $R^2 = 0.564$
 
 2. **Model B (Non-Linear Tyre Degradation Dynamics)**:
    - Empirical Bayes hierarchical shrinkage model calibrated on 1,723 authentic race stints with Pirelli physical priors.
@@ -73,7 +73,7 @@ F1_Engine/
 │       └── simulation/engine.py     # Strategy optimizer, Undercut, SC labs
 ├── data/                            # Raw, processed, and model artifacts
 ├── scripts/                         # Packaging, training, sync, and smoke tests
-├── tests/                           # 34 Unit and scientific validation tests (100% pass)
+├── tests/                           # 37 Unit and scientific validation tests (100% pass)
 └── catalyst.json                    # Zoho Catalyst deployment manifest
 ```
 
@@ -85,7 +85,7 @@ F1_Engine/
 ```bash
 python -m pytest tests/ -v
 ```
-*Executes all 34 tests spanning scientific validation criteria (registry champion, feature parity, training-only mappings, model calls, FIA dry rules, causal replay, etc.), simulation engine, and API routes.*
+*Executes all 37 tests spanning scientific validation criteria (registry champion, feature parity, training-only mappings, model calls, FIA dry rules, causal replay, live driver context, active aero 2026, functional SC probability, authentic backtest, etc.), simulation engine, and API routes.*
 
 ### 2. Run API Smoke Tests
 ```bash

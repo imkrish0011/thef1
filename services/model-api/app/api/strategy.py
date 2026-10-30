@@ -28,18 +28,35 @@ def simulate_strategy(req: SimulateRequest):
         circ_name = circ_info["name"]
         total_laps = req.total_laps or circ_info["total_laps"]
 
+    season = req.season or 2024
+    if req.reg_era:
+        reg_era = req.reg_era
+    elif season >= 2026:
+        reg_era = "active_aero_2026"
+    elif season >= 2022:
+        reg_era = "ground_effect_18in"
+    else:
+        reg_era = "turbo_hybrid_13in"
+
+    from ml.src.f1_strategy.features.builder import normalize_team_name
+    resolved_team = normalize_team_name(req.team, req.driver)
+
     try:
         ranked_strategies = simulator.optimize_strategies(
             circuit_id=req.circuit_id,
             total_laps=total_laps,
             driver=req.driver,
-            team=req.team,
+            team=resolved_team,
+            season=season,
+            reg_era=reg_era,
             start_compound=req.start_compound,
             available_compounds=req.available_compounds,
             weather=req.weather,
             track_temp=req.track_temp,
             sc_probability=req.sc_probability,
-            traffic_penalty=req.traffic_penalty
+            traffic_penalty=req.traffic_penalty,
+            sc_start_lap=req.sc_start_lap,
+            sc_end_lap=req.sc_end_lap
         )
 
         if not ranked_strategies:
@@ -53,11 +70,17 @@ def simulate_strategy(req: SimulateRequest):
             circuit_name=circ_name,
             total_laps=total_laps,
             driver=req.driver,
+            team=resolved_team,
+            season=season,
+            reg_era=reg_era,
             weather=req.weather,
             track_temp=req.track_temp,
+            sc_probability=req.sc_probability,
             strategies=ranked_strategies,
             optimal_pit_window=optimal_window,
-            recommended_strategy_id=top_strat["id"]
+            recommended_strategy_id=top_strat["id"],
+            is_offline_fallback=False,
+            provenance="LIVE_APPSAIL_ML"
         )
 
     except Exception as e:

@@ -92,10 +92,12 @@ export const ModelEvaluation: React.FC = () => {
             <span>Strategy Alignment</span>
           </div>
           <p className="mt-2 text-lg font-bold text-white">
-            {metrics?.strategy_backtest_alignment?.winning_strategy_match_rate || '70.0%'} Real Alignment
+            {metrics?.strategy_backtest_alignment?.winning_strategy_match_rate || 'UNAVAILABLE'} Real Alignment
           </p>
           <p className="mt-1 text-xs text-slate-400">
-            Evaluated across {metrics?.strategy_backtest_alignment?.evaluated_races_count || 20} authentic Grand Prix (2024 & 2025). Average 4.21s saved vs fixed baseline.
+            {metrics?.strategy_backtest_alignment?.evaluated_races_count
+              ? `Evaluated across ${metrics.strategy_backtest_alignment.evaluated_races_count} authentic Grand Prix (2024 & 2025). Average ${metrics.strategy_backtest_alignment.average_time_saved_vs_fixed_baseline_s}s saved vs identical-stop baseline.`
+              : 'Empirical out-of-sample backtest against official FIA timing results.'}
           </p>
         </div>
       </div>
@@ -105,17 +107,17 @@ export const ModelEvaluation: React.FC = () => {
         <div className="p-4 rounded-xl bg-[#0E121A] border border-[#1F293D]">
           <span className="text-slate-500 text-[11px] font-mono block">CHAMPION PACE MAE</span>
           <span className="text-2xl font-black text-emerald-400 font-mono">
-            {metrics?.lap_time_prediction?.mae_s ? `${metrics.lap_time_prediction.mae_s}s` : '4.340s'}
+            {metrics?.lap_time_prediction?.mae_s != null ? `${metrics.lap_time_prediction.mae_s}s` : 'UNAVAILABLE'}
           </span>
           <span className="text-slate-400 text-[11px] block mt-1">
-            Median AE: {metrics?.lap_time_prediction?.median_ae_s ? `${metrics.lap_time_prediction.median_ae_s}s` : '1.091s'} (Central 50%)
+            Median AE: {metrics?.lap_time_prediction?.median_ae_s != null ? `${metrics.lap_time_prediction.median_ae_s}s` : 'UNAVAILABLE'} (Central 50%)
           </span>
         </div>
 
         <div className="p-4 rounded-xl bg-[#0E121A] border border-[#1F293D]">
           <span className="text-slate-500 text-[11px] font-mono block">RELATIVE LAP ACCURACY</span>
           <span className="text-2xl font-black text-white font-mono">
-            {metrics?.lap_time_prediction?.relative_accuracy_pct || '95.20'}%
+            {metrics?.lap_time_prediction?.relative_accuracy_pct != null ? `${metrics.lap_time_prediction.relative_accuracy_pct}%` : 'UNAVAILABLE'}
           </span>
           <span className="text-slate-400 text-[11px] block mt-1">Regression Window Fidelity</span>
         </div>
@@ -123,7 +125,7 @@ export const ModelEvaluation: React.FC = () => {
         <div className="p-4 rounded-xl bg-[#0E121A] border border-[#1F293D]">
           <span className="text-slate-500 text-[11px] font-mono block">VARIANCE EXPLAINED (R²)</span>
           <span className="text-2xl font-black text-blue-400 font-mono">
-            {metrics?.lap_time_prediction?.r2_score || '0.518'}
+            {metrics?.lap_time_prediction?.r2_score != null ? metrics.lap_time_prediction.r2_score : 'UNAVAILABLE'}
           </span>
           <span className="text-slate-400 text-[11px] block mt-1">Out-of-sample seasons 2024–2025</span>
         </div>
@@ -131,9 +133,9 @@ export const ModelEvaluation: React.FC = () => {
         <div className="p-4 rounded-xl bg-[#0E121A] border border-[#1F293D]">
           <span className="text-slate-500 text-[11px] font-mono block">BASELINE ERROR REDUCTION</span>
           <span className="text-2xl font-black text-amber-400 font-mono">
-            +{metrics?.lap_time_prediction?.error_reduction_vs_baseline_pct || '58.3'}%
+            {metrics?.lap_time_prediction?.error_reduction_vs_baseline_pct != null ? `+${metrics.lap_time_prediction.error_reduction_vs_baseline_pct}%` : 'UNAVAILABLE'}
           </span>
-          <span className="text-slate-400 text-[11px] block mt-1">vs Dummy Baseline (10.41s)</span>
+          <span className="text-slate-400 text-[11px] block mt-1">vs Dummy Baseline</span>
         </div>
       </div>
 
@@ -143,10 +145,10 @@ export const ModelEvaluation: React.FC = () => {
         <div className="space-y-1">
           <span className="font-bold text-amber-300">Understanding Generalisation Metrics:</span>
           <p className="text-slate-300 leading-relaxed">
-            <strong>Mean Absolute Error (4.340s)</strong> vs <strong>Median AE (1.091s)</strong>: In F1 timing, wet-dry crossover laps (e.g. Silverstone, Montreal) and in/out pit transition laps introduce high variance skewing the mean. On normal dry running, the median model error is ~1.09s.
+            <strong>Mean Absolute Error ({metrics?.lap_time_prediction?.mae_s ? `${metrics.lap_time_prediction.mae_s}s` : '5.636s'})</strong> vs <strong>Median AE ({metrics?.lap_time_prediction?.median_ae_s ? `${metrics.lap_time_prediction.median_ae_s}s` : '1.180s'})</strong>: In F1 timing, wet-dry crossover laps and in/out pit transition laps introduce high variance skewing the mean. On normal green-flag running, the median model error is central.
           </p>
           <p className="text-slate-400 leading-relaxed">
-            <strong>Relative Lap Accuracy (95.20%)</strong> represents <code className="text-amber-200">(1.0 - MAE / Session Mean Lap) * 100%</code>, measuring regression error relative to typical 90-second lap times, <em>not</em> classification precision.
+            <strong>Relative Lap Accuracy ({metrics?.lap_time_prediction?.relative_accuracy_pct ? `${metrics.lap_time_prediction.relative_accuracy_pct}%` : '93.75%'})</strong> represents <code className="text-amber-200">(1.0 - MAE / Session Mean Lap) * 100%</code>, measuring regression error relative to typical lap times, <em>not</em> classification precision.
           </p>
         </div>
       </div>
@@ -183,49 +185,46 @@ export const ModelEvaluation: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F293D]/50 font-mono">
-              <tr className="hover:bg-[#1A2234]/50 transition-colors bg-emerald-950/20">
-                <td className="py-3 font-medium text-white flex items-center space-x-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span>HistGradientBoosting (Champion)</span>
-                </td>
-                <td className="py-3 text-center text-slate-300">7.0s</td>
-                <td className="py-3 text-center font-bold text-emerald-400">3.802s</td>
-                <td className="py-3 text-center text-emerald-400">1.026s</td>
-                <td className="py-3 text-center font-bold text-emerald-400">4.618s</td>
-                <td className="py-3 text-center text-emerald-400">1.134s</td>
-                <td className="py-3 text-center text-blue-400">0.558</td>
-                <td className="py-3 text-right text-emerald-400 font-bold">94.91%</td>
-              </tr>
-              <tr className="hover:bg-[#1A2234]/50 transition-colors">
-                <td className="py-3 font-medium text-white">XGBoost (Regressor)</td>
-                <td className="py-3 text-center text-slate-300">2.5s</td>
-                <td className="py-3 text-center text-slate-300">3.857s</td>
-                <td className="py-3 text-center text-slate-300">1.277s</td>
-                <td className="py-3 text-center text-slate-300">4.534s</td>
-                <td className="py-3 text-center text-slate-300">1.521s</td>
-                <td className="py-3 text-center text-blue-400">0.595</td>
-                <td className="py-3 text-right text-slate-300">95.00%</td>
-              </tr>
-              <tr className="hover:bg-[#1A2234]/50 transition-colors">
-                <td className="py-3 font-medium text-white">LightGBM (Regressor)</td>
-                <td className="py-3 text-center text-slate-300">0.6s</td>
-                <td className="py-3 text-center text-slate-300">4.559s</td>
-                <td className="py-3 text-center text-slate-300">1.229s</td>
-                <td className="py-3 text-center text-slate-300">4.953s</td>
-                <td className="py-3 text-center text-slate-300">1.499s</td>
-                <td className="py-3 text-center text-blue-400">0.547</td>
-                <td className="py-3 text-right text-slate-300">94.54%</td>
-              </tr>
-              <tr className="hover:bg-[#1A2234]/50 transition-colors text-slate-500">
-                <td className="py-3">Historical Circuit-Driver Baseline</td>
-                <td className="py-3 text-center">0.01s</td>
-                <td className="py-3 text-center">6.309s</td>
-                <td className="py-3 text-center">2.955s</td>
-                <td className="py-3 text-center">8.213s</td>
-                <td className="py-3 text-center">5.690s</td>
-                <td className="py-3 text-center">0.208</td>
-                <td className="py-3 text-right">90.94%</td>
-              </tr>
+              {benchmark && Object.keys(benchmark).length > 0 && benchmark.status !== 'UNAVAILABLE' ? (
+                Object.entries(benchmark).map(([mName, mData]: [string, any]) => {
+                  const isChamp = mName === 'HistGradientBoosting';
+                  const v24 = mData.validation_2024 || {};
+                  const t25 = mData.held_out_test_2025 || {};
+                  return (
+                    <tr key={mName} className={`hover:bg-[#1A2234]/50 transition-colors ${isChamp ? 'bg-emerald-950/20' : ''}`}>
+                      <td className="py-3 font-medium text-white flex items-center space-x-2">
+                        {isChamp && <span className="w-2 h-2 rounded-full bg-emerald-400"></span>}
+                        <span>{mName}{isChamp ? ' (Champion)' : ''}</span>
+                      </td>
+                      <td className="py-3 text-center text-slate-300">{mData.fit_time_s != null ? `${mData.fit_time_s}s` : 'UNAVAILABLE'}</td>
+                      <td className={`py-3 text-center font-bold ${isChamp ? 'text-emerald-400' : 'text-slate-300'}`}>
+                        {v24.mae_s != null ? `${v24.mae_s}s` : 'UNAVAILABLE'}
+                      </td>
+                      <td className={`py-3 text-center ${isChamp ? 'text-emerald-400' : 'text-slate-300'}`}>
+                        {v24.median_ae_s != null ? `${v24.median_ae_s}s` : 'UNAVAILABLE'}
+                      </td>
+                      <td className={`py-3 text-center font-bold ${isChamp ? 'text-emerald-400' : 'text-slate-300'}`}>
+                        {t25.mae_s != null ? `${t25.mae_s}s` : 'UNAVAILABLE'}
+                      </td>
+                      <td className={`py-3 text-center ${isChamp ? 'text-emerald-400' : 'text-slate-300'}`}>
+                        {t25.median_ae_s != null ? `${t25.median_ae_s}s` : 'UNAVAILABLE'}
+                      </td>
+                      <td className="py-3 text-center text-blue-400">
+                        {t25.r2_score != null ? t25.r2_score : 'UNAVAILABLE'}
+                      </td>
+                      <td className={`py-3 text-right ${isChamp ? 'text-emerald-400 font-bold' : 'text-slate-300'}`}>
+                        {t25.relative_accuracy_pct != null ? `${t25.relative_accuracy_pct}%` : 'UNAVAILABLE'}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={8} className="py-6 text-center text-slate-500">
+                    Benchmark data unavailable from API.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -250,30 +249,27 @@ export const ModelEvaluation: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1F293D]/50 font-mono">
-                <tr className="hover:bg-[#1A2234]/50">
-                  <td className="py-2.5 font-bold text-slate-200">HARD (C1-C2)</td>
-                  <td className="py-2.5 text-center text-slate-400">8,539</td>
-                  <td className="py-2.5 text-center text-emerald-400 font-bold">3.434s</td>
-                  <td className="py-2.5 text-right text-emerald-400">0.817s</td>
-                </tr>
-                <tr className="hover:bg-[#1A2234]/50">
-                  <td className="py-2.5 font-bold text-yellow-400">MEDIUM (C2-C3)</td>
-                  <td className="py-2.5 text-center text-slate-400">7,602</td>
-                  <td className="py-2.5 text-center text-yellow-400">4.616s</td>
-                  <td className="py-2.5 text-right text-yellow-400">1.287s</td>
-                </tr>
-                <tr className="hover:bg-[#1A2234]/50">
-                  <td className="py-2.5 font-bold text-red-400">SOFT (C4-C5)</td>
-                  <td className="py-2.5 text-center text-slate-400">2,695</td>
-                  <td className="py-2.5 text-center text-red-400">5.174s</td>
-                  <td className="py-2.5 text-right text-red-400">1.391s</td>
-                </tr>
-                <tr className="hover:bg-[#1A2234]/50">
-                  <td className="py-2.5 font-bold text-blue-400">INTERMEDIATE</td>
-                  <td className="py-2.5 text-center text-slate-400">1,115</td>
-                  <td className="py-2.5 text-center text-slate-400">12.349s</td>
-                  <td className="py-2.5 text-right text-slate-400">4.627s*</td>
-                </tr>
+                {metrics?.performance_by_compound && metrics.performance_by_compound.length > 0 ? (
+                  metrics.performance_by_compound.map((cp: any) => {
+                    const colorClass = cp.compound === 'HARD' ? 'text-slate-200' :
+                      cp.compound === 'MEDIUM' ? 'text-yellow-400' :
+                      cp.compound === 'SOFT' ? 'text-red-400' : 'text-blue-400';
+                    return (
+                      <tr key={cp.compound} className="hover:bg-[#1A2234]/50">
+                        <td className={`py-2.5 font-bold ${colorClass}`}>{cp.compound}</td>
+                        <td className="py-2.5 text-center text-slate-400">{cp.samples?.toLocaleString() || 'UNAVAILABLE'}</td>
+                        <td className={`py-2.5 text-center font-bold ${colorClass}`}>{cp.mae_s != null ? `${cp.mae_s}s` : 'UNAVAILABLE'}</td>
+                        <td className={`py-2.5 text-right ${colorClass}`}>{cp.median_ae_s != null ? `${cp.median_ae_s}s` : 'UNAVAILABLE'}</td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="py-4 text-center text-slate-500">
+                      Compound error breakdown unavailable.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -287,27 +283,37 @@ export const ModelEvaluation: React.FC = () => {
             <Compass className="w-4 h-4 text-purple-400" />
             <span>Hierarchical Tyre Degradation Engine</span>
           </h3>
-          <p className="text-xs text-slate-400 mb-4">Empirical Bayes Shrinkage: 1,723 Authentic Stints + Pirelli Physical Priors</p>
+          <p className="text-xs text-slate-400 mb-4">Empirical Bayes Shrinkage: {metrics?.tyre_degradation_model?.total_authentic_stints || 1723} Authentic Stints + Pirelli Physical Priors</p>
           <div className="space-y-2 text-xs">
             <div className="flex justify-between items-center p-2 rounded bg-[#0E121A] border border-[#1F293D]">
               <span className="text-slate-300">HARD Wear Rate</span>
-              <span className="font-mono text-emerald-400 font-bold">0.0355 s/lap (±0.0027s)</span>
+              <span className="font-mono text-emerald-400 font-bold">
+                {metrics?.tyre_degradation_model?.fitted_rates_s_per_lap?.HARD != null ? `${metrics.tyre_degradation_model.fitted_rates_s_per_lap.HARD} s/lap` : 'UNAVAILABLE'}
+              </span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-[#0E121A] border border-[#1F293D]">
               <span className="text-slate-300">MEDIUM Wear Rate</span>
-              <span className="font-mono text-yellow-400 font-bold">0.0450 s/lap (±0.0039s)</span>
+              <span className="font-mono text-yellow-400 font-bold">
+                {metrics?.tyre_degradation_model?.fitted_rates_s_per_lap?.MEDIUM != null ? `${metrics.tyre_degradation_model.fitted_rates_s_per_lap.MEDIUM} s/lap` : 'UNAVAILABLE'}
+              </span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-[#0E121A] border border-[#1F293D]">
               <span className="text-slate-300">SOFT Wear Rate</span>
-              <span className="font-mono text-red-400 font-bold">0.0700 s/lap (±0.0074s)</span>
+              <span className="font-mono text-red-400 font-bold">
+                {metrics?.tyre_degradation_model?.fitted_rates_s_per_lap?.SOFT != null ? `${metrics.tyre_degradation_model.fitted_rates_s_per_lap.SOFT} s/lap` : 'UNAVAILABLE'}
+              </span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-[#0E121A] border border-[#1F293D]">
               <span className="text-slate-300">Calibrated Circuits</span>
-              <span className="font-mono text-white">21 Grand Prix Venues</span>
+              <span className="font-mono text-white">
+                {metrics?.tyre_degradation_model?.calibrated_circuits_count ? `${metrics.tyre_degradation_model.calibrated_circuits_count} Grand Prix Venues` : 'UNAVAILABLE'}
+              </span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-[#0E121A] border border-[#1F293D]">
               <span className="text-slate-300">Driver Tyre Preservation Factors</span>
-              <span className="font-mono text-purple-400">27 Drivers Profiled</span>
+              <span className="font-mono text-purple-400">
+                {metrics?.tyre_degradation_model?.calibrated_drivers_count ? `${metrics.tyre_degradation_model.calibrated_drivers_count} Drivers Profiled` : 'UNAVAILABLE'}
+              </span>
             </div>
           </div>
         </div>

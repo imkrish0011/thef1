@@ -24,29 +24,44 @@ class StrategyAlternativeDto(BaseModel):
     pit_window_optimal: Tuple[int, int]
     risk_level: str
     explanation: str
+    is_ml_powered: bool = True
+    model_provenance: str = "HistGradientBoostingRegressor"
+    clean_total_time_s: Optional[float] = None
+    expected_sc_discount_s: Optional[float] = None
+    sc_scenario_time_s: Optional[float] = None
 
 class SimulateRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
     total_laps: Optional[int] = Field(None, description="Total race laps (defaults to circuit official laps)")
     driver: str = Field("VER", description="3-letter driver code e.g. VER, HAM, NOR")
-    team: Optional[str] = Field("Red Bull Racing", description="Constructor team name")
+    team: Optional[str] = Field(None, description="Constructor team name (resolved from driver code if omitted)")
+    season: Optional[int] = Field(None, description="Championship season (defaults to 2024 or active season)")
+    reg_era: Optional[str] = Field(None, description="Regulation era e.g. ground_effect_18in, active_aero_2026")
     start_compound: str = Field("MEDIUM", description="Starting tyre compound")
     available_compounds: Optional[List[str]] = Field(None, description="Available compounds for selection")
     weather: str = Field("DRY", description="Weather condition: DRY, LIGHT_RAIN, HEAVY_RAIN")
     track_temp: float = Field(33.0, description="Track surface temperature in Celsius")
     sc_probability: float = Field(0.20, description="Safety car probability between 0.0 and 1.0", ge=0.0, le=1.0)
     traffic_penalty: float = Field(0.0, description="Traffic factor between 0.0 and 1.0", ge=0.0, le=1.0)
+    sc_start_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car start lap")
+    sc_end_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car end lap")
 
 class SimulateResponse(BaseModel):
     circuit_id: str
     circuit_name: str
     total_laps: int
     driver: str
+    team: str
+    season: int
+    reg_era: str
     weather: str
     track_temp: float
+    sc_probability: float
     strategies: List[StrategyAlternativeDto]
     optimal_pit_window: Tuple[int, int]
     recommended_strategy_id: str
+    is_offline_fallback: bool = False
+    provenance: str = "LIVE_APPSAIL_ML"
 
 class LapPredictionRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit identifier e.g. bahrain, silverstone")
