@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "last_updated": "2026-10-29T17:28:34.783987+00:00",
+  "last_updated": "2026-10-30T06:19:30.341530+00:00",
   "events": {
     "unified_openf1_jolpica_2024_R01": {
       "source": "unified_openf1_jolpica",
@@ -1600,6 +1600,871 @@
       "updated_at": "2026-10-29T17:28:34.783987+00:00",
       "details": {},
       "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2023_R01": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1055,
+      "updated_at": "2026-10-30T04:59:40.891634+00:00",
+      "details": {
+        "laps_count": 1055,
+        "authentic_laps": 1055,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R02": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 2,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 942,
+      "updated_at": "2026-10-30T05:10:53.253179+00:00",
+      "details": {
+        "laps_count": 942,
+        "authentic_laps": 942,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R01": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1129,
+      "updated_at": "2026-10-30T05:12:00.450584+00:00",
+      "details": {
+        "laps_count": 1129,
+        "authentic_laps": 1129,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R02": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 2,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 900,
+      "updated_at": "2026-10-30T05:12:24.389579+00:00",
+      "details": {
+        "laps_count": 900,
+        "authentic_laps": 900,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2022_R01": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1123,
+      "updated_at": "2026-10-30T05:14:50.201916+00:00",
+      "details": {
+        "laps_count": 1123,
+        "authentic_laps": 895,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2022_R02": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 2,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 816,
+      "updated_at": "2026-10-30T05:14:58.983229+00:00",
+      "details": {
+        "laps_count": 816,
+        "authentic_laps": 484,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2022_R03": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 3,
+      "event_name": "Round 3",
+      "status": "failed",
+      "records_count": 0,
+      "updated_at": "2026-10-30T05:15:00.729673+00:00",
+      "details": {},
+      "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2022_R04": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 4,
+      "event_name": "Round 4",
+      "status": "failed",
+      "records_count": 0,
+      "updated_at": "2026-10-30T05:15:02.300235+00:00",
+      "details": {},
+      "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2022_R05": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 5,
+      "event_name": "Round 5",
+      "status": "failed",
+      "records_count": 0,
+      "updated_at": "2026-10-30T05:15:04.476889+00:00",
+      "details": {},
+      "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2022_R06": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 6,
+      "event_name": "Round 6",
+      "status": "failed",
+      "records_count": 0,
+      "updated_at": "2026-10-30T05:15:05.896217+00:00",
+      "details": {},
+      "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2022_R07": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 7,
+      "event_name": "Round 7",
+      "status": "failed",
+      "records_count": 0,
+      "updated_at": "2026-10-30T05:15:07.509742+00:00",
+      "details": {},
+      "error": "Jolpica returned HTTP 429"
+    },
+    "jolpica_openf1_2022_R08": {
+      "source": "jolpica_openf1",
+      "season": 2022,
+      "round": 8,
+      "event_name": "Azerbaijan Grand Prix",
+      "status": "success",
+      "records_count": 889,
+      "updated_at": "2026-10-30T05:15:20.178849+00:00",
+      "details": {
+        "laps_count": 889,
+        "authentic_laps": 641,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R03": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 3,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 995,
+      "updated_at": "2026-10-30T05:16:59.433315+00:00",
+      "details": {
+        "laps_count": 995,
+        "authentic_laps": 993,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R04": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 4,
+      "event_name": "Azerbaijan Grand Prix",
+      "status": "success",
+      "records_count": 961,
+      "updated_at": "2026-10-30T05:18:34.100091+00:00",
+      "details": {
+        "laps_count": 961,
+        "authentic_laps": 959,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R05": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 5,
+      "event_name": "Miami Grand Prix",
+      "status": "success",
+      "records_count": 1138,
+      "updated_at": "2026-10-30T05:17:21.651131+00:00",
+      "details": {
+        "laps_count": 1138,
+        "authentic_laps": 1138,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R06": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 6,
+      "event_name": "Monaco Grand Prix",
+      "status": "success",
+      "records_count": 1513,
+      "updated_at": "2026-10-30T05:17:26.627791+00:00",
+      "details": {
+        "laps_count": 1513,
+        "authentic_laps": 1513,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R07": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 7,
+      "event_name": "Spanish Grand Prix",
+      "status": "success",
+      "records_count": 1312,
+      "updated_at": "2026-10-30T05:17:40.579896+00:00",
+      "details": {
+        "laps_count": 1312,
+        "authentic_laps": 1310,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R08": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 8,
+      "event_name": "Canadian Grand Prix",
+      "status": "success",
+      "records_count": 1315,
+      "updated_at": "2026-10-30T05:18:45.312521+00:00",
+      "details": {
+        "laps_count": 1315,
+        "authentic_laps": 1315,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R09": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 9,
+      "event_name": "Austrian Grand Prix",
+      "status": "success",
+      "records_count": 1353,
+      "updated_at": "2026-10-30T05:18:49.183676+00:00",
+      "details": {
+        "laps_count": 1353,
+        "authentic_laps": 1351,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2023_R10": {
+      "source": "jolpica_openf1",
+      "season": 2023,
+      "round": 10,
+      "event_name": "British Grand Prix",
+      "status": "success",
+      "records_count": 970,
+      "updated_at": "2026-10-30T05:18:57.761338+00:00",
+      "details": {
+        "laps_count": 970,
+        "authentic_laps": 970,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R03": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 3,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 995,
+      "updated_at": "2026-10-30T05:19:08.225169+00:00",
+      "details": {
+        "laps_count": 995,
+        "authentic_laps": 994,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R04": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 4,
+      "event_name": "Japanese Grand Prix",
+      "status": "success",
+      "records_count": 905,
+      "updated_at": "2026-10-30T05:19:23.158956+00:00",
+      "details": {
+        "laps_count": 905,
+        "authentic_laps": 904,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R05": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 5,
+      "event_name": "Chinese Grand Prix",
+      "status": "success",
+      "records_count": 1030,
+      "updated_at": "2026-10-30T05:19:28.426184+00:00",
+      "details": {
+        "laps_count": 1030,
+        "authentic_laps": 1029,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R06": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 6,
+      "event_name": "Miami Grand Prix",
+      "status": "success",
+      "records_count": 1110,
+      "updated_at": "2026-10-30T05:19:34.520427+00:00",
+      "details": {
+        "laps_count": 1110,
+        "authentic_laps": 1110,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R07": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 7,
+      "event_name": "Emilia Romagna Grand Prix",
+      "status": "success",
+      "records_count": 1238,
+      "updated_at": "2026-10-30T05:19:38.517961+00:00",
+      "details": {
+        "laps_count": 1238,
+        "authentic_laps": 1237,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R08": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 8,
+      "event_name": "Monaco Grand Prix",
+      "status": "success",
+      "records_count": 1233,
+      "updated_at": "2026-10-30T05:19:41.231538+00:00",
+      "details": {
+        "laps_count": 1233,
+        "authentic_laps": 1217,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R09": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 9,
+      "event_name": "Canadian Grand Prix",
+      "status": "success",
+      "records_count": 1267,
+      "updated_at": "2026-10-30T05:19:45.545039+00:00",
+      "details": {
+        "laps_count": 1267,
+        "authentic_laps": 1267,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2024_R10": {
+      "source": "jolpica_openf1",
+      "season": 2024,
+      "round": 10,
+      "event_name": "Spanish Grand Prix",
+      "status": "success",
+      "records_count": 1310,
+      "updated_at": "2026-10-30T05:20:01.285164+00:00",
+      "details": {
+        "laps_count": 1310,
+        "authentic_laps": 1309,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R01": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 1,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 1003,
+      "updated_at": "2026-10-30T05:20:08.251334+00:00",
+      "details": {
+        "laps_count": 1003,
+        "authentic_laps": 20,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R02": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 2,
+      "event_name": "Chinese Grand Prix",
+      "status": "success",
+      "records_count": 919,
+      "updated_at": "2026-10-30T05:20:11.357825+00:00",
+      "details": {
+        "laps_count": 919,
+        "authentic_laps": 919,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R03": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 3,
+      "event_name": "Japanese Grand Prix",
+      "status": "success",
+      "records_count": 1106,
+      "updated_at": "2026-10-30T05:20:14.346341+00:00",
+      "details": {
+        "laps_count": 1106,
+        "authentic_laps": 1106,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R04": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 4,
+      "event_name": "Miami Grand Prix",
+      "status": "success",
+      "records_count": 1038,
+      "updated_at": "2026-10-30T05:20:17.860487+00:00",
+      "details": {
+        "laps_count": 1038,
+        "authentic_laps": 1038,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R05": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 5,
+      "event_name": "Canadian Grand Prix",
+      "status": "success",
+      "records_count": 1206,
+      "updated_at": "2026-10-30T05:20:20.906891+00:00",
+      "details": {
+        "laps_count": 1206,
+        "authentic_laps": 1206,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R06": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 6,
+      "event_name": "Monaco Grand Prix",
+      "status": "success",
+      "records_count": 1445,
+      "updated_at": "2026-10-30T05:20:24.617974+00:00",
+      "details": {
+        "laps_count": 1445,
+        "authentic_laps": 1445,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R07": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 7,
+      "event_name": "Barcelona Grand Prix",
+      "status": "success",
+      "records_count": 1234,
+      "updated_at": "2026-10-30T05:20:27.776601+00:00",
+      "details": {
+        "laps_count": 1234,
+        "authentic_laps": 1234,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R08": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 8,
+      "event_name": "Austrian Grand Prix",
+      "status": "success",
+      "records_count": 1338,
+      "updated_at": "2026-10-30T05:20:32.805363+00:00",
+      "details": {
+        "laps_count": 1338,
+        "authentic_laps": 1338,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R09": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 9,
+      "event_name": "British Grand Prix",
+      "status": "success",
+      "records_count": 1110,
+      "updated_at": "2026-10-30T05:20:35.905498+00:00",
+      "details": {
+        "laps_count": 1110,
+        "authentic_laps": 1110,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2026_R10": {
+      "source": "jolpica_openf1",
+      "season": 2026,
+      "round": 10,
+      "event_name": "Belgian Grand Prix",
+      "status": "success",
+      "records_count": 871,
+      "updated_at": "2026-10-30T05:20:47.588986+00:00",
+      "details": {
+        "laps_count": 871,
+        "authentic_laps": 871,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2021_R01": {
+      "source": "jolpica_openf1",
+      "season": 2021,
+      "round": 1,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1026,
+      "updated_at": "2026-10-30T05:56:28.045529+00:00",
+      "details": {
+        "laps_count": 1026,
+        "authentic_laps": 1026,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R01": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 1,
+      "event_name": "Australian Grand Prix",
+      "status": "success",
+      "records_count": 921,
+      "updated_at": "2026-10-30T06:17:32.076678+00:00",
+      "details": {
+        "laps_count": 921,
+        "authentic_laps": 921,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R02": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 2,
+      "event_name": "Chinese Grand Prix",
+      "status": "success",
+      "records_count": 897,
+      "updated_at": "2026-10-30T06:17:55.438136+00:00",
+      "details": {
+        "laps_count": 897,
+        "authentic_laps": 897,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R03": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 3,
+      "event_name": "Japanese Grand Prix",
+      "status": "success",
+      "records_count": 1059,
+      "updated_at": "2026-10-30T06:17:58.614229+00:00",
+      "details": {
+        "laps_count": 1059,
+        "authentic_laps": 1059,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R04": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 4,
+      "event_name": "Bahrain Grand Prix",
+      "status": "success",
+      "records_count": 1071,
+      "updated_at": "2026-10-30T06:18:02.129136+00:00",
+      "details": {
+        "laps_count": 1071,
+        "authentic_laps": 1071,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R05": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 5,
+      "event_name": "Saudi Arabian Grand Prix",
+      "status": "success",
+      "records_count": 897,
+      "updated_at": "2026-10-30T06:18:05.602871+00:00",
+      "details": {
+        "laps_count": 897,
+        "authentic_laps": 897,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R06": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 6,
+      "event_name": "Miami Grand Prix",
+      "status": "success",
+      "records_count": 1002,
+      "updated_at": "2026-10-30T06:18:08.851460+00:00",
+      "details": {
+        "laps_count": 1002,
+        "authentic_laps": 556,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R07": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 7,
+      "event_name": "Emilia Romagna Grand Prix",
+      "status": "success",
+      "records_count": 1205,
+      "updated_at": "2026-10-30T06:18:12.201060+00:00",
+      "details": {
+        "laps_count": 1205,
+        "authentic_laps": 1205,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R08": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 8,
+      "event_name": "Monaco Grand Prix",
+      "status": "success",
+      "records_count": 1423,
+      "updated_at": "2026-10-30T06:18:15.752085+00:00",
+      "details": {
+        "laps_count": 1423,
+        "authentic_laps": 1423,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R09": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 9,
+      "event_name": "Spanish Grand Prix",
+      "status": "success",
+      "records_count": 1202,
+      "updated_at": "2026-10-30T06:18:19.317068+00:00",
+      "details": {
+        "laps_count": 1202,
+        "authentic_laps": 1202,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R10": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 10,
+      "event_name": "Canadian Grand Prix",
+      "status": "success",
+      "records_count": 1346,
+      "updated_at": "2026-10-30T06:18:23.797338+00:00",
+      "details": {
+        "laps_count": 1346,
+        "authentic_laps": 1346,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R11": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 11,
+      "event_name": "Austrian Grand Prix",
+      "status": "success",
+      "records_count": 1124,
+      "updated_at": "2026-10-30T06:18:59.302764+00:00",
+      "details": {
+        "laps_count": 1124,
+        "authentic_laps": 1124,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R12": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 12,
+      "event_name": "British Grand Prix",
+      "status": "success",
+      "records_count": 822,
+      "updated_at": "2026-10-30T06:19:02.807594+00:00",
+      "details": {
+        "laps_count": 822,
+        "authentic_laps": 822,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R13": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 13,
+      "event_name": "Belgian Grand Prix",
+      "status": "success",
+      "records_count": 879,
+      "updated_at": "2026-10-30T06:19:06.007553+00:00",
+      "details": {
+        "laps_count": 879,
+        "authentic_laps": 879,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R14": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 14,
+      "event_name": "Hungarian Grand Prix",
+      "status": "success",
+      "records_count": 1368,
+      "updated_at": "2026-10-30T06:19:09.335231+00:00",
+      "details": {
+        "laps_count": 1368,
+        "authentic_laps": 1368,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R15": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 15,
+      "event_name": "Dutch Grand Prix",
+      "status": "success",
+      "records_count": 1362,
+      "updated_at": "2026-10-30T06:19:12.755547+00:00",
+      "details": {
+        "laps_count": 1362,
+        "authentic_laps": 1362,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R16": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 16,
+      "event_name": "Italian Grand Prix",
+      "status": "success",
+      "records_count": 974,
+      "updated_at": "2026-10-30T06:19:16.800515+00:00",
+      "details": {
+        "laps_count": 974,
+        "authentic_laps": 974,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R17": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 17,
+      "event_name": "Azerbaijan Grand Prix",
+      "status": "success",
+      "records_count": 967,
+      "updated_at": "2026-10-30T06:19:19.829809+00:00",
+      "details": {
+        "laps_count": 967,
+        "authentic_laps": 967,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R18": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 18,
+      "event_name": "Singapore Grand Prix",
+      "status": "success",
+      "records_count": 1229,
+      "updated_at": "2026-10-30T06:19:23.778929+00:00",
+      "details": {
+        "laps_count": 1229,
+        "authentic_laps": 1229,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R19": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 19,
+      "event_name": "United States Grand Prix",
+      "status": "success",
+      "records_count": 1066,
+      "updated_at": "2026-10-30T06:19:26.748984+00:00",
+      "details": {
+        "laps_count": 1066,
+        "authentic_laps": 1066,
+        "is_synthetic": false
+      },
+      "error": null
+    },
+    "jolpica_openf1_2025_R20": {
+      "source": "jolpica_openf1",
+      "season": 2025,
+      "round": 20,
+      "event_name": "Mexico City Grand Prix",
+      "status": "success",
+      "records_count": 1262,
+      "updated_at": "2026-10-30T06:19:30.341426+00:00",
+      "details": {
+        "laps_count": 1262,
+        "authentic_laps": 1262,
+        "is_synthetic": false
+      },
+      "error": null
     }
   },
   "sources": {

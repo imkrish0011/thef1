@@ -1,10 +1,270 @@
 {
   "status": "trained",
-  "version": "1.0.0",
-  "fitted_rates_s_per_lap": {
-    "HARD": 0.075,
-    "MEDIUM": 0.075,
-    "SOFT": 0.075
+  "version": "2.0.0",
+  "fitting_method": "Empirical Bayes Hierarchical Shrinkage",
+  "total_authentic_stints": 1723,
+  "priors": {
+    "SOFT": {
+      "prior_deg_rate": 0.115,
+      "prior_sigma": 0.035,
+      "cliff_lap": 18.0
+    },
+    "MEDIUM": {
+      "prior_deg_rate": 0.072,
+      "prior_sigma": 0.025,
+      "cliff_lap": 28.0
+    },
+    "HARD": {
+      "prior_deg_rate": 0.042,
+      "prior_sigma": 0.02,
+      "cliff_lap": 40.0
+    },
+    "INTERMEDIATE": {
+      "prior_deg_rate": 0.13,
+      "prior_sigma": 0.045,
+      "cliff_lap": 22.0
+    },
+    "WET": {
+      "prior_deg_rate": 0.18,
+      "prior_sigma": 0.055,
+      "cliff_lap": 25.0
+    }
+  },
+  "empirical_measurements": {
+    "SOFT": {
+      "sample_stints": 280,
+      "measured_mean_slope": 0.0587,
+      "measured_std": 0.1274,
+      "standard_error": 0.0076
+    },
+    "MEDIUM": {
+      "sample_stints": 734,
+      "measured_mean_slope": 0.0252,
+      "measured_std": 0.1071,
+      "standard_error": 0.004
+    },
+    "HARD": {
+      "sample_stints": 687,
+      "measured_mean_slope": 0.0354,
+      "measured_std": 0.0706,
+      "standard_error": 0.0027
+    },
+    "INTERMEDIATE": {
+      "sample_stints": 19,
+      "measured_mean_slope": -0.2389,
+      "measured_std": 0.2882,
+      "standard_error": 0.0661
+    },
+    "WET": {
+      "sample_stints": 3,
+      "measured_mean_slope": -0.1872,
+      "note": "Sparse sample, defaulting to Pirelli technical prior"
+    }
+  },
+  "posterior_parameters": {
+    "SOFT": {
+      "posterior_deg_rate": 0.07,
+      "uncertainty_sigma": 0.0074,
+      "prior_weight_pct": 4.5
+    },
+    "MEDIUM": {
+      "posterior_deg_rate": 0.045,
+      "uncertainty_sigma": 0.0039,
+      "prior_weight_pct": 2.4
+    },
+    "HARD": {
+      "posterior_deg_rate": 0.0355,
+      "uncertainty_sigma": 0.0027,
+      "prior_weight_pct": 1.8
+    },
+    "INTERMEDIATE": {
+      "posterior_deg_rate": 0.08,
+      "uncertainty_sigma": 0.0372,
+      "prior_weight_pct": 68.3
+    },
+    "WET": {
+      "posterior_deg_rate": 0.18,
+      "uncertainty_sigma": 0.055,
+      "prior_weight_pct": 100.0
+    }
+  },
+  "circuit_severity_calibration": {
+    "bahrain": {
+      "stints": 104,
+      "raw_ratio": 2.799,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.6
+    },
+    "jeddah": {
+      "stints": 0,
+      "prior_category": "low",
+      "prior_multiplier": 0.72,
+      "empirical_multiplier": 0.72,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "albert_park": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "suzuka": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "shanghai": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "miami": {
+      "stints": 129,
+      "raw_ratio": 0.195,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 0.5
+    },
+    "imola": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "monaco": {
+      "stints": 112,
+      "raw_ratio": 0.361,
+      "prior_category": "very_low",
+      "prior_multiplier": 0.55,
+      "empirical_multiplier": 0.5
+    },
+    "catalunya": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "villeneuve": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "red_bull_ring": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "silverstone": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "hungaroring": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "spa": {
+      "stints": 177,
+      "raw_ratio": 1.892,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.6
+    },
+    "zandvoort": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "monza": {
+      "stints": 0,
+      "prior_category": "low",
+      "prior_multiplier": 0.72,
+      "empirical_multiplier": 0.72,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "marina_bay": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "americas": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "rodriguez": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "interlagos": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "yas_marina": {
+      "stints": 0,
+      "prior_category": "medium",
+      "prior_multiplier": 1.0,
+      "empirical_multiplier": 1.0,
+      "note": "Calibrated from category prior due to sample size"
+    }
+  },
+  "driver_preservation_factors": {
+    "ALB": 0.9,
+    "ALO": 1.085,
+    "ANT": 0.9,
+    "BEA": 0.9,
+    "BOR": 1.12,
+    "BOT": 0.9,
+    "COL": 0.9,
+    "DEV": 0.9,
+    "GAS": 1.12,
+    "HAD": 0.9,
+    "HAM": 1.12,
+    "HUL": 0.984,
+    "LAW": 0.9,
+    "LEC": 1.071,
+    "MAG": 1.12,
+    "NOR": 1.12,
+    "OCO": 0.9,
+    "PER": 1.12,
+    "PIA": 0.9,
+    "RIC": 0.9,
+    "RUS": 0.929,
+    "SAI": 1.066,
+    "SAR": 1.018,
+    "STR": 1.043,
+    "TSU": 1.12,
+    "VER": 1.12,
+    "ZHO": 0.992
   },
   "compounds_modeled": [
     "SOFT",

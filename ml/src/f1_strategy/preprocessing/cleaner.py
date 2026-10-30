@@ -65,6 +65,12 @@ class RaceDataCleaner:
             quality_report["status"] = "empty"
             return None, quality_report
 
+        # Strictly exclude synthetic records from cleaning & model preparation
+        if "is_synthetic" in df.columns and df["is_synthetic"].iloc[0]:
+            quality_report["status"] = "excluded_synthetic"
+            logger.warning(f"Excluding synthetic session {season} R{round_number} from cleaning pipeline.")
+            return None, quality_report
+
         # 1. Driver standardisation first for accurate deduplication
         if "driver" in df.columns:
             df["driver"] = df["driver"].astype(str).str.strip().str.upper()
@@ -140,15 +146,18 @@ class RaceDataCleaner:
         )
         df["is_clean_green_lap"] = is_clean_green
 
-        # 9. Rolling clean lap pace baseline per driver
-        # Compute 3-lap rolling median of clean laps to measure relative degradation
-        df["clean_pace_rolling"] = (
-            df[df["is_clean_green_lap"]]
-            .groupby(["driver", "stint"])["lap_time_s"]
-            .transform(lambda s: s.rolling(window=3, min_periods=1).median())
+        # 9. Strictly causal prior pace baseline per driver
+        # Compute rolling median of clean laps strictly shifted by 1 lap (laps prior to current decision)
+        # Never include current lap or future laps (no bfill!)
+        clean_mask = df["is_clean_green_lap"]
+        clean_laps = df.loc[clean_mask, ["driver", "stint", "lap_time_s"]].copy()
+        clean_laps["prior_clean_pace"] = (
+            clean_laps.groupby(["driver", "stint"])["lap_time_s"]
+            .transform(lambda s: s.shift(1).rolling(window=3, min_periods=1).median())
         )
-        # Backfill pace rolling for all laps in driver stint
-        df["clean_pace_rolling"] = df.groupby(["driver", "stint"])["clean_pace_rolling"].ffill().bfill()
+        df["clean_pace_rolling"] = clean_laps["prior_clean_pace"]
+        # Only forward-fill across the stint (strictly causal, never backwards)
+        df["clean_pace_rolling"] = df.groupby(["driver", "stint"])["clean_pace_rolling"].ffill()
 
         # 10. Update Quality Metrics
         quality_report["cleaned_records"] = len(df)
@@ -195,6 +204,8 @@ class RaceDataCleaner:
             cumulative_df = pd.concat(all_dfs, ignore_index=True)
             cumulative_file = self.processed_dir / "all_races_cleaned.parquet"
             cumulative_df.to_parquet(cumulative_file, index=False)
+            auth_file = self.processed_dir / "all_authentic_races_cleaned.parquet"
+            cumulative_df.to_parquet(auth_file, index=False)
             
             with open(self.processed_dir / "data_quality_summary.json", "w", encoding="utf-8") as f:
                 json.dump(overall_summary, f, indent=2)

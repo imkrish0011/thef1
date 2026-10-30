@@ -2,7 +2,11 @@
   "command": "uvicorn main:app --host 0.0.0.0 --port $X_ZOHO_CATALYST_LISTEN_PORT",
   "environment_variables": {
     "ENVIRONMENT": "production",
-    "FASTF1_CACHE_ENABLED": "true"
+    "QUICKML_ENDPOINT": "https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict",
+    "QUICKML_KEY": "51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a6956011c6bd4439d1a4a6a6986ac8242",
+    "CATALYST_ORG": "60090914147",
+    "CATALYST_PROJECT_ID": "81667000000064002",
+    "FASTF1_CACHE_ENABLED": "false"
   },
   "memory": "512MB",
   "stack": "python-3.11"

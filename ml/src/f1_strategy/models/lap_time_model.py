@@ -134,7 +134,9 @@ class LapTimeModel:
         stint: int = 1,
         air_temp: float = 25.0,
         track_temp: float = 33.0,
-        rainfall: int = 0
+        rainfall: int = 0,
+        season: int = 2024,
+        reg_era: Optional[str] = None
     ) -> float:
         """Inference for a single lap under given race conditions."""
         # Baseline circuit lookup if model is not loaded or for sanity check
@@ -148,6 +150,8 @@ class LapTimeModel:
             fuel_benefit = -0.035 * lap_number
             rain_penalty = 14.0 if rainfall else 0.0
             return base_lap + compound_delta + (tyre_life * deg_rate) + fuel_benefit + rain_penalty
+
+        resolved_era = reg_era or ("active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in"))
 
         # Prepare feature row
         circuit_name = circuit_info.get("name", circuit_id)
@@ -164,6 +168,8 @@ class LapTimeModel:
             "air_temp": air_temp,
             "track_temp": track_temp,
             "rainfall": rainfall,
+            "season": season,
+            "reg_era": resolved_era,
             "lap_time_s": base_lap
         }])
 

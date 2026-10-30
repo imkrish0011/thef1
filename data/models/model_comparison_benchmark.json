@@ -1,0 +1,392 @@
+{
+  "champion_model": "HistGradientBoosting",
+  "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Fwd: 2026)",
+  "intra_session_leakage_prevented": true,
+  "future_data_leakage_prevented": true,
+  "sample_counts": {
+    "train_samples": 13412,
+    "val_samples": 10286,
+    "test_samples": 19951,
+    "forward_samples": 9438
+  },
+  "model_comparison": {
+    "Historical_Pace_Baseline": {
+      "fit_time_s": 0.01,
+      "validation_2024": {
+        "mae_s": 6.3087,
+        "rmse_s": 11.0681,
+        "r2_score": 0.1068,
+        "median_ae_s": 2.9548,
+        "relative_accuracy_pct": 93.01,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 8.2129,
+        "rmse_s": 13.4777,
+        "r2_score": 0.2079,
+        "median_ae_s": 5.6895,
+        "relative_accuracy_pct": 90.94,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 7.5503,
+        "rmse_s": 13.6744,
+        "r2_score": 0.2816,
+        "median_ae_s": 3.9832,
+        "relative_accuracy_pct": 91.69,
+        "samples": 9438
+      }
+    },
+    "HistGradientBoosting": {
+      "fit_time_s": 7.0,
+      "validation_2024": {
+        "mae_s": 3.8018,
+        "rmse_s": 9.1617,
+        "r2_score": 0.388,
+        "median_ae_s": 1.0263,
+        "relative_accuracy_pct": 95.79,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 4.6177,
+        "rmse_s": 10.0666,
+        "r2_score": 0.5581,
+        "median_ae_s": 1.1338,
+        "relative_accuracy_pct": 94.91,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 4.8045,
+        "rmse_s": 10.6583,
+        "r2_score": 0.5636,
+        "median_ae_s": 1.4083,
+        "relative_accuracy_pct": 94.71,
+        "samples": 9438
+      }
+    },
+    "LightGBM": {
+      "fit_time_s": 0.58,
+      "validation_2024": {
+        "mae_s": 4.5587,
+        "rmse_s": 9.8116,
+        "r2_score": 0.2981,
+        "median_ae_s": 1.2286,
+        "relative_accuracy_pct": 94.95,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 4.9529,
+        "rmse_s": 10.1891,
+        "r2_score": 0.5473,
+        "median_ae_s": 1.4994,
+        "relative_accuracy_pct": 94.54,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 4.9975,
+        "rmse_s": 10.6737,
+        "r2_score": 0.5623,
+        "median_ae_s": 1.5045,
+        "relative_accuracy_pct": 94.5,
+        "samples": 9438
+      }
+    },
+    "XGBoost": {
+      "fit_time_s": 2.53,
+      "validation_2024": {
+        "mae_s": 3.8574,
+        "rmse_s": 8.8658,
+        "r2_score": 0.4269,
+        "median_ae_s": 1.2769,
+        "relative_accuracy_pct": 95.72,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 4.5337,
+        "rmse_s": 9.6328,
+        "r2_score": 0.5954,
+        "median_ae_s": 1.5212,
+        "relative_accuracy_pct": 95.0,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 4.816,
+        "rmse_s": 10.6581,
+        "r2_score": 0.5636,
+        "median_ae_s": 1.4765,
+        "relative_accuracy_pct": 94.7,
+        "samples": 9438
+      }
+    }
+  },
+  "champion_held_out_2025": {
+    "mae_s": 4.6177,
+    "rmse_s": 10.0666,
+    "r2_score": 0.5581,
+    "median_ae_s": 1.1338,
+    "relative_accuracy_pct": 94.91
+  },
+  "performance_by_compound": {
+    "HARD": {
+      "samples": 8539,
+      "mae_s": 3.434,
+      "rmse_s": 8.137,
+      "median_ae_s": 0.817
+    },
+    "INTERMEDIATE": {
+      "samples": 1115,
+      "mae_s": 12.349,
+      "rmse_s": 20.503,
+      "median_ae_s": 4.627
+    },
+    "MEDIUM": {
+      "samples": 7602,
+      "mae_s": 4.616,
+      "rmse_s": 9.954,
+      "median_ae_s": 1.287
+    },
+    "SOFT": {
+      "samples": 2695,
+      "mae_s": 5.174,
+      "rmse_s": 9.328,
+      "median_ae_s": 1.391
+    }
+  },
+  "performance_by_circuit": {
+    "Australian Grand Prix": {
+      "samples": 774,
+      "mae_s": 13.967,
+      "rmse_s": 22.51
+    },
+    "Austrian Grand Prix": {
+      "samples": 1043,
+      "mae_s": 2.116,
+      "rmse_s": 6.232
+    },
+    "Azerbaijan Grand Prix": {
+      "samples": 897,
+      "mae_s": 4.268,
+      "rmse_s": 11.313
+    },
+    "Bahrain Grand Prix": {
+      "samples": 972,
+      "mae_s": 3.739,
+      "rmse_s": 7.741
+    },
+    "Belgian Grand Prix": {
+      "samples": 804,
+      "mae_s": 6.857,
+      "rmse_s": 15.422
+    },
+    "British Grand Prix": {
+      "samples": 734,
+      "mae_s": 11.915,
+      "rmse_s": 19.871
+    },
+    "Canadian Grand Prix": {
+      "samples": 1198,
+      "mae_s": 2.268,
+      "rmse_s": 5.035
+    },
+    "Chinese Grand Prix": {
+      "samples": 839,
+      "mae_s": 4.406,
+      "rmse_s": 5.21
+    },
+    "Dutch Grand Prix": {
+      "samples": 1263,
+      "mae_s": 6.795,
+      "rmse_s": 11.373
+    },
+    "Emilia Romagna Grand Prix": {
+      "samples": 1112,
+      "mae_s": 5.124,
+      "rmse_s": 10.704
+    },
+    "Hungarian Grand Prix": {
+      "samples": 1290,
+      "mae_s": 1.903,
+      "rmse_s": 3.339
+    },
+    "Italian Grand Prix": {
+      "samples": 917,
+      "mae_s": 2.407,
+      "rmse_s": 3.537
+    },
+    "Japanese Grand Prix": {
+      "samples": 997,
+      "mae_s": 0.648,
+      "rmse_s": 1.175
+    },
+    "Mexico City Grand Prix": {
+      "samples": 1188,
+      "mae_s": 2.11,
+      "rmse_s": 4.092
+    },
+    "Miami Grand Prix": {
+      "samples": 511,
+      "mae_s": 3.462,
+      "rmse_s": 7.375
+    },
+    "Monaco Grand Prix": {
+      "samples": 1327,
+      "mae_s": 2.732,
+      "rmse_s": 6.328
+    },
+    "Saudi Arabian Grand Prix": {
+      "samples": 843,
+      "mae_s": 5.302,
+      "rmse_s": 13.58
+    },
+    "Singapore Grand Prix": {
+      "samples": 1163,
+      "mae_s": 3.036,
+      "rmse_s": 5.157
+    },
+    "Spanish Grand Prix": {
+      "samples": 1075,
+      "mae_s": 2.669,
+      "rmse_s": 7.896
+    },
+    "United States Grand Prix": {
+      "samples": 1004,
+      "mae_s": 12.566,
+      "rmse_s": 14.448
+    }
+  },
+  "performance_by_driver": {
+    "ALB": {
+      "samples": 978,
+      "mae_s": 5.039,
+      "median_ae_s": 1.515
+    },
+    "ALO": {
+      "samples": 916,
+      "mae_s": 4.682,
+      "median_ae_s": 1.2
+    },
+    "ANT": {
+      "samples": 960,
+      "mae_s": 4.573,
+      "median_ae_s": 0.985
+    },
+    "BEA": {
+      "samples": 1046,
+      "mae_s": 4.843,
+      "median_ae_s": 1.266
+    },
+    "BOR": {
+      "samples": 1005,
+      "mae_s": 4.398,
+      "median_ae_s": 1.273
+    },
+    "COL": {
+      "samples": 755,
+      "mae_s": 4.207,
+      "median_ae_s": 1.368
+    },
+    "GAS": {
+      "samples": 923,
+      "mae_s": 4.95,
+      "median_ae_s": 1.443
+    },
+    "HAD": {
+      "samples": 1008,
+      "mae_s": 4.052,
+      "median_ae_s": 1.097
+    },
+    "HAM": {
+      "samples": 992,
+      "mae_s": 4.498,
+      "median_ae_s": 0.89
+    },
+    "HUL": {
+      "samples": 940,
+      "mae_s": 5.158,
+      "median_ae_s": 1.302
+    },
+    "LAW": {
+      "samples": 940,
+      "mae_s": 4.409,
+      "median_ae_s": 1.216
+    },
+    "LEC": {
+      "samples": 1020,
+      "mae_s": 4.461,
+      "median_ae_s": 0.817
+    },
+    "NOR": {
+      "samples": 1086,
+      "mae_s": 4.657,
+      "median_ae_s": 0.935
+    },
+    "OCO": {
+      "samples": 1067,
+      "mae_s": 4.722,
+      "median_ae_s": 1.327
+    },
+    "PIA": {
+      "samples": 1043,
+      "mae_s": 4.721,
+      "median_ae_s": 0.902
+    },
+    "RUS": {
+      "samples": 1087,
+      "mae_s": 4.663,
+      "median_ae_s": 0.911
+    },
+    "SAI": {
+      "samples": 901,
+      "mae_s": 4.014,
+      "median_ae_s": 1.157
+    },
+    "STR": {
+      "samples": 1024,
+      "mae_s": 4.922,
+      "median_ae_s": 1.294
+    },
+    "TSU": {
+      "samples": 1034,
+      "mae_s": 4.754,
+      "median_ae_s": 1.461
+    },
+    "VER": {
+      "samples": 1026,
+      "mae_s": 4.695,
+      "median_ae_s": 0.933
+    }
+  },
+  "error_distribution": [
+    {
+      "error_bin": "< -3.0s",
+      "count": 3240,
+      "label": "Underprediction (> 3s)"
+    },
+    {
+      "error_bin": "-3.0s to -1.5s",
+      "count": 1222,
+      "label": "Moderate Under"
+    },
+    {
+      "error_bin": "-1.5s to 0.0s",
+      "count": 5593,
+      "label": "Close Under (within 1.5s)"
+    },
+    {
+      "error_bin": "0.0s to +1.5s",
+      "count": 5537,
+      "label": "Close Over (within 1.5s)"
+    },
+    {
+      "error_bin": "+1.5s to +3.0s",
+      "count": 1326,
+      "label": "Moderate Over"
+    },
+    {
+      "error_bin": "> +3.0s",
+      "count": 3033,
+      "label": "Overprediction (> 3s)"
+    }
+  ],
+  "benchmark_completed_at": "2026-10-30 06:23:22 UTC"
+}

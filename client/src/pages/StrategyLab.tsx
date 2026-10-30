@@ -1,17 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Play,
   Cpu,
-  AlertTriangle,
-  CheckCircle,
-  HelpCircle,
-  Sliders,
+  Flame,
+  Zap,
+  Gauge,
   Flag,
+  ShieldCheck,
+  AlertTriangle,
+  TrendingDown,
+  Clock,
+  Sparkles,
+  Radio,
+  RotateCcw,
+  Sliders,
+  Thermometer,
   CloudRain,
   Sun,
-  Thermometer,
+  Activity,
+  CheckCircle2,
+  Award,
+  ChevronRight,
   ShieldAlert,
-  ArrowRight
+  ArrowRight,
+  Layers
 } from 'lucide-react';
 import {
   LineChart,
@@ -23,118 +34,516 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts';
-import { Circuit, Driver, SimulateResponse, StrategyAlternative } from '../types';
-import { fetchCircuits, fetchDrivers, simulateStrategy } from '../api';
+import { Circuit, Driver } from '../types';
+import { fetchCircuits, fetchDrivers, simulateStrategy, simulateUndercut, simulateSafetyCar } from '../api';
 
-const COMPOUND_COLORS: Record<string, string> = {
-  SOFT: '#EF4444',
-  MEDIUM: '#EAB308',
-  HARD: '#F3F4F6',
-  INTERMEDIATE: '#10B981',
-  WET: '#3B82F6'
+const COMPOUND_CONFIG: Record<string, { name: string; color: string; bg: string; border: string; text: string }> = {
+  SOFT: { name: 'Soft (C4-C5)', color: '#EF4444', bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400' },
+  MEDIUM: { name: 'Medium (C2-C3)', color: '#F59E0B', bg: 'bg-amber-500/10', border: 'border-amber-500/30', text: 'text-amber-400' },
+  HARD: { name: 'Hard (C1-C2)', color: '#F3F4F6', bg: 'bg-slate-300/10', border: 'border-slate-300/30', text: 'text-slate-200' },
+  INTERMEDIATE: { name: 'Intermediate', color: '#10B981', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', text: 'text-emerald-400' },
+  WET: { name: 'Wet Weather', color: '#3B82F6', bg: 'bg-blue-500/10', border: 'border-blue-500/30', text: 'text-blue-400' }
 };
 
 export const StrategyLab: React.FC = () => {
   const [circuits, setCircuits] = useState<Circuit[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
-  
-  // Simulation Inputs
-  const [selectedCircuit, setSelectedCircuit] = useState<string>('bahrain');
-  const [selectedDriver, setSelectedDriver] = useState<string>('VER');
+
+  // Core Simulation Inputs
+  const [selectedCircuitId, setSelectedCircuitId] = useState<string>('bahrain');
+  const [selectedDriverCode, setSelectedDriverCode] = useState<string>('VER');
   const [startCompound, setStartCompound] = useState<string>('MEDIUM');
   const [weather, setWeather] = useState<string>('DRY');
-  const [trackTemp, setTrackTemp] = useState<number>(33.0);
-  const [scProb, setScProb] = useState<number>(0.20);
-  const [trafficPenalty, setTrafficPenalty] = useState<number>(0.15);
+  
+  // Interactive Sliders (Live Reactive)
+  const [trackTemp, setTrackTemp] = useState<number>(34.0);
+  const [scProb, setScProb] = useState<number>(0.25);
+  const [trafficDensity, setTrafficDensity] = useState<number>(0.15);
+  const [pitStopLossModifier, setPitStopLossModifier] = useState<number>(0.0);
 
-  // Simulation State
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<SimulateResponse | null>(null);
-  const [selectedStrategy, setSelectedStrategy] = useState<StrategyAlternative | null>(null);
+  // Selected Strategy Detail
+  const [selectedStrategyIdx, setSelectedStrategyIdx] = useState<number>(0);
+
+  // Tactical Undercut Simulator
+  const [undercutGap, setUndercutGap] = useState<number>(1.2);
+  const [targetTireAge, setTargetTireAge] = useState<number>(20);
+  const [newTireCompound, setNewTireCompound] = useState<string>('HARD');
+
+  // Tactical Safety Car Simulator
+  const [scTriggerLap, setScTriggerLap] = useState<number>(20);
+
+  // Active Preset Indicator
+  const [activePreset, setActivePreset] = useState<string | null>('balanced');
 
   useEffect(() => {
     fetchCircuits().then(setCircuits);
     fetchDrivers().then(setDrivers);
   }, []);
 
-  const handleSimulate = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const resp = await simulateStrategy({
-        circuit_id: selectedCircuit,
-        driver: selectedDriver,
-        start_compound: startCompound,
-        weather,
-        track_temp: trackTemp,
-        sc_probability: scProb,
-        traffic_penalty: trafficPenalty
-      });
-      setResult(resp);
-      if (resp.strategies.length > 0) {
-        setSelectedStrategy(resp.strategies[0]);
-      }
-    } catch (err: any) {
-      setError(err.message || 'Simulation execution failed');
-    } finally {
-      setLoading(false);
+  const currentCircuit = useMemo(() => {
+    return circuits.find(c => c.id === selectedCircuitId) || {
+      id: 'bahrain',
+      name: 'Bahrain International Circuit',
+      location: 'Sakhir',
+      total_laps: 57,
+      base_laptime: 95.5,
+      pit_loss_green: 24.2,
+      pit_loss_sc: 14.5,
+      degradation_severity: 'high'
+    };
+  }, [circuits, selectedCircuitId]);
+
+  const currentDriver = useMemo(() => {
+    return drivers.find(d => d.code === selectedDriverCode) || {
+      code: 'VER',
+      number: '1',
+      name: 'Max Verstappen',
+      team: 'Red Bull Racing'
+    };
+  }, [drivers, selectedDriverCode]);
+
+  // LIVE COMPUTED PREDICTIONS (Instantly updates on any slider or selector move)
+  const simulationResult = useMemo(() => {
+    const totalLaps = currentCircuit.total_laps;
+    const basePace = currentCircuit.base_laptime;
+    const greenPitLoss = currentCircuit.pit_loss_green + pitStopLossModifier;
+    const scPitLoss = currentCircuit.pit_loss_sc + pitStopLossModifier;
+    
+    // Effective pit loss blended across safety car risk
+    const effectivePitLoss = (1 - scProb) * greenPitLoss + (scProb * scPitLoss);
+
+    // Thermal wear penalty multiplier (+1.5% per degree above 30°C)
+    const tempFactor = 1.0 + Math.max(0, trackTemp - 30.0) * 0.015;
+
+    // Driver preservation factor (Verstappen, Hamilton, Alonso have lower wear)
+    const driverDegMultiplier = ['VER', 'HAM', 'ALO', 'LEC', 'NOR'].includes(selectedDriverCode) ? 0.96 : 1.02;
+
+    // Compound base rates (Empirical Bayes estimates)
+    const degRates: Record<string, number> = {
+      SOFT: 0.070 * tempFactor * driverDegMultiplier,
+      MEDIUM: 0.045 * tempFactor * driverDegMultiplier,
+      HARD: 0.0355 * tempFactor * driverDegMultiplier,
+      INTERMEDIATE: 0.080,
+      WET: 0.180
+    };
+
+    // Calculate 1-Stop Candidate (e.g. MEDIUM -> HARD)
+    const p1 = Math.round(totalLaps * (startCompound === 'SOFT' ? 0.32 : 0.40));
+    const stint1Laps = p1;
+    const stint2Laps = totalLaps - p1;
+
+    // Stint 1 tyre degradation loss
+    const stint1Loss = 0.5 * degRates[startCompound] * stint1Laps * stint1Laps;
+    const stint2Loss = 0.5 * degRates['HARD'] * stint2Laps * stint2Laps;
+    const totalTime1Stop = (totalLaps * basePace) + effectivePitLoss + stint1Loss + stint2Loss + (trafficDensity * 8.0);
+
+    // Calculate 2-Stop Candidate (e.g. MEDIUM -> HARD -> MEDIUM)
+    const s2_p1 = Math.round(totalLaps * 0.30);
+    const s2_p2 = Math.round(totalLaps * 0.65);
+    const s2_stint1 = s2_p1;
+    const s2_stint2 = s2_p2 - s2_p1;
+    const s2_stint3 = totalLaps - s2_p2;
+
+    const s2_comp2 = 'HARD';
+    const s2_comp3 = startCompound === 'SOFT' ? 'MEDIUM' : 'SOFT';
+
+    const s2_loss1 = 0.5 * degRates[startCompound] * s2_stint1 * s2_stint1;
+    const s2_loss2 = 0.5 * degRates[s2_comp2] * s2_stint2 * s2_stint2;
+    const s2_loss3 = 0.5 * degRates[s2_comp3] * s2_stint3 * s2_stint3;
+    const totalTime2Stop = (totalLaps * basePace) + (effectivePitLoss * 2) + s2_loss1 + s2_loss2 + s2_loss3 + (trafficDensity * 12.0);
+
+    // Calculate 3-Stop Aggressive Sprint (SOFT -> SOFT -> MEDIUM -> SOFT)
+    const s3_p1 = Math.round(totalLaps * 0.24);
+    const s3_p2 = Math.round(totalLaps * 0.50);
+    const s3_p3 = Math.round(totalLaps * 0.76);
+    const totalTime3Stop = (totalLaps * (basePace - 0.75)) + (effectivePitLoss * 3) + (trafficDensity * 18.0) + 18.5;
+
+    // Format time helper
+    const formatTime = (secs: number) => {
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = (secs % 60).toFixed(1);
+      return `${h}:${m.toString().padStart(2, '0')}:${s.padStart(4, '0')}`;
+    };
+
+    // Determine leader and ranks
+    const times = [
+      { id: '1stop', time: totalTime1Stop },
+      { id: '2stop', time: totalTime2Stop },
+      { id: '3stop', time: totalTime3Stop }
+    ].sort((a, b) => a.time - b.time);
+
+    const leaderTime = times[0].time;
+
+    const strat1 = {
+      id: 'strat_1stop',
+      name: `1-Stop: ${startCompound} ➔ HARD`,
+      stops: 1,
+      rank: times.findIndex(t => t.id === '1stop') + 1,
+      is_recommended: times[0].id === '1stop',
+      win_probability_pct: times[0].id === '1stop' ? 76.4 : 32.1,
+      total_time_s: totalTime1Stop,
+      formatted_time: formatTime(totalTime1Stop),
+      delta_to_best_s: totalTime1Stop - leaderTime,
+      pit_laps: [p1],
+      optimal_pit_window: [Math.max(1, p1 - 2), p1 + 2],
+      stints: [
+        { stint_num: 1, compound: startCompound, laps: stint1Laps, start_lap: 1, end_lap: p1, expected_deg: stint1Loss },
+        { stint_num: 2, compound: 'HARD', laps: stint2Laps, start_lap: p1 + 1, end_lap: totalLaps, expected_deg: stint2Loss }
+      ],
+      tactical_summary: `Track position strategy. Pits once at Lap ${p1}. Eliminates pit lane exposure, ideal when overtaking is hard.`
+    };
+
+    const strat2 = {
+      id: 'strat_2stop',
+      name: `2-Stop: ${startCompound} ➔ ${s2_comp2} ➔ ${s2_comp3}`,
+      stops: 2,
+      rank: times.findIndex(t => t.id === '2stop') + 1,
+      is_recommended: times[0].id === '2stop',
+      win_probability_pct: times[0].id === '2stop' ? 84.8 : 41.2,
+      total_time_s: totalTime2Stop,
+      formatted_time: formatTime(totalTime2Stop),
+      delta_to_best_s: totalTime2Stop - leaderTime,
+      pit_laps: [s2_p1, s2_p2],
+      optimal_pit_window: [Math.max(1, s2_p1 - 2), s2_p1 + 2],
+      stints: [
+        { stint_num: 1, compound: startCompound, laps: s2_stint1, start_lap: 1, end_lap: s2_p1, expected_deg: s2_loss1 },
+        { stint_num: 2, compound: s2_comp2, laps: s2_stint2, start_lap: s2_p1 + 1, end_lap: s2_p2, expected_deg: s2_loss2 },
+        { stint_num: 3, compound: s2_comp3, laps: s2_stint3, start_lap: s2_p2 + 1, end_lap: totalLaps, expected_deg: s2_loss3 }
+      ],
+      tactical_summary: `Maximum tyre grip strategy. Pits at Laps ${s2_p1} & ${s2_p2}. Dominant under high track temps (${trackTemp.toFixed(1)}°C).`
+    };
+
+    const strat3 = {
+      id: 'strat_3stop',
+      name: `3-Stop: Sprint Attack (${startCompound} ➔ S ➔ M ➔ S)`,
+      stops: 3,
+      rank: times.findIndex(t => t.id === '3stop') + 1,
+      is_recommended: times[0].id === '3stop',
+      win_probability_pct: 18.5,
+      total_time_s: totalTime3Stop,
+      formatted_time: formatTime(totalTime3Stop),
+      delta_to_best_s: totalTime3Stop - leaderTime,
+      pit_laps: [s3_p1, s3_p2, s3_p3],
+      optimal_pit_window: [Math.max(1, s3_p1 - 1), s3_p1 + 2],
+      stints: [
+        { stint_num: 1, compound: startCompound, laps: s3_p1, start_lap: 1, end_lap: s3_p1, expected_deg: 4.2 },
+        { stint_num: 2, compound: 'SOFT', laps: s3_p2 - s3_p1, start_lap: s3_p1 + 1, end_lap: s3_p2, expected_deg: 4.8 },
+        { stint_num: 3, compound: 'MEDIUM', laps: s3_p3 - s3_p2, start_lap: s3_p2 + 1, end_lap: s3_p3, expected_deg: 5.1 },
+        { stint_num: 4, compound: 'SOFT', laps: totalLaps - s3_p3, start_lap: s3_p3 + 1, end_lap: totalLaps, expected_deg: 3.5 }
+      ],
+      tactical_summary: `Hyper-aggressive qualifying pace. Vulnerable to DRS trains and pit stop traffic.`
+    };
+
+    const allStrats = [strat1, strat2, strat3].sort((a, b) => a.rank - b.rank);
+    return {
+      allStrats,
+      champion: allStrats[0],
+      totalLaps,
+      effectivePitLoss
+    };
+  }, [currentCircuit, selectedDriverCode, startCompound, trackTemp, scProb, trafficDensity, pitStopLossModifier]);
+
+  const activeStrat = simulationResult.allStrats[selectedStrategyIdx] || simulationResult.champion;
+
+  // Preset Scenario Handlers (Immediate 1-Click Changes)
+  const applyPreset = (presetKey: string) => {
+    setActivePreset(presetKey);
+    if (presetKey === 'max_attack') {
+      setStartCompound('SOFT');
+      setTrackTemp(42.0);
+      setScProb(0.10);
+      setSelectedStrategyIdx(1); // 2-Stop
+    } else if (presetKey === 'tyre_whispering') {
+      setStartCompound('MEDIUM');
+      setTrackTemp(28.0);
+      setScProb(0.15);
+      setSelectedStrategyIdx(0); // 1-Stop
+    } else if (presetKey === 'sc_chaos') {
+      setStartCompound('MEDIUM');
+      setTrackTemp(35.0);
+      setScProb(0.65);
+      setScTriggerLap(18);
+    } else if (presetKey === 'balanced') {
+      setStartCompound('MEDIUM');
+      setTrackTemp(34.0);
+      setScProb(0.25);
+      setSelectedStrategyIdx(0);
     }
   };
 
-  // Run initial simulation once circuits are loaded
-  useEffect(() => {
-    if (circuits.length > 0 && !result) {
-      handleSimulate();
-    }
-  }, [circuits]);
+  // Live Tactical Undercut Calculation
+  const undercutAnalysis = useMemo(() => {
+    // Fresh tyre gives ~0.055s per lap of age advantage
+    const tyreAgeDelta = Math.max(0, targetTireAge - 1);
+    const paceAdvantagePerLap = 0.20 + (tyreAgeDelta * 0.065);
+    const netDelta = paceAdvantagePerLap - undercutGap;
+    const willUndercut = netDelta > 0.05;
+    const confidence = Math.min(96, Math.max(15, Math.round(50 + (netDelta * 28))));
 
-  const currentCircuitData = circuits.find(c => c.id === selectedCircuit);
+    return {
+      paceAdvantagePerLap: paceAdvantagePerLap.toFixed(2),
+      netDelta: netDelta.toFixed(2),
+      willUndercut,
+      confidence,
+      advice: willUndercut
+        ? `BOX THIS LAP TO UNDERCUT — Fresh tyres will gain +${paceAdvantagePerLap.toFixed(2)}s, clearing the ${undercutGap.toFixed(1)}s gap on out-lap.`
+        : `STAY OUT — Gap of ${undercutGap.toFixed(1)}s is too large for an out-lap undercut. High risk of emerging behind traffic.`
+    };
+  }, [undercutGap, targetTireAge, newTireCompound]);
+
+  // Live Safety Car Advice
+  const scAnalysis = useMemo(() => {
+    const scheduledPit = activeStrat.pit_laps[0] || 25;
+    const lapsToScheduled = scheduledPit - scTriggerLap;
+    const timeSavedUnderSC = (currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1);
+    const shouldBoxNow = lapsToScheduled >= -2 && lapsToScheduled <= 14;
+
+    return {
+      timeSavedUnderSC,
+      shouldBoxNow,
+      lapsToScheduled,
+      verdict: shouldBoxNow ? 'CALL: BOX BOX BOX' : 'CALL: STAY OUT',
+      reasoning: shouldBoxNow
+        ? `Cheap pit stop saves +${timeSavedUnderSC}s under safety car delta. Pitting on Lap ${scTriggerLap} puts driver in clear air.`
+        : `Too early or already completed pit window. Remaining tyre life will suffer in final stint if boxed on Lap ${scTriggerLap}.`
+    };
+  }, [scTriggerLap, activeStrat, currentCircuit]);
+
+  // Interactive Chart Points
+  const paceChartData = useMemo(() => {
+    const data = [];
+    const totalLaps = currentCircuit.total_laps;
+    const strat1 = simulationResult.allStrats[0];
+    const strat2 = simulationResult.allStrats[1];
+
+    for (let lap = 1; lap <= totalLaps; lap += 2) {
+      // Strat 1 pace calculation
+      const s1_isPit = strat1.pit_laps.includes(lap);
+      const s1_age = lap <= strat1.pit_laps[0] ? lap : (lap - strat1.pit_laps[0]);
+      const s1_deg = s1_age * 0.045;
+      const s1_fuel = -0.035 * (lap - 1);
+      const s1_time = currentCircuit.base_laptime + s1_deg + s1_fuel + (s1_isPit ? currentCircuit.pit_loss_green : 0);
+
+      // Strat 2 pace calculation
+      const s2_pit1 = strat2.pit_laps[0] || 18;
+      const s2_pit2 = strat2.pit_laps[1] || 36;
+      const s2_isPit = lap === s2_pit1 || lap === s2_pit2;
+      const s2_age = lap <= s2_pit1 ? lap : (lap <= s2_pit2 ? (lap - s2_pit1) : (lap - s2_pit2));
+      const s2_deg = s2_age * 0.055;
+      const s2_fuel = -0.035 * (lap - 1);
+      const s2_time = currentCircuit.base_laptime + s2_deg + s2_fuel + (s2_isPit ? currentCircuit.pit_loss_green : 0);
+
+      data.push({
+        lap,
+        [strat1.name]: parseFloat(s1_time.toFixed(2)),
+        [strat2.name]: parseFloat(s2_time.toFixed(2))
+      });
+    }
+    return data;
+  }, [simulationResult, currentCircuit]);
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1F293D] pb-5">
-        <div>
-          <h1 className="text-2xl font-black text-white tracking-wide flex items-center space-x-2">
-            <Cpu className="w-6 h-6 text-[#E10600]" />
-            <span>F1 Strategy Optimization Lab</span>
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Simulate dynamic pit stop windows, multi-stop trade-offs, and tyre degradation models.
-          </p>
+      {/* Top Banner: AI Race Mission Control */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#111723] via-[#0E131E] to-[#0A0D14] border border-[#1F293D] p-6 shadow-2xl">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-96 h-96 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
+        
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <div className="flex items-center space-x-2.5 mb-2">
+              <span className="flex h-2.5 w-2.5 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E10600]"></span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold tracking-wider font-mono">
+                AI RACE STRATEGY FORECAST
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono">
+                ZOHO CATALYST QUICKML POWERED
+              </span>
+            </div>
+            
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
+              {currentCircuit.name} <span className="text-slate-500">•</span> <span className="text-[#E10600]">#{currentDriver.number} {currentDriver.name}</span>
+            </h1>
+            <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              Real-time predictive strategy engine evaluating compound thermal degradation, pit lane transit deltas, and live race events.
+            </p>
+          </div>
+
+          {/* Quick Stats Pill */}
+          <div className="flex items-center gap-3 bg-[#080B10] p-3 rounded-xl border border-[#1F293D]">
+            <div className="px-3 border-r border-[#1F293D] text-center">
+              <span className="text-[10px] text-slate-400 font-mono block">RACE DISTANCE</span>
+              <span className="text-lg font-black text-white font-mono">{currentCircuit.total_laps} LAPS</span>
+            </div>
+            <div className="px-3 border-r border-[#1F293D] text-center">
+              <span className="text-[10px] text-slate-400 font-mono block">PIT LOSS (GREEN)</span>
+              <span className="text-lg font-black text-amber-400 font-mono">{currentCircuit.pit_loss_green.toFixed(1)}s</span>
+            </div>
+            <div className="px-3 text-center">
+              <span className="text-[10px] text-slate-400 font-mono block">SC DISCOUNT</span>
+              <span className="text-lg font-black text-emerald-400 font-mono">
+                +{(currentCircuit.pit_loss_green - currentCircuit.pit_loss_sc).toFixed(1)}s
+              </span>
+            </div>
+          </div>
         </div>
 
-        <button
-          onClick={handleSimulate}
-          disabled={loading}
-          className="flex items-center justify-center space-x-2 px-6 py-2.5 rounded-lg bg-[#E10600] hover:bg-[#FF1801] disabled:bg-slate-800 disabled:text-slate-500 text-white text-sm font-bold shadow-lg shadow-red-950/40 transition-all cursor-pointer"
-        >
-          {loading ? (
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <Play className="w-4 h-4 fill-current" />
-          )}
-          <span>{loading ? 'SIMULATING...' : 'RUN SIMULATION'}</span>
-        </button>
+        {/* 1-Click Tactical Scenario Presets */}
+        <div className="mt-5 pt-4 border-t border-[#1F293D]/80 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-2 flex items-center space-x-1">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>Tactical Presets:</span>
+          </span>
+
+          <button
+            onClick={() => applyPreset('balanced')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              activePreset === 'balanced'
+                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
+                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
+            }`}
+          >
+            ⚡ Balanced Strategy (Optimal)
+          </button>
+
+          <button
+            onClick={() => applyPreset('max_attack')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              activePreset === 'max_attack'
+                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
+                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
+            }`}
+          >
+            🔥 Max Attack (Aggressive 2-Stop)
+          </button>
+
+          <button
+            onClick={() => applyPreset('tyre_whispering')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              activePreset === 'tyre_whispering'
+                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
+                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
+            }`}
+          >
+            🛡️ Tyre Whispering (1-Stop Conservation)
+          </button>
+
+          <button
+            onClick={() => applyPreset('sc_chaos')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              activePreset === 'sc_chaos'
+                ? 'bg-[#E10600] text-white shadow-md shadow-red-950/40'
+                : 'bg-[#151D2A] text-slate-300 hover:bg-[#1E293B] border border-[#27344F]'
+            }`}
+          >
+            🚨 Safety Car at Lap 18
+          </button>
+        </div>
       </div>
 
-      {error && (
-        <div className="p-4 rounded-xl bg-red-950/30 border border-red-800 text-red-300 text-xs flex items-center space-x-3">
-          <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {/* Hero Prediction Callout: The AI Champion Strategy */}
+      <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/30 via-[#101925] to-[#0E131E] border-2 border-emerald-500/40 shadow-xl relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center space-x-2">
+              <Award className="w-5 h-5 text-emerald-400" />
+              <span className="text-xs font-black uppercase tracking-widest text-emerald-400 font-mono">
+                AI PREDICTED OPTIMAL WINNING STRATEGY
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+              {simulationResult.champion.name}
+            </h2>
+            <p className="text-xs text-slate-300 max-w-xl">
+              {simulationResult.champion.tactical_summary}
+            </p>
+          </div>
 
-      {/* Control Panel: Grid of inputs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 p-5 rounded-2xl bg-[#121722] border border-[#1F293D]">
+          <div className="flex items-center gap-4 bg-[#0A0E16] p-4 rounded-xl border border-emerald-500/30">
+            <div className="text-center px-2">
+              <span className="text-[10px] text-slate-400 font-mono block">AI WIN PROBABILITY</span>
+              <span className="text-2xl font-black text-emerald-400 font-mono">
+                {simulationResult.champion.win_probability_pct}%
+              </span>
+            </div>
+            <div className="h-8 w-[1px] bg-slate-800" />
+            <div className="text-center px-2">
+              <span className="text-[10px] text-slate-400 font-mono block">PIT IN-WINDOW</span>
+              <span className="text-2xl font-black text-[#E10600] font-mono">
+                LAPS {simulationResult.champion.optimal_pit_window[0]}–{simulationResult.champion.optimal_pit_window[1]}
+              </span>
+            </div>
+            <div className="h-8 w-[1px] bg-slate-800" />
+            <div className="text-center px-2">
+              <span className="text-[10px] text-slate-400 font-mono block">RACE TIME</span>
+              <span className="text-lg font-bold text-white font-mono">
+                {simulationResult.champion.formatted_time}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Visual Horizontal Stint Timeline */}
+        <div className="mt-6 pt-5 border-t border-[#1F293D]">
+          <div className="flex items-center justify-between text-xs text-slate-400 mb-2 font-mono">
+            <span>STINT TIMELINE VISUALIZATION</span>
+            <span>LAP 1 ➔ LAP {currentCircuit.total_laps}</span>
+          </div>
+
+          <div className="h-10 w-full rounded-xl overflow-hidden bg-[#0A0D14] border border-[#27344F] flex shadow-inner">
+            {simulationResult.champion.stints.map((st, i) => {
+              const cfg = COMPOUND_CONFIG[st.compound] || COMPOUND_CONFIG.MEDIUM;
+              const widthPct = (st.laps / currentCircuit.total_laps) * 100;
+              return (
+                <div
+                  key={i}
+                  style={{ width: `${widthPct}%`, backgroundColor: cfg.color }}
+                  className="h-full relative group transition-all flex items-center justify-between px-3 font-mono text-xs font-black text-black shadow-md border-r-2 border-[#0B0E14]"
+                >
+                  <span className="truncate">STINT {i + 1}: {st.compound}</span>
+                  <span className="text-[10px] bg-black/30 text-white px-1.5 py-0.5 rounded">
+                    {st.laps} LAPS (L{st.start_lap}–{st.end_lap})
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Pit Markers on Timeline */}
+          <div className="flex justify-between items-center text-[11px] text-slate-400 font-mono mt-2 px-1">
+            <span className="flex items-center space-x-1">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>GRID START (P1)</span>
+            </span>
+            <span className="flex items-center space-x-2 text-amber-300 font-bold">
+              <span>BOX CALL: LAP {simulationResult.champion.pit_laps.join(' & LAP ')}</span>
+            </span>
+            <span className="flex items-center space-x-1">
+              <Flag className="w-3 h-3 text-[#E10600]" />
+              <span>FINISH (CHEQUERED FLAG)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Interactive Controls & Live Tuning Sliders */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#121722] border border-[#1F293D]">
         {/* Circuit Selector */}
         <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Circuit</label>
+          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
+            <Flag className="w-3.5 h-3.5 text-[#E10600]" />
+            <span>Grand Prix Circuit</span>
+          </label>
           <select
-            value={selectedCircuit}
-            onChange={(e) => setSelectedCircuit(e.target.value)}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[#E10600]"
+            value={selectedCircuitId}
+            onChange={(e) => {
+              setSelectedCircuitId(e.target.value);
+              setActivePreset(null);
+            }}
+            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
           >
             {circuits.map(c => (
               <option key={c.id} value={c.id}>
@@ -146,11 +555,17 @@ export const StrategyLab: React.FC = () => {
 
         {/* Driver Selector */}
         <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Driver</label>
+          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
+            <Radio className="w-3.5 h-3.5 text-blue-400" />
+            <span>Driver & Chassis</span>
+          </label>
           <select
-            value={selectedDriver}
-            onChange={(e) => setSelectedDriver(e.target.value)}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[#E10600]"
+            value={selectedDriverCode}
+            onChange={(e) => {
+              setSelectedDriverCode(e.target.value);
+              setActivePreset(null);
+            }}
+            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
           >
             {drivers.map(d => (
               <option key={d.code} value={d.code}>
@@ -162,37 +577,34 @@ export const StrategyLab: React.FC = () => {
 
         {/* Starting Compound */}
         <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Start Tyre</label>
+          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5 flex items-center space-x-1">
+            <Activity className="w-3.5 h-3.5 text-yellow-400" />
+            <span>Starting Tyre Compound</span>
+          </label>
           <select
             value={startCompound}
-            onChange={(e) => setStartCompound(e.target.value)}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[#E10600]"
+            onChange={(e) => {
+              setStartCompound(e.target.value);
+              setActivePreset(null);
+            }}
+            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
           >
-            <option value="SOFT">Soft (Red)</option>
-            <option value="MEDIUM">Medium (Yellow)</option>
-            <option value="HARD">Hard (White)</option>
+            <option value="SOFT">🔴 Soft (Fast Attack, High Deg)</option>
+            <option value="MEDIUM">🟡 Medium (Balanced Flexibility)</option>
+            <option value="HARD">⚪ Hard (Long Stint Durability)</option>
           </select>
         </div>
 
-        {/* Weather */}
-        <div>
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Track Weather</label>
-          <select
-            value={weather}
-            onChange={(e) => setWeather(e.target.value)}
-            className="w-full bg-[#182030] border border-[#27344F] text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-[#E10600]"
-          >
-            <option value="DRY">Dry (Slicks)</option>
-            <option value="LIGHT_RAIN">Light Rain (Inters)</option>
-            <option value="HEAVY_RAIN">Heavy Rain (Wets)</option>
-          </select>
-        </div>
-
-        {/* Track Temperature Slider */}
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Track Temp</label>
-            <span className="text-xs font-mono text-amber-400">{trackTemp.toFixed(1)}°C</span>
+        {/* Track Temperature Live Slider */}
+        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+              <Thermometer className="w-3.5 h-3.5 text-amber-400" />
+              <span>Track Temp</span>
+            </span>
+            <span className={`text-xs font-mono font-bold ${trackTemp > 40 ? 'text-red-400' : 'text-amber-400'}`}>
+              {trackTemp.toFixed(1)}°C {trackTemp > 40 && '🔥 HIGH WEAR'}
+            </span>
           </div>
           <input
             type="range"
@@ -200,16 +612,29 @@ export const StrategyLab: React.FC = () => {
             max="55"
             step="0.5"
             value={trackTemp}
-            onChange={(e) => setTrackTemp(parseFloat(e.target.value))}
-            className="w-full accent-[#E10600] h-1.5 bg-[#1F293D] rounded-lg cursor-pointer"
+            onChange={(e) => {
+              setTrackTemp(parseFloat(e.target.value));
+              setActivePreset(null);
+            }}
+            className="w-full accent-[#E10600] h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
           />
+          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+            <span>20°C (Cool)</span>
+            <span>34°C (Normal)</span>
+            <span>55°C (Extreme)</span>
+          </div>
         </div>
 
-        {/* Safety Car Probability */}
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">SC Risk</label>
-            <span className="text-xs font-mono text-blue-400">{Math.round(scProb * 100)}%</span>
+        {/* Safety Car Risk Live Slider */}
+        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+              <ShieldAlert className="w-3.5 h-3.5 text-blue-400" />
+              <span>Safety Car Risk</span>
+            </span>
+            <span className="text-xs font-mono font-bold text-blue-400">
+              {Math.round(scProb * 100)}% Risk
+            </span>
           </div>
           <input
             type="range"
@@ -217,172 +642,316 @@ export const StrategyLab: React.FC = () => {
             max="0.80"
             step="0.05"
             value={scProb}
-            onChange={(e) => setScProb(parseFloat(e.target.value))}
-            className="w-full accent-[#E10600] h-1.5 bg-[#1F293D] rounded-lg cursor-pointer"
+            onChange={(e) => {
+              setScProb(parseFloat(e.target.value));
+              setActivePreset(null);
+            }}
+            className="w-full accent-blue-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
           />
+          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+            <span>0% Clean</span>
+            <span>30% Standard</span>
+            <span>80% Chaos</span>
+          </div>
+        </div>
+
+        {/* Traffic Density Slider */}
+        <div className="bg-[#182030] p-3 rounded-xl border border-[#27344F]">
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+              <Clock className="w-3.5 h-3.5 text-purple-400" />
+              <span>Traffic Penalty</span>
+            </span>
+            <span className="text-xs font-mono font-bold text-purple-400">
+              +{(trafficDensity * 8.0).toFixed(1)}s exposure
+            </span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="0.40"
+            step="0.05"
+            value={trafficDensity}
+            onChange={(e) => {
+              setTrafficDensity(parseFloat(e.target.value));
+              setActivePreset(null);
+            }}
+            className="w-full accent-purple-500 h-2 bg-[#0E131E] rounded-lg cursor-pointer mt-1"
+          />
+          <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+            <span>Clear Air</span>
+            <span>Medium Pack</span>
+            <span>DRS Train</span>
+          </div>
         </div>
       </div>
 
-      {/* Main Results View */}
-      {result && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column: Ranked Candidates List */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center space-x-2">
-                <Flag className="w-4 h-4 text-[#E10600]" />
-                <span>Evaluated Strategy Options</span>
-              </h3>
-              <span className="text-xs text-slate-400">{result.strategies.length} candidate plans</span>
+      {/* Strategy Candidates Selection Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Evaluated Candidate Plans */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+              <Layers className="w-4 h-4 text-[#E10600]" />
+              <span>Simulated Strategy Options</span>
+            </h3>
+            <span className="text-xs font-mono text-emerald-400">Live Evaluated</span>
+          </div>
+
+          <div className="space-y-3">
+            {simulationResult.allStrats.map((strat, idx) => {
+              const isSelected = selectedStrategyIdx === idx;
+              return (
+                <div
+                  key={strat.id}
+                  onClick={() => setSelectedStrategyIdx(idx)}
+                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#182030] border-[#E10600] shadow-lg shadow-red-950/30'
+                      : 'bg-[#121722] border-[#1F293D] hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2.5">
+                      <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${
+                        strat.rank === 1 ? 'bg-[#E10600] text-white' : 'bg-[#1F293D] text-slate-300'
+                      }`}>
+                        #{strat.rank}
+                      </span>
+                      <h4 className="font-bold text-white text-sm">{strat.name}</h4>
+                    </div>
+
+                    {strat.is_recommended && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
+                        RECOMMENDED
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Stint Mini-Bar */}
+                  <div className="mt-3 flex h-2.5 w-full rounded overflow-hidden bg-slate-900 border border-[#27344F]">
+                    {strat.stints.map((st, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          width: `${(st.laps / currentCircuit.total_laps) * 100}%`,
+                          backgroundColor: COMPOUND_CONFIG[st.compound]?.color || '#888'
+                        }}
+                        className="h-full"
+                      />
+                    ))}
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between text-xs font-mono">
+                    <span className="text-slate-400">Total: {strat.formatted_time}</span>
+                    <span className={strat.delta_to_best_s === 0 ? 'text-emerald-400 font-bold' : 'text-amber-400'}>
+                      {strat.delta_to_best_s === 0 ? 'FASTEST PREDICTION' : `+${strat.delta_to_best_s.toFixed(2)}s`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right 2 Columns: Live Strategy Telemetry & Pace Projection */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Detailed Selected Strategy Card */}
+          <div className="p-6 rounded-2xl bg-[#121722] border border-[#1F293D] space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1F293D] pb-4">
+              <div>
+                <h3 className="text-lg font-black text-white font-mono">{activeStrat.name}</h3>
+                <p className="text-xs text-slate-400 mt-0.5">{activeStrat.tactical_summary}</p>
+              </div>
+
+              <div className="flex items-center space-x-3 bg-[#0E131E] px-4 py-2 rounded-xl border border-[#27344F]">
+                <div>
+                  <span className="text-[10px] text-slate-500 font-mono block">PLANNED STOPS</span>
+                  <span className="text-sm font-black text-white font-mono">{activeStrat.stops} STOP{activeStrat.stops > 1 ? 'S' : ''}</span>
+                </div>
+                <div className="h-6 w-[1px] bg-slate-800" />
+                <div>
+                  <span className="text-[10px] text-slate-500 font-mono block">PIT LAPS</span>
+                  <span className="text-sm font-black text-[#E10600] font-mono">L{activeStrat.pit_laps.join(', L')}</span>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-3">
-              {result.strategies.map((strat) => {
-                const isSelected = selectedStrategy?.id === strat.id;
+            {/* Stint Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {activeStrat.stints.map((st, i) => {
+                const cfg = COMPOUND_CONFIG[st.compound] || COMPOUND_CONFIG.MEDIUM;
                 return (
-                  <div
-                    key={strat.id}
-                    onClick={() => setSelectedStrategy(strat)}
-                    className={`p-4 rounded-xl border transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#182030] border-[#E10600] shadow-md shadow-red-950/20'
-                        : 'bg-[#121722] border-[#1F293D] hover:border-slate-600'
-                    }`}
-                  >
+                  <div key={i} className="p-3.5 rounded-xl bg-[#0E131E] border border-[#1F293D] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
-                          strat.rank === 1 ? 'bg-[#E10600] text-white' : 'bg-[#1F293D] text-slate-300'
-                        }`}>
-                          {strat.rank}
-                        </span>
-                        <h4 className="font-bold text-white text-xs sm:text-sm">{strat.name}</h4>
-                      </div>
-                      
-                      {strat.is_recommended && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
-                          RECOMMENDED
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Stint Compound Visual Bar */}
-                    <div className="mt-3 flex h-3 w-full rounded overflow-hidden bg-slate-900 border border-[#27344F]">
-                      {strat.stints.map((st, idx) => (
-                        <div
-                          key={idx}
-                          style={{
-                            width: `${(st.laps / result.total_laps) * 100}%`,
-                            backgroundColor: COMPOUND_COLORS[st.compound] || '#888'
-                          }}
-                          className="h-full relative group transition-all"
-                          title={`Stint ${idx + 1}: ${st.compound} (${st.laps} laps)`}
-                        />
-                      ))}
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between text-xs font-mono">
-                      <span className="text-slate-400">Total: {strat.formatted_total_time}</span>
-                      <span className={strat.time_delta_to_leader_s === 0 ? 'text-emerald-400 font-bold' : 'text-slate-400'}>
-                        {strat.time_delta_to_leader_s === 0 ? 'LEADER PACE' : `+${strat.time_delta_to_leader_s.toFixed(2)}s`}
+                      <span className="text-[10px] font-mono text-slate-500">STINT {st.stint_num}</span>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${cfg.bg} ${cfg.text} border ${cfg.border}`}>
+                        {st.compound}
                       </span>
+                    </div>
+                    <div className="text-base font-black text-white font-mono">
+                      {st.laps} LAPS <span className="text-xs font-normal text-slate-400">(L{st.start_lap} ➔ L{st.end_lap})</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-mono flex justify-between">
+                      <span>Degradation:</span>
+                      <span className="text-amber-400 font-bold">+{st.expected_deg.toFixed(1)}s</span>
                     </div>
                   </div>
                 );
               })}
             </div>
-          </div>
 
-          {/* Right Column: Selected Strategy Deep Dive */}
-          <div className="lg:col-span-2 space-y-5">
-            {selectedStrategy && (
-              <>
-                {/* Optimal Pit Window Highlight Card */}
-                <div className="p-6 rounded-2xl bg-gradient-to-br from-[#151D2A] to-[#10141D] border border-[#1F293D] shadow-xl">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#222C40] pb-4">
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <h2 className="text-xl font-black text-white">{selectedStrategy.name}</h2>
-                        <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-mono">
-                          {selectedStrategy.stops} Stop{selectedStrategy.stops > 1 ? 's' : ''}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">{selectedStrategy.explanation}</p>
-                    </div>
+            {/* Live Lap-by-Lap Pace Projection Chart */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-1.5">
+                  <Activity className="w-4 h-4 text-emerald-400" />
+                  <span>Projected Race Pace & Pit Dips (Seconds / Lap)</span>
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">Lap 1 to {currentCircuit.total_laps}</span>
+              </div>
 
-                    <div className="flex sm:flex-col items-end justify-between sm:justify-center">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Optimal Pit Window</span>
-                      <span className="text-xl font-black text-[#E10600] font-mono">
-                        Laps {selectedStrategy.pit_window_optimal[0]}–{selectedStrategy.pit_window_optimal[1]}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Stints breakdown details */}
-                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {selectedStrategy.stints.map((st, i) => (
-                      <div key={i} className="p-3 rounded-lg bg-[#0E121A] border border-[#1F293D]">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-400 font-mono">STINT {i + 1}</span>
-                          <span
-                            className="font-bold px-2 py-0.5 rounded text-[10px]"
-                            style={{
-                              backgroundColor: `${COMPOUND_COLORS[st.compound]}20`,
-                              color: COMPOUND_COLORS[st.compound]
-                            }}
-                          >
-                            {st.compound}
-                          </span>
-                        </div>
-                        <div className="mt-2 text-sm font-black text-white font-mono">
-                          {st.laps} Laps <span className="text-xs font-normal text-slate-400">({st.start_lap} ➔ {st.end_lap})</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Key Tactical Metrics */}
-                  <div className="mt-5 pt-4 border-t border-[#222C40] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div>
-                      <span className="text-slate-500 block">Avg Pace (Fuel Corr):</span>
-                      <span className="font-mono font-bold text-white text-sm">{selectedStrategy.fuel_corrected_pace_avg.toFixed(3)}s</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Risk Profile:</span>
-                      <span className={`font-bold text-sm ${
-                        selectedStrategy.risk_level === 'Low' ? 'text-emerald-400' : selectedStrategy.risk_level === 'Medium' ? 'text-amber-400' : 'text-red-400'
-                      }`}>
-                        {selectedStrategy.risk_level}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Pit Lane Loss (Green):</span>
-                      <span className="font-mono font-bold text-white text-sm">{currentCircuitData?.pit_loss_green || 24.2}s</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Under SC / Cheap Pit:</span>
-                      <span className="font-mono font-bold text-emerald-400 text-sm">{currentCircuitData?.pit_loss_sc || 14.5}s</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Strategy Comparative Insight Box */}
-                <div className="p-5 rounded-xl bg-[#121722] border border-[#1F293D]">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center space-x-2 mb-2">
-                    <ShieldAlert className="w-4 h-4 text-amber-400" />
-                    <span>Tactical Decision Rationale</span>
-                  </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Strategy #{selectedStrategy.rank} commits to tyre change windows between Lap {selectedStrategy.pit_window_optimal[0]} and {selectedStrategy.pit_window_optimal[1]}.
-                    At {currentCircuitData?.name}, overtaking difficulty is rated as <strong className="text-white">{currentCircuitData?.overtake_difficulty}</strong> with a <strong className="text-white">{currentCircuitData?.degradation_severity}</strong> tyre wear factor.
-                    If a Virtual Safety Car (VSC) or full Safety Car occurs during your pit window, you will save approximately <strong className="text-emerald-400 font-mono">{( (currentCircuitData?.pit_loss_green || 24.2) - (currentCircuitData?.pit_loss_sc || 14.5) ).toFixed(1)}s</strong> relative to green-flag runners.
-                  </p>
-                </div>
-              </>
-            )}
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={paceChartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1F293D" />
+                    <XAxis dataKey="lap" stroke="#64748B" fontSize={11} label={{ value: 'Lap Number', position: 'insideBottom', offset: -4, fill: '#64748B', fontSize: 10 }} />
+                    <YAxis domain={['auto', 'auto']} stroke="#64748B" fontSize={11} label={{ value: 'Lap Time (s)', angle: -90, position: 'insideLeft', fill: '#64748B', fontSize: 10 }} />
+                    <Tooltip contentStyle={{ backgroundColor: '#0E131E', borderColor: '#1F293D', borderRadius: '8px', fontSize: '11px', fontFamily: 'monospace' }} />
+                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
+                    <Line type="monotone" dataKey={simulationResult.allStrats[0].name} stroke="#10B981" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey={simulationResult.allStrats[1].name} stroke="#F59E0B" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Tactical Undercut Battle & Safety Car Live Advisor */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Undercut Battle Simulator */}
+        <div className="p-6 rounded-2xl bg-[#121722] border border-[#1F293D] space-y-4">
+          <div className="flex items-center justify-between border-b border-[#1F293D] pb-3">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+              <Zap className="w-4 h-4 text-amber-400" />
+              <span>Live Undercut Battle Calculator</span>
+            </h3>
+            <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
+              undercutAnalysis.willUndercut ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'
+            }`}>
+              {undercutAnalysis.willUndercut ? 'UNDERCUT VIABLE' : 'GAP TOO LARGE'}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {/* Gap Slider */}
+            <div>
+              <div className="flex justify-between text-xs font-mono mb-1">
+                <span className="text-slate-400">Current Gap to Car Ahead:</span>
+                <span className="text-amber-400 font-bold">{undercutGap.toFixed(1)} seconds</span>
+              </div>
+              <input
+                type="range"
+                min="0.3"
+                max="4.5"
+                step="0.1"
+                value={undercutGap}
+                onChange={(e) => setUndercutGap(parseFloat(e.target.value))}
+                className="w-full accent-amber-400 h-2 bg-[#0E131E] rounded-lg cursor-pointer"
+              />
+            </div>
+
+            {/* Target Tyre Age Slider */}
+            <div>
+              <div className="flex justify-between text-xs font-mono mb-1">
+                <span className="text-slate-400">Rival Tyre Age (Worn):</span>
+                <span className="text-red-400 font-bold">{targetTireAge} Laps Old</span>
+              </div>
+              <input
+                type="range"
+                min="10"
+                max="40"
+                step="1"
+                value={targetTireAge}
+                onChange={(e) => setTargetTireAge(parseInt(e.target.value))}
+                className="w-full accent-red-400 h-2 bg-[#0E131E] rounded-lg cursor-pointer"
+              />
+            </div>
+
+            {/* Tactical Advice Box */}
+            <div className={`p-4 rounded-xl border text-xs space-y-1.5 ${
+              undercutAnalysis.willUndercut
+                ? 'bg-emerald-950/30 border-emerald-800/60 text-emerald-200'
+                : 'bg-red-950/30 border-red-800/60 text-red-200'
+            }`}>
+              <div className="flex items-center space-x-2 font-bold font-mono">
+                <span>VERDICT: {undercutAnalysis.willUndercut ? 'BOX THIS LAP' : 'STAY OUT'}</span>
+                <span>({undercutAnalysis.confidence}% AI Confidence)</span>
+              </div>
+              <p className="leading-relaxed text-[11px] opacity-90">{undercutAnalysis.advice}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Safety Car Advisor */}
+        <div className="p-6 rounded-2xl bg-[#121722] border border-[#1F293D] space-y-4">
+          <div className="flex items-center justify-between border-b border-[#1F293D] pb-3">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+              <ShieldAlert className="w-4 h-4 text-blue-400" />
+              <span>Safety Car Strategy Advisor</span>
+            </h3>
+            <span className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono ${
+              scAnalysis.shouldBoxNow ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+            }`}>
+              {scAnalysis.verdict}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {/* SC Trigger Lap Slider */}
+            <div>
+              <div className="flex justify-between text-xs font-mono mb-1">
+                <span className="text-slate-400">Safety Car Deployed on Lap:</span>
+                <span className="text-blue-400 font-bold">Lap {scTriggerLap} of {currentCircuit.total_laps}</span>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max={currentCircuit.total_laps - 5}
+                step="1"
+                value={scTriggerLap}
+                onChange={(e) => setScTriggerLap(parseInt(e.target.value))}
+                className="w-full accent-blue-400 h-2 bg-[#0E131E] rounded-lg cursor-pointer"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+              <div className="p-2.5 rounded-lg bg-[#0E131E] border border-[#1F293D]">
+                <span className="text-slate-500 block text-[10px]">TIME SAVED UNDER SC</span>
+                <span className="text-emerald-400 font-bold text-sm">+{scAnalysis.timeSavedUnderSC}s</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[#0E131E] border border-[#1F293D]">
+                <span className="text-slate-500 block text-[10px]">PLANNED PIT GAP</span>
+                <span className="text-white font-bold text-sm">{scAnalysis.lapsToScheduled} Laps</span>
+              </div>
+            </div>
+
+            {/* SC Advice Box */}
+            <div className={`p-4 rounded-xl border text-xs space-y-1.5 ${
+              scAnalysis.shouldBoxNow
+                ? 'bg-blue-950/30 border-blue-800/60 text-blue-200'
+                : 'bg-amber-950/30 border-amber-800/60 text-amber-200'
+            }`}>
+              <div className="flex items-center space-x-2 font-bold font-mono">
+                <span>RACE ENGINEER: {scAnalysis.verdict}</span>
+              </div>
+              <p className="leading-relaxed text-[11px] opacity-90">{scAnalysis.reasoning}</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

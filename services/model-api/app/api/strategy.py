@@ -5,7 +5,11 @@ from ml.src.f1_strategy.config import CIRCUIT_DATABASE
 from app.schemas.strategy import (
     SimulateRequest,
     SimulateResponse,
-    StrategyAlternativeDto
+    StrategyAlternativeDto,
+    UndercutRequest,
+    UndercutResponse,
+    SafetyCarRequest,
+    SafetyCarResponse
 )
 
 router = APIRouter(tags=["Strategy Simulator"])
@@ -57,3 +61,35 @@ def simulate_strategy(req: SimulateRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Simulation failed: {str(e)}")
+
+@router.post("/strategy/undercut", response_model=UndercutResponse)
+def simulate_undercut_endpoint(req: UndercutRequest):
+    """Simulate undercut vs overcut feasibility against a competitor car ahead."""
+    try:
+        res = simulator.simulate_undercut(
+            circuit_id=req.circuit_id,
+            current_lap=req.current_lap,
+            gap_to_target_s=req.gap_to_target_s,
+            current_compound=req.current_compound,
+            new_compound=req.new_compound,
+            target_compound=req.target_compound,
+            target_tyre_age=req.target_tyre_age,
+            track_temp=req.track_temp
+        )
+        return UndercutResponse(**res)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Undercut simulation failed: {str(e)}")
+
+@router.post("/strategy/safety-car", response_model=SafetyCarResponse)
+def simulate_safety_car_endpoint(req: SafetyCarRequest):
+    """Simulate Safety Car deployment scenario and evaluate pit window advantage."""
+    try:
+        res = simulator.simulate_sc_scenario(
+            circuit_id=req.circuit_id,
+            normal_strategy={"pit_laps": [req.scheduled_pit_lap]},
+            sc_lap=req.sc_lap,
+            sc_duration_laps=req.sc_duration_laps
+        )
+        return SafetyCarResponse(**res)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Safety Car simulation failed: {str(e)}")

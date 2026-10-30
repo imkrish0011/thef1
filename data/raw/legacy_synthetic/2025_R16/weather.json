@@ -1,0 +1,9 @@
+[
+  {
+    "time_s": 0,
+    "air_temp": 26.5,
+    "track_temp": 34.0,
+    "humidity": 45,
+    "rainfall": false
+  }
+]

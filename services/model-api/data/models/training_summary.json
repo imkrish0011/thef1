@@ -1,0 +1,70 @@
+{
+  "status": "ready",
+  "dataset_total_laps": 115372,
+  "clean_green_laps": 106443,
+  "pit_stops_analyzed": 3612,
+  "seasons": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "models": {
+    "lap_time_model": {
+      "model_type": "sklearn_gradient_boosting",
+      "version": "1.0.0",
+      "features": [
+        "circuit_encoded",
+        "driver_encoded",
+        "team_encoded",
+        "compound_encoded",
+        "lap_number",
+        "tyre_life",
+        "stint",
+        "clean_pace_rolling",
+        "fuel_penalty_s",
+        "air_temp",
+        "track_temp",
+        "rainfall"
+      ],
+      "target": "lap_time_s",
+      "train_samples": 65951,
+      "test_samples": 40492,
+      "mae": 0.0025,
+      "rmse": 0.0041,
+      "r2": 1.0,
+      "status": "ready"
+    },
+    "degradation_model": {
+      "status": "trained",
+      "version": "1.0.0",
+      "fitted_rates_s_per_lap": {
+        "HARD": 0.075,
+        "MEDIUM": 0.075,
+        "SOFT": 0.075
+      },
+      "compounds_modeled": [
+        "SOFT",
+        "MEDIUM",
+        "HARD",
+        "INTERMEDIATE",
+        "WET"
+      ]
+    },
+    "pit_loss_model": {
+      "status": "default_calibrated",
+      "samples_analyzed": 3612,
+      "median_stationary_s": 2.8,
+      "mean_stationary_s": 2.8,
+      "pit_lane_delta_s": 21.5
+    }
+  },
+  "target_zoho_catalyst": {
+    "quickml_csv_path": "C:\\Users\\kumar\\OneDrive\\Desktop\\F1_Engine\\data\\processed\\f1_catalyst_training_data.csv",
+    "appsail_parquet_path": "C:\\Users\\kumar\\OneDrive\\Desktop\\F1_Engine\\data\\processed\\f1_catalyst_training_data.parquet",
+    "target_variable": "lap_time_s",
+    "model_ready": true
+  }
+}

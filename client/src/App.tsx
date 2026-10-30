@@ -8,19 +8,16 @@ import { RaceExplorer } from './pages/RaceExplorer';
 import { ModelEvaluation } from './pages/ModelEvaluation';
 import { DataCentre } from './pages/DataCentre';
 import { SettingsPage } from './pages/SettingsPage';
+import { checkBackendHealth } from './api';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabKey>('strategy_lab');
   const [apiOnline, setApiOnline] = useState<boolean>(false);
   const [modelsReady, setModelsReady] = useState<boolean>(true);
 
-  // Probe backend health
+  // Probe backend health safely without throwing console 404s
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (res.ok) setApiOnline(true);
-      })
-      .catch(() => setApiOnline(false));
+    checkBackendHealth().then(setApiOnline);
   }, []);
 
   return (

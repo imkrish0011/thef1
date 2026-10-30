@@ -11,385 +11,7 @@
     "pit_out_laps": 57,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 399,
-      "HARD": 341,
-      "MEDIUM": 286
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 2,
-    "raw_records": 1124,
-    "cleaned_records": 1124,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1014,
-    "pit_in_laps": 52,
-    "pit_out_laps": 71,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 518,
-      "MEDIUM": 471,
-      "HARD": 135
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 3,
-    "raw_records": 1244,
-    "cleaned_records": 1244,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1128,
-    "pit_in_laps": 57,
-    "pit_out_laps": 77,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 1125,
-      "MEDIUM": 101,
-      "HARD": 18
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 4,
-    "raw_records": 1246,
-    "cleaned_records": 1246,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1156,
-    "pit_in_laps": 35,
-    "pit_out_laps": 55,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 474,
-      "MEDIUM": 460,
-      "SOFT": 312
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 5,
-    "raw_records": 1418,
-    "cleaned_records": 1418,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1363,
-    "pit_in_laps": 18,
-    "pit_out_laps": 37,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 749,
-      "HARD": 658,
-      "SOFT": 11
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 6,
-    "raw_records": 941,
-    "cleaned_records": 941,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 831,
-    "pit_in_laps": 54,
-    "pit_out_laps": 73,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 583,
-      "MEDIUM": 246,
-      "SOFT": 112
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 7,
-    "raw_records": 1051,
-    "cleaned_records": 1051,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 989,
-    "pit_in_laps": 21,
-    "pit_out_laps": 41,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 539,
-      "MEDIUM": 477,
-      "SOFT": 35
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 8,
-    "raw_records": 1296,
-    "cleaned_records": 1296,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1233,
-    "pit_in_laps": 23,
-    "pit_out_laps": 43,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 647,
-      "MEDIUM": 544,
-      "SOFT": 105
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 9,
-    "raw_records": 1336,
-    "cleaned_records": 1336,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1266,
-    "pit_in_laps": 26,
-    "pit_out_laps": 45,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 602,
-      "MEDIUM": 551,
-      "SOFT": 183
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 10,
-    "raw_records": 969,
-    "cleaned_records": 969,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 872,
-    "pit_in_laps": 39,
-    "pit_out_laps": 58,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 508,
-      "HARD": 374,
-      "MEDIUM": 87
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 11,
-    "raw_records": 981,
-    "cleaned_records": 981,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 886,
-    "pit_in_laps": 49,
-    "pit_out_laps": 65,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 870,
-      "MEDIUM": 95,
-      "HARD": 16
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 12,
-    "raw_records": 20,
-    "cleaned_records": 20,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 0,
-    "pit_in_laps": 0,
-    "pit_out_laps": 20,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 20
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 13,
-    "raw_records": 1361,
-    "cleaned_records": 1361,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1287,
-    "pit_in_laps": 27,
-    "pit_out_laps": 47,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 611,
-      "MEDIUM": 592,
-      "SOFT": 158
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 14,
-    "raw_records": 889,
-    "cleaned_records": 889,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 830,
-    "pit_in_laps": 21,
-    "pit_out_laps": 39,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 452,
-      "HARD": 369,
-      "SOFT": 68
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 15,
-    "raw_records": 1025,
-    "cleaned_records": 1025,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 929,
-    "pit_in_laps": 38,
-    "pit_out_laps": 58,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 483,
-      "MEDIUM": 473,
-      "SOFT": 69
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 16,
-    "raw_records": 1147,
-    "cleaned_records": 1147,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1090,
-    "pit_in_laps": 19,
-    "pit_out_laps": 39,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 771,
-      "HARD": 356,
-      "SOFT": 20
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 17,
-    "raw_records": 1044,
-    "cleaned_records": 1044,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 947,
-    "pit_in_laps": 39,
-    "pit_out_laps": 59,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 431,
-      "HARD": 366,
-      "MEDIUM": 247
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 18,
-    "raw_records": 1259,
-    "cleaned_records": 1259,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1193,
-    "pit_in_laps": 25,
-    "pit_out_laps": 43,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 697,
-      "MEDIUM": 436,
-      "SOFT": 126
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 19,
-    "raw_records": 1360,
-    "cleaned_records": 1360,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1215,
-    "pit_in_laps": 74,
-    "pit_out_laps": 94,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 1144,
-      "MEDIUM": 192,
-      "HARD": 24
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 20,
-    "raw_records": 1112,
-    "cleaned_records": 1112,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1034,
-    "pit_in_laps": 29,
-    "pit_out_laps": 49,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 502,
-      "MEDIUM": 457,
-      "SOFT": 153
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 21,
-    "raw_records": 841,
-    "cleaned_records": 841,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 727,
-    "pit_in_laps": 47,
-    "pit_out_laps": 67,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 567,
-      "MEDIUM": 226,
-      "HARD": 48
-    },
-    "status": "success"
-  },
-  {
-    "season": 2021,
-    "round": 22,
-    "raw_records": 998,
-    "cleaned_records": 998,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 925,
-    "pit_in_laps": 27,
-    "pit_out_laps": 46,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 455,
-      "MEDIUM": 450,
-      "SOFT": 93
+      "UNKNOWN": 1026
     },
     "status": "success"
   },
@@ -399,15 +21,13 @@
     "raw_records": 1123,
     "cleaned_records": 1123,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 997,
+    "missing_lap_times": 228,
+    "clean_green_laps": 791,
     "pit_in_laps": 53,
     "pit_out_laps": 73,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 417,
-      "MEDIUM": 386,
-      "HARD": 320
+      "UNKNOWN": 1123
     },
     "status": "success"
   },
@@ -417,105 +37,13 @@
     "raw_records": 816,
     "cleaned_records": 816,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 762,
+    "missing_lap_times": 332,
+    "clean_green_laps": 454,
     "pit_in_laps": 18,
     "pit_out_laps": 36,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 443,
-      "MEDIUM": 349,
-      "SOFT": 24
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 3,
-    "raw_records": 1042,
-    "cleaned_records": 1042,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 983,
-    "pit_in_laps": 20,
-    "pit_out_laps": 40,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 494,
-      "HARD": 456,
-      "SOFT": 92
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 4,
-    "raw_records": 1131,
-    "cleaned_records": 1131,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1068,
-    "pit_in_laps": 22,
-    "pit_out_laps": 41,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 643,
-      "MEDIUM": 403,
-      "SOFT": 85
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 5,
-    "raw_records": 1055,
-    "cleaned_records": 1055,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 993,
-    "pit_in_laps": 21,
-    "pit_out_laps": 41,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 573,
-      "HARD": 429,
-      "SOFT": 53
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 6,
-    "raw_records": 1230,
-    "cleaned_records": 1230,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1113,
-    "pit_in_laps": 49,
-    "pit_out_laps": 69,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 547,
-      "MEDIUM": 353,
-      "HARD": 330
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 7,
-    "raw_records": 1176,
-    "cleaned_records": 1176,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1058,
-    "pit_in_laps": 51,
-    "pit_out_laps": 71,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 723,
-      "MEDIUM": 303,
-      "HARD": 150
+      "UNKNOWN": 816
     },
     "status": "success"
   },
@@ -525,87 +53,13 @@
     "raw_records": 889,
     "cleaned_records": 889,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 821,
+    "missing_lap_times": 248,
+    "clean_green_laps": 588,
     "pit_in_laps": 24,
     "pit_out_laps": 44,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 386,
-      "MEDIUM": 365,
-      "SOFT": 138
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 9,
-    "raw_records": 1262,
-    "cleaned_records": 1262,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1181,
-    "pit_in_laps": 31,
-    "pit_out_laps": 50,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 472,
-      "MEDIUM": 439,
-      "SOFT": 351
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 10,
-    "raw_records": 811,
-    "cleaned_records": 811,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 725,
-    "pit_in_laps": 42,
-    "pit_out_laps": 59,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 409,
-      "HARD": 283,
-      "MEDIUM": 119
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 11,
-    "raw_records": 1323,
-    "cleaned_records": 1323,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1229,
-    "pit_in_laps": 38,
-    "pit_out_laps": 58,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 462,
-      "MEDIUM": 455,
-      "SOFT": 406
-    },
-    "status": "success"
-  },
-  {
-    "season": 2022,
-    "round": 12,
-    "raw_records": 953,
-    "cleaned_records": 953,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 891,
-    "pit_in_laps": 21,
-    "pit_out_laps": 41,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 501,
-      "MEDIUM": 397,
-      "SOFT": 55
+      "UNKNOWN": 889
     },
     "status": "success"
   },
@@ -621,9 +75,7 @@
     "pit_out_laps": 67,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 474,
-      "HARD": 292,
-      "MEDIUM": 289
+      "UNKNOWN": 1055
     },
     "status": "success"
   },
@@ -639,9 +91,9 @@
     "pit_out_laps": 43,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 530,
-      "MEDIUM": 317,
-      "SOFT": 95
+      "HARD": 544,
+      "MEDIUM": 366,
+      "SOFT": 32
     },
     "status": "success"
   },
@@ -651,15 +103,15 @@
     "raw_records": 995,
     "cleaned_records": 995,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 866,
+    "missing_lap_times": 2,
+    "clean_green_laps": 865,
     "pit_in_laps": 63,
     "pit_out_laps": 82,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 483,
-      "SOFT": 355,
-      "MEDIUM": 157
+      "HARD": 771,
+      "MEDIUM": 148,
+      "SOFT": 76
     },
     "status": "success"
   },
@@ -669,15 +121,15 @@
     "raw_records": 961,
     "cleaned_records": 961,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 2,
     "clean_green_laps": 897,
     "pit_in_laps": 22,
     "pit_out_laps": 42,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 587,
-      "MEDIUM": 306,
-      "SOFT": 68
+      "HARD": 784,
+      "MEDIUM": 173,
+      "SOFT": 4
     },
     "status": "success"
   },
@@ -693,8 +145,9 @@
     "pit_out_laps": 39,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 644,
-      "MEDIUM": 494
+      "HARD": 814,
+      "MEDIUM": 315,
+      "SOFT": 9
     },
     "status": "success"
   },
@@ -705,14 +158,16 @@
     "cleaned_records": 1513,
     "duplicates_removed": 0,
     "missing_lap_times": 0,
-    "clean_green_laps": 1425,
+    "clean_green_laps": 1424,
     "pit_in_laps": 36,
     "pit_out_laps": 56,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 773,
-      "HARD": 409,
-      "SOFT": 331
+      "HARD": 658,
+      "INTERMEDIATE": 416,
+      "MEDIUM": 364,
+      "WET": 46,
+      "SOFT": 29
     },
     "status": "success"
   },
@@ -722,15 +177,15 @@
     "raw_records": 1312,
     "cleaned_records": 1312,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 2,
     "clean_green_laps": 1213,
     "pit_in_laps": 40,
     "pit_out_laps": 60,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 509,
-      "HARD": 448,
-      "MEDIUM": 355
+      "HARD": 544,
+      "MEDIUM": 402,
+      "SOFT": 366
     },
     "status": "success"
   },
@@ -746,9 +201,9 @@
     "pit_out_laps": 51,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 537,
-      "SOFT": 401,
-      "MEDIUM": 377
+      "HARD": 932,
+      "MEDIUM": 371,
+      "SOFT": 12
     },
     "status": "success"
   },
@@ -758,15 +213,15 @@
     "raw_records": 1353,
     "cleaned_records": 1353,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 2,
     "clean_green_laps": 1215,
     "pit_in_laps": 60,
     "pit_out_laps": 80,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 1008,
-      "HARD": 238,
-      "MEDIUM": 107
+      "HARD": 738,
+      "MEDIUM": 613,
+      "SOFT": 2
     },
     "status": "success"
   },
@@ -782,45 +237,9 @@
     "pit_out_laps": 44,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 528,
-      "HARD": 343,
-      "SOFT": 99
-    },
-    "status": "success"
-  },
-  {
-    "season": 2023,
-    "round": 11,
-    "raw_records": 1252,
-    "cleaned_records": 1252,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1164,
-    "pit_in_laps": 34,
-    "pit_out_laps": 54,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 488,
-      "HARD": 422,
-      "MEDIUM": 342
-    },
-    "status": "success"
-  },
-  {
-    "season": 2023,
-    "round": 12,
-    "raw_records": 815,
-    "cleaned_records": 815,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 726,
-    "pit_in_laps": 35,
-    "pit_out_laps": 54,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 307,
-      "SOFT": 265,
-      "MEDIUM": 243
+      "MEDIUM": 485,
+      "SOFT": 337,
+      "HARD": 148
     },
     "status": "success"
   },
@@ -836,9 +255,8 @@
     "pit_out_laps": 61,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 460,
-      "HARD": 391,
-      "MEDIUM": 278
+      "HARD": 791,
+      "SOFT": 338
     },
     "status": "success"
   },
@@ -849,14 +267,14 @@
     "cleaned_records": 900,
     "duplicates_removed": 0,
     "missing_lap_times": 0,
-    "clean_green_laps": 844,
+    "clean_green_laps": 843,
     "pit_in_laps": 18,
     "pit_out_laps": 38,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 592,
-      "MEDIUM": 294,
-      "SOFT": 14
+      "HARD": 600,
+      "MEDIUM": 237,
+      "SOFT": 63
     },
     "status": "success"
   },
@@ -866,15 +284,15 @@
     "raw_records": 995,
     "cleaned_records": 995,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 1,
     "clean_green_laps": 908,
     "pit_in_laps": 34,
     "pit_out_laps": 53,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 403,
-      "SOFT": 353,
-      "MEDIUM": 239
+      "HARD": 814,
+      "MEDIUM": 166,
+      "SOFT": 15
     },
     "status": "success"
   },
@@ -884,15 +302,15 @@
     "raw_records": 905,
     "cleaned_records": 905,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 800,
+    "missing_lap_times": 1,
+    "clean_green_laps": 798,
     "pit_in_laps": 52,
     "pit_out_laps": 70,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 606,
-      "HARD": 230,
-      "MEDIUM": 69
+      "HARD": 545,
+      "MEDIUM": 280,
+      "SOFT": 80
     },
     "status": "success"
   },
@@ -902,15 +320,15 @@
     "raw_records": 1030,
     "cleaned_records": 1030,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 1,
     "clean_green_laps": 934,
     "pit_in_laps": 38,
     "pit_out_laps": 58,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 434,
-      "HARD": 310,
-      "MEDIUM": 286
+      "HARD": 591,
+      "MEDIUM": 365,
+      "SOFT": 74
     },
     "status": "success"
   },
@@ -926,9 +344,9 @@
     "pit_out_laps": 45,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 530,
-      "MEDIUM": 444,
-      "SOFT": 136
+      "MEDIUM": 562,
+      "HARD": 504,
+      "SOFT": 44
     },
     "status": "success"
   },
@@ -938,15 +356,15 @@
     "raw_records": 1238,
     "cleaned_records": 1238,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 1,
     "clean_green_laps": 1167,
     "pit_in_laps": 26,
     "pit_out_laps": 46,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 670,
-      "MEDIUM": 461,
-      "SOFT": 107
+      "HARD": 710,
+      "MEDIUM": 510,
+      "SOFT": 18
     },
     "status": "success"
   },
@@ -956,15 +374,15 @@
     "raw_records": 1233,
     "cleaned_records": 1233,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 16,
     "clean_green_laps": 1187,
     "pit_in_laps": 23,
     "pit_out_laps": 39,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 1044,
-      "SOFT": 173,
-      "MEDIUM": 16
+      "HARD": 790,
+      "MEDIUM": 407,
+      "SOFT": 36
     },
     "status": "success"
   },
@@ -980,9 +398,10 @@
     "pit_out_laps": 58,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 586,
-      "SOFT": 342,
-      "HARD": 339
+      "INTERMEDIATE": 810,
+      "MEDIUM": 327,
+      "HARD": 113,
+      "WET": 17
     },
     "status": "success"
   },
@@ -992,175 +411,15 @@
     "raw_records": 1310,
     "cleaned_records": 1310,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
+    "missing_lap_times": 1,
     "clean_green_laps": 1210,
     "pit_in_laps": 40,
     "pit_out_laps": 60,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 505,
-      "HARD": 444,
-      "MEDIUM": 361
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 11,
-    "raw_records": 1405,
-    "cleaned_records": 1405,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1301,
-    "pit_in_laps": 43,
-    "pit_out_laps": 63,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 533,
-      "HARD": 471,
-      "MEDIUM": 401
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 12,
-    "raw_records": 960,
-    "cleaned_records": 960,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 855,
-    "pit_in_laps": 43,
-    "pit_out_laps": 62,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 494,
-      "SOFT": 284,
-      "HARD": 182
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 13,
-    "raw_records": 1355,
-    "cleaned_records": 1355,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1259,
-    "pit_in_laps": 38,
-    "pit_out_laps": 58,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 503,
-      "HARD": 476,
-      "MEDIUM": 376
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 15,
-    "raw_records": 1426,
-    "cleaned_records": 1426,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1356,
-    "pit_in_laps": 25,
-    "pit_out_laps": 45,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 745,
-      "MEDIUM": 537,
-      "SOFT": 144
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 17,
-    "raw_records": 971,
-    "cleaned_records": 971,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 908,
-    "pit_in_laps": 22,
-    "pit_out_laps": 42,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 525,
-      "MEDIUM": 421,
-      "SOFT": 25
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 19,
-    "raw_records": 1058,
-    "cleaned_records": 1058,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 996,
-    "pit_in_laps": 21,
-    "pit_out_laps": 41,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 511,
-      "HARD": 501,
-      "SOFT": 46
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 21,
-    "raw_records": 1103,
-    "cleaned_records": 1103,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1025,
-    "pit_in_laps": 32,
-    "pit_out_laps": 48,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 479,
-      "SOFT": 417,
-      "HARD": 207
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 22,
-    "raw_records": 938,
-    "cleaned_records": 938,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 918,
-    "pit_in_laps": 0,
-    "pit_out_laps": 20,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 938
-    },
-    "status": "success"
-  },
-  {
-    "season": 2024,
-    "round": 23,
-    "raw_records": 939,
-    "cleaned_records": 939,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 837,
-    "pit_in_laps": 57,
-    "pit_out_laps": 75,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 558,
-      "SOFT": 307,
-      "HARD": 74
+      "SOFT": 511,
+      "MEDIUM": 439,
+      "HARD": 360
     },
     "status": "success"
   },
@@ -1176,9 +435,9 @@
     "pit_out_laps": 99,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 870,
-      "MEDIUM": 34,
-      "HARD": 17
+      "INTERMEDIATE": 680,
+      "MEDIUM": 149,
+      "HARD": 92
     },
     "status": "success"
   },
@@ -1194,9 +453,8 @@
     "pit_out_laps": 38,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 544,
-      "MEDIUM": 255,
-      "SOFT": 98
+      "HARD": 651,
+      "MEDIUM": 246
     },
     "status": "success"
   },
@@ -1212,9 +470,9 @@
     "pit_out_laps": 41,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 556,
-      "MEDIUM": 481,
-      "SOFT": 22
+      "HARD": 543,
+      "MEDIUM": 452,
+      "SOFT": 64
     },
     "status": "success"
   },
@@ -1230,9 +488,9 @@
     "pit_out_laps": 59,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 491,
-      "HARD": 344,
-      "MEDIUM": 236
+      "MEDIUM": 465,
+      "HARD": 316,
+      "SOFT": 290
     },
     "status": "success"
   },
@@ -1248,9 +506,8 @@
     "pit_out_laps": 38,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 505,
-      "MEDIUM": 375,
-      "SOFT": 17
+      "HARD": 604,
+      "MEDIUM": 293
     },
     "status": "success"
   },
@@ -1260,14 +517,14 @@
     "raw_records": 1002,
     "cleaned_records": 1002,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 947,
+    "missing_lap_times": 446,
+    "clean_green_laps": 511,
     "pit_in_laps": 18,
     "pit_out_laps": 37,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 508,
-      "HARD": 494
+      "HARD": 530,
+      "MEDIUM": 472
     },
     "status": "success"
   },
@@ -1283,9 +540,8 @@
     "pit_out_laps": 57,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 416,
-      "SOFT": 404,
-      "MEDIUM": 385
+      "HARD": 812,
+      "MEDIUM": 393
     },
     "status": "success"
   },
@@ -1301,9 +557,9 @@
     "pit_out_laps": 60,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 537,
-      "HARD": 454,
-      "MEDIUM": 432
+      "HARD": 849,
+      "MEDIUM": 516,
+      "SOFT": 58
     },
     "status": "success"
   },
@@ -1319,9 +575,9 @@
     "pit_out_laps": 73,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 477,
-      "SOFT": 440,
-      "MEDIUM": 285
+      "SOFT": 684,
+      "MEDIUM": 507,
+      "HARD": 11
     },
     "status": "success"
   },
@@ -1337,9 +593,9 @@
     "pit_out_laps": 102,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 563,
-      "HARD": 538,
-      "SOFT": 245
+      "HARD": 1024,
+      "MEDIUM": 306,
+      "SOFT": 16
     },
     "status": "success"
   },
@@ -1355,9 +611,9 @@
     "pit_out_laps": 49,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 446,
-      "SOFT": 353,
-      "MEDIUM": 325
+      "MEDIUM": 608,
+      "HARD": 442,
+      "SOFT": 74
     },
     "status": "success"
   },
@@ -1373,9 +629,10 @@
     "pit_out_laps": 53,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 437,
-      "SOFT": 207,
-      "MEDIUM": 178
+      "INTERMEDIATE": 606,
+      "MEDIUM": 139,
+      "HARD": 41,
+      "SOFT": 36
     },
     "status": "success"
   },
@@ -1386,14 +643,14 @@
     "cleaned_records": 879,
     "duplicates_removed": 0,
     "missing_lap_times": 0,
-    "clean_green_laps": 807,
+    "clean_green_laps": 804,
     "pit_in_laps": 26,
     "pit_out_laps": 46,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 541,
-      "MEDIUM": 240,
-      "SOFT": 98
+      "MEDIUM": 754,
+      "HARD": 105,
+      "INTERMEDIATE": 20
     },
     "status": "success"
   },
@@ -1409,9 +666,9 @@
     "pit_out_laps": 49,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 623,
-      "MEDIUM": 498,
-      "SOFT": 247
+      "HARD": 757,
+      "MEDIUM": 560,
+      "SOFT": 51
     },
     "status": "success"
   },
@@ -1427,9 +684,9 @@
     "pit_out_laps": 59,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 540,
-      "MEDIUM": 484,
-      "SOFT": 338
+      "HARD": 658,
+      "MEDIUM": 399,
+      "SOFT": 305
     },
     "status": "success"
   },
@@ -1445,8 +702,9 @@
     "pit_out_laps": 38,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 625,
-      "HARD": 349
+      "HARD": 516,
+      "MEDIUM": 427,
+      "SOFT": 31
     },
     "status": "success"
   },
@@ -1457,14 +715,13 @@
     "cleaned_records": 967,
     "duplicates_removed": 0,
     "missing_lap_times": 0,
-    "clean_green_laps": 909,
+    "clean_green_laps": 897,
     "pit_in_laps": 21,
     "pit_out_laps": 40,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 504,
-      "HARD": 378,
-      "SOFT": 85
+      "HARD": 598,
+      "MEDIUM": 369
     },
     "status": "success"
   },
@@ -1480,9 +737,9 @@
     "pit_out_laps": 43,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 652,
-      "MEDIUM": 534,
-      "SOFT": 43
+      "MEDIUM": 508,
+      "HARD": 504,
+      "SOFT": 217
     },
     "status": "success"
   },
@@ -1498,9 +755,9 @@
     "pit_out_laps": 41,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 529,
-      "HARD": 498,
-      "SOFT": 39
+      "MEDIUM": 551,
+      "SOFT": 456,
+      "HARD": 59
     },
     "status": "success"
   },
@@ -1516,81 +773,9 @@
     "pit_out_laps": 47,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 566,
-      "HARD": 530,
-      "SOFT": 166
-    },
-    "status": "success"
-  },
-  {
-    "season": 2025,
-    "round": 21,
-    "raw_records": 1249,
-    "cleaned_records": 1249,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1156,
-    "pit_in_laps": 37,
-    "pit_out_laps": 56,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 433,
-      "HARD": 423,
-      "MEDIUM": 393
-    },
-    "status": "success"
-  },
-  {
-    "season": 2025,
-    "round": 22,
-    "raw_records": 885,
-    "cleaned_records": 885,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 823,
-    "pit_in_laps": 23,
-    "pit_out_laps": 42,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 504,
-      "MEDIUM": 316,
-      "SOFT": 65
-    },
-    "status": "success"
-  },
-  {
-    "season": 2025,
-    "round": 23,
-    "raw_records": 1066,
-    "cleaned_records": 1066,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 965,
-    "pit_in_laps": 41,
-    "pit_out_laps": 61,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 461,
-      "HARD": 430,
-      "MEDIUM": 175
-    },
-    "status": "success"
-  },
-  {
-    "season": 2025,
-    "round": 24,
-    "raw_records": 1156,
-    "cleaned_records": 1156,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1082,
-    "pit_in_laps": 27,
-    "pit_out_laps": 47,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "HARD": 633,
-      "MEDIUM": 384,
-      "SOFT": 139
+      "SOFT": 705,
+      "MEDIUM": 465,
+      "HARD": 92
     },
     "status": "success"
   },
@@ -1600,15 +785,15 @@
     "raw_records": 1003,
     "cleaned_records": 1003,
     "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 921,
+    "missing_lap_times": 983,
+    "clean_green_laps": 20,
     "pit_in_laps": 31,
     "pit_out_laps": 51,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 494,
-      "MEDIUM": 326,
-      "SOFT": 183
+      "HARD": 596,
+      "MEDIUM": 272,
+      "SOFT": 135
     },
     "status": "success"
   },
@@ -1624,9 +809,9 @@
     "pit_out_laps": 36,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 564,
-      "MEDIUM": 300,
-      "SOFT": 55
+      "HARD": 727,
+      "MEDIUM": 173,
+      "SOFT": 19
     },
     "status": "success"
   },
@@ -1642,9 +827,9 @@
     "pit_out_laps": 50,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 588,
-      "MEDIUM": 477,
-      "SOFT": 41
+      "HARD": 609,
+      "MEDIUM": 493,
+      "SOFT": 4
     },
     "status": "success"
   },
@@ -1660,9 +845,9 @@
     "pit_out_laps": 43,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 498,
-      "HARD": 487,
-      "SOFT": 53
+      "MEDIUM": 506,
+      "HARD": 467,
+      "SOFT": 65
     },
     "status": "success"
   },
@@ -1678,9 +863,10 @@
     "pit_out_laps": 55,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 474,
-      "MEDIUM": 379,
-      "SOFT": 353
+      "MEDIUM": 627,
+      "SOFT": 496,
+      "HARD": 76,
+      "INTERMEDIATE": 7
     },
     "status": "success"
   },
@@ -1691,14 +877,14 @@
     "cleaned_records": 1445,
     "duplicates_removed": 0,
     "missing_lap_times": 0,
-    "clean_green_laps": 1277,
+    "clean_green_laps": 1276,
     "pit_in_laps": 82,
     "pit_out_laps": 103,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 586,
-      "HARD": 517,
-      "SOFT": 342
+      "MEDIUM": 638,
+      "SOFT": 413,
+      "HARD": 394
     },
     "status": "success"
   },
@@ -1714,9 +900,9 @@
     "pit_out_laps": 68,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 507,
-      "HARD": 380,
-      "MEDIUM": 347
+      "HARD": 765,
+      "MEDIUM": 305,
+      "SOFT": 164
     },
     "status": "success"
   },
@@ -1732,9 +918,9 @@
     "pit_out_laps": 61,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "SOFT": 478,
-      "MEDIUM": 432,
-      "HARD": 428
+      "HARD": 618,
+      "MEDIUM": 576,
+      "SOFT": 144
     },
     "status": "success"
   },
@@ -1750,9 +936,9 @@
     "pit_out_laps": 71,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "MEDIUM": 499,
-      "HARD": 437,
-      "SOFT": 174
+      "MEDIUM": 550,
+      "HARD": 457,
+      "SOFT": 103
     },
     "status": "success"
   },
@@ -1768,99 +954,9 @@
     "pit_out_laps": 48,
     "sc_vsc_laps": 0,
     "compounds_distribution": {
-      "HARD": 428,
-      "MEDIUM": 326,
-      "SOFT": 117
-    },
-    "status": "success"
-  },
-  {
-    "season": 2026,
-    "round": 11,
-    "raw_records": 1429,
-    "cleaned_records": 1429,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1319,
-    "pit_in_laps": 44,
-    "pit_out_laps": 66,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 481,
-      "HARD": 476,
-      "MEDIUM": 472
-    },
-    "status": "success"
-  },
-  {
-    "season": 2026,
-    "round": 12,
-    "raw_records": 1366,
-    "cleaned_records": 1366,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1222,
-    "pit_in_laps": 62,
-    "pit_out_laps": 82,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 897,
-      "HARD": 358,
-      "MEDIUM": 111
-    },
-    "status": "success"
-  },
-  {
-    "season": 2026,
-    "round": 14,
-    "raw_records": 1105,
-    "cleaned_records": 1105,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1035,
-    "pit_in_laps": 24,
-    "pit_out_laps": 46,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 572,
-      "HARD": 450,
-      "SOFT": 83
-    },
-    "status": "success"
-  },
-  {
-    "season": 2026,
-    "round": 16,
-    "raw_records": 1142,
-    "cleaned_records": 1142,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 982,
-    "pit_in_laps": 70,
-    "pit_out_laps": 92,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "SOFT": 616,
-      "HARD": 303,
-      "MEDIUM": 223
-    },
-    "status": "success"
-  },
-  {
-    "season": 2026,
-    "round": 17,
-    "raw_records": 1236,
-    "cleaned_records": 1236,
-    "duplicates_removed": 0,
-    "missing_lap_times": 0,
-    "clean_green_laps": 1166,
-    "pit_in_laps": 24,
-    "pit_out_laps": 46,
-    "sc_vsc_laps": 0,
-    "compounds_distribution": {
-      "MEDIUM": 645,
-      "HARD": 480,
-      "SOFT": 111
+      "HARD": 584,
+      "MEDIUM": 230,
+      "SOFT": 57
     },
     "status": "success"
   }

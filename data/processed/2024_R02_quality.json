@@ -5,14 +5,14 @@
   "cleaned_records": 900,
   "duplicates_removed": 0,
   "missing_lap_times": 0,
-  "clean_green_laps": 844,
+  "clean_green_laps": 843,
   "pit_in_laps": 18,
   "pit_out_laps": 38,
   "sc_vsc_laps": 0,
   "compounds_distribution": {
-    "HARD": 592,
-    "MEDIUM": 294,
-    "SOFT": 14
+    "HARD": 600,
+    "MEDIUM": 237,
+    "SOFT": 63
   },
   "status": "success"
 }

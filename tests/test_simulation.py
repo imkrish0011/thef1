@@ -47,3 +47,31 @@ def test_strategy_optimization_and_ranking():
     # Pit window must be valid within race distance
     w = strategies[0]["pit_window_optimal"]
     assert 1 <= w[0] < w[1] <= 57
+
+def test_undercut_simulation():
+    sim = RaceSimulator()
+    # Close gap (0.8s) against degraded tyre should trigger undercut success
+    res_close = sim.simulate_undercut(
+        circuit_id="bahrain",
+        current_lap=22,
+        gap_to_target_s=0.8,
+        current_compound="MEDIUM",
+        new_compound="HARD",
+        target_compound="MEDIUM",
+        target_tyre_age=22
+    )
+    assert res_close["fresh_tyre_pace_advantage_s"] > 0
+    assert "undercut_successful" in res_close
+    assert "confidence_pct" in res_close
+
+def test_safety_car_scenario():
+    sim = RaceSimulator()
+    res = sim.simulate_sc_scenario(
+        circuit_id="bahrain",
+        normal_strategy={"pit_laps": [24]},
+        sc_lap=22,
+        sc_duration_laps=3
+    )
+    assert res["pit_window_time_savings_s"] > 5.0
+    assert res["should_pit_under_sc"] is True
+    assert "BOX NOW" in res["recommendation"]

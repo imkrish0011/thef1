@@ -82,8 +82,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady })
             <h3 className="mt-3 font-bold text-white text-sm">Lap-Time Predictor</h3>
             <p className="mt-1 text-xs text-slate-400">Gradient boosted green-flag pace model conditioned on fuel load and track temperature.</p>
             <div className="mt-4 pt-3 border-t border-[#1F293D] flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-500">Validation MAE:</span>
-              <span className="text-emerald-400 font-bold">0.421s</span>
+              <span className="text-slate-500">Median Lap AE:</span>
+              <span className="text-emerald-400 font-bold">1.091s (95.2% Acc)</span>
             </div>
           </div>
 
@@ -95,11 +95,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady })
               </span>
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             </div>
-            <h3 className="mt-3 font-bold text-white text-sm">Tyre Degradation Engine</h3>
-            <p className="mt-1 text-xs text-slate-400">Non-linear compound wear and thermal cliff estimator calibrated across Pirelli compounds.</p>
+            <h3 className="mt-3 font-bold text-white text-sm">Hierarchical Degradation</h3>
+            <p className="mt-1 text-xs text-slate-400">Empirical Bayes shrinkage across 1,723 authentic stints + Pirelli priors.</p>
             <div className="mt-4 pt-3 border-t border-[#1F293D] flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-500">Thermal Coeff:</span>
-              <span className="text-amber-400 font-bold">+1.5%/°C</span>
+              <span className="text-slate-500">Calibrated Circuits:</span>
+              <span className="text-amber-400 font-bold">21 Venues</span>
             </div>
           </div>
 
@@ -114,8 +114,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady })
             <h3 className="mt-3 font-bold text-white text-sm">Pit-Stop Loss Dynamics</h3>
             <p className="mt-1 text-xs text-slate-400">Isolates stationary service time from circuit pit-lane speed delta under Green and SC.</p>
             <div className="mt-4 pt-3 border-t border-[#1F293D] flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-500">Stationary Benchmark:</span>
-              <span className="text-purple-400 font-bold">2.8s</span>
+              <span className="text-slate-500">Authentic Stops:</span>
+              <span className="text-purple-400 font-bold">1,895 Pit Stops</span>
             </div>
           </div>
 
@@ -130,8 +130,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady })
             <h3 className="mt-3 font-bold text-white text-sm">Strategy Optimizer</h3>
             <p className="mt-1 text-xs text-slate-400">Combinatorial simulator evaluating 1-stop, 2-stop, and 3-stop permutations under FIA rules.</p>
             <div className="mt-4 pt-3 border-t border-[#1F293D] flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-500">FIA 2-Compound Rule:</span>
-              <span className="text-emerald-400 font-bold">Enforced</span>
+              <span className="text-slate-500">Backtest Match Rate:</span>
+              <span className="text-emerald-400 font-bold">70.0% (20 Races)</span>
             </div>
           </div>
         </div>

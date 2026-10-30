@@ -75,6 +75,38 @@ def run_smoke_tests():
     ing_data = r.json()
     print(f"[PASS] /api/ingestion/status -> {ing_data['total_events_recorded']} events recorded in manifest")
 
+    # 9. Model Evaluation Metrics
+    r = client.get("/api/evaluation/metrics")
+    assert r.status_code == 200
+    eval_data = r.json()
+    print(f"[PASS] /api/evaluation/metrics -> Target Leakage Audit: {eval_data['target_leakage_audit']}")
+    print(f"       Lap Time MAE: {eval_data['lap_time_prediction']['mae_s']}s (R²: {eval_data['lap_time_prediction']['r2_score']})")
+
+    # 10. Evaluation Residuals & Backtest
+    r = client.get("/api/evaluation/residuals")
+    assert r.status_code == 200
+    print(f"[PASS] /api/evaluation/residuals -> {len(r.json())} error distribution bins")
+
+    r = client.get("/api/evaluation/backtest")
+    assert r.status_code == 200
+    print(f"[PASS] /api/evaluation/backtest -> {len(r.json())} held-out races backtested")
+
+    # 11. Undercut & Safety Car Simulations
+    r = client.post("/api/strategy/undercut", json={
+        "circuit_id": "bahrain", "current_lap": 22, "gap_to_target_s": 0.9,
+        "current_compound": "MEDIUM", "new_compound": "HARD", "target_compound": "MEDIUM", "target_tyre_age": 22
+    })
+    assert r.status_code == 200
+    u_data = r.json()
+    print(f"[PASS] /api/strategy/undercut -> Result: {u_data['recommendation']} ({u_data['confidence_pct']}%)")
+
+    r = client.post("/api/strategy/safety-car", json={
+        "circuit_id": "bahrain", "sc_lap": 21, "sc_duration_laps": 3, "scheduled_pit_lap": 24
+    })
+    assert r.status_code == 200
+    sc_data = r.json()
+    print(f"[PASS] /api/strategy/safety-car -> Result: {sc_data['recommendation']} (Time saved: +{sc_data['pit_window_time_savings_s']}s)")
+
     print("\n>>> ALL SMOKE TESTS COMPLETED SUCCESSFULLY WITH ZERO ERRORS <<<")
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ import {
   Server
 } from 'lucide-react';
 import { IngestionStatus } from '../types';
-import { fetchIngestionStatus } from '../api';
+import { fetchIngestionStatus, triggerDataIngestion } from '../api';
 
 export const DataCentre: React.FC = () => {
   const [status, setStatus] = useState<IngestionStatus | null>(null);
@@ -34,8 +34,7 @@ export const DataCentre: React.FC = () => {
     setSyncing(true);
     setSyncMessage(null);
     try {
-      const res = await fetch('/api/ingestion/trigger?season=2024&round_number=1', { method: 'POST' });
-      const data = await res.json();
+      const data = await triggerDataIngestion(2024, 1);
       setSyncMessage(data.message || 'Data ingestion job queued.');
       loadStatus();
     } catch (e: any) {

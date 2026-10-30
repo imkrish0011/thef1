@@ -68,3 +68,41 @@ class LapPredictionResponse(BaseModel):
     compound: str
     tyre_life: int
     model_version: str
+
+class UndercutRequest(BaseModel):
+    circuit_id: str = "bahrain"
+    current_lap: int = 22
+    gap_to_target_s: float = 1.2
+    current_compound: str = "MEDIUM"
+    new_compound: str = "HARD"
+    target_compound: str = "MEDIUM"
+    target_tyre_age: int = 22
+    track_temp: float = 33.0
+
+class UndercutResponse(BaseModel):
+    circuit_id: str
+    current_lap: int
+    gap_to_target_s: float
+    fresh_tyre_pace_advantage_s: float
+    net_undercut_delta_s: float
+    undercut_successful: bool
+    confidence_pct: float
+    recommendation: str
+
+class SafetyCarRequest(BaseModel):
+    circuit_id: str = "bahrain"
+    sc_lap: int = 22
+    sc_duration_laps: int = 3
+    scheduled_pit_lap: int = 25
+
+class SafetyCarResponse(BaseModel):
+    circuit_id: str
+    safety_car_lap: int
+    sc_duration_laps: int
+    green_flag_pit_loss_s: float
+    safety_car_pit_loss_s: float
+    pit_window_time_savings_s: float
+    laps_to_scheduled_pit: int
+    should_pit_under_sc: bool
+    recommendation: str
+    net_advantage_s: float

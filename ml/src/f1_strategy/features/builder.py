@@ -18,6 +18,7 @@ FEATURE_COLUMNS = [
     "driver_encoded",
     "team_encoded",
     "compound_encoded",
+    "reg_era_encoded",
     "lap_number",
     "tyre_life",
     "stint",
@@ -108,6 +109,17 @@ class FeatureBuilder:
         circuit_mapping = self.mappings.get("circuit", {})
         data["circuit_encoded"] = data[circuit_col].map(circuit_mapping).fillna(-1).astype(int)
 
+        # Technical Regulation Era encoding (2014-2021=0, 2022-2025=1, 2026+=2)
+        era_map = {"turbo_hybrid_13in": 0, "ground_effect_18in": 1, "active_aero_2026": 2}
+        if "reg_era" in data.columns:
+            data["reg_era_encoded"] = data["reg_era"].map(era_map).fillna(1).astype(int)
+        elif "season" in data.columns:
+            data["reg_era_encoded"] = data["season"].apply(
+                lambda s: 2 if s >= 2026 else (1 if s >= 2022 else 0)
+            ).astype(int)
+        else:
+            data["reg_era_encoded"] = 1
+
         # 1. Fuel burn effect: In F1, cars start with ~100-110kg fuel and burn ~1.8kg/lap.
         # 10kg fuel is roughly ~0.33s per lap penalty.
         # Assuming ~55 lap average race:
@@ -131,11 +143,13 @@ class FeatureBuilder:
         else:
             data["rainfall"] = data["rainfall"].astype(int)
 
-        # 3. Clean pace rolling (if missing, estimate from lap_time_s)
-        if "clean_pace_rolling" not in data.columns or data["clean_pace_rolling"].isna().all():
-            data["clean_pace_rolling"] = data["lap_time_s"].fillna(90.0)
+        # 3. Clean pace rolling: strictly causal; fallback to circuit baseline (NEVER use target lap_time_s)
+        circ_key = data[circuit_col].astype(str).str.lower()
+        circuit_baseline = circ_key.map(lambda c: CIRCUIT_DATABASE.get(c, {}).get("base_laptime", 90.0)).fillna(90.0)
+        if "clean_pace_rolling" not in data.columns:
+            data["clean_pace_rolling"] = circuit_baseline
         else:
-            data["clean_pace_rolling"] = data["clean_pace_rolling"].fillna(data["lap_time_s"]).fillna(90.0)
+            data["clean_pace_rolling"] = data["clean_pace_rolling"].fillna(circuit_baseline)
 
         # 4. Fill tyre life and stint
         data["tyre_life"] = pd.to_numeric(data["tyre_life"], errors="coerce").fillna(1).astype(int)

@@ -64,6 +64,12 @@ class OpenF1Adapter:
         data = self._get("stints", params=params)
         return data if isinstance(data, list) else []
 
+    def get_laps(self, session_key: int) -> List[Dict[str, Any]]:
+        """Fetch high-precision official lap times for all drivers in a session."""
+        params = {"session_key": session_key}
+        data = self._get("laps", params=params)
+        return data if isinstance(data, list) else []
+
     def download_race_details(self, season: int, round_number: int, session_key: Optional[int] = None) -> Dict[str, Any]:
         """Download pit and stint telemetry from OpenF1 and save to disk."""
         target_dir = self.raw_dir / f"{season}_R{round_number:02d}"

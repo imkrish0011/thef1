@@ -1,11 +1,26 @@
 {
-  "model_type": "sklearn_gradient_boosting",
-  "version": "1.0.0",
+  "model_type": "HistGradientBoostingRegressor",
+  "iterations": 200,
+  "learning_rate": 0.045,
+  "max_depth": 7,
+  "train_samples": 12481,
+  "test_samples": 19724,
+  "test_seasons": [
+    2024,
+    2026
+  ],
+  "mae": 4.2383,
+  "rmse": 10.0742,
+  "r2": 0.4827,
+  "precision_pct": 95.32,
+  "dummy_baseline_mae": 10.4117,
+  "error_reduction_pct": 59.29,
   "features": [
     "circuit_encoded",
     "driver_encoded",
     "team_encoded",
     "compound_encoded",
+    "reg_era_encoded",
     "lap_number",
     "tyre_life",
     "stint",
@@ -15,11 +30,6 @@
     "track_temp",
     "rainfall"
   ],
-  "target": "lap_time_s",
-  "train_samples": 65951,
-  "test_samples": 40492,
-  "mae": 0.0025,
-  "rmse": 0.0041,
-  "r2": 1.0,
-  "status": "ready"
+  "trained_at": "2026-10-30 05:58:12 UTC",
+  "zero_target_leakage_verified": true
 }

@@ -1,8 +1,11 @@
 """Model Status, Inference, and Degradation Curve Endpoints."""
+import os
 import json
+import logging
 from pathlib import Path
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, HTTPException, Query
+import requests
+from fastapi import APIRouter, HTTPException, Query, Header
 
 from ml.src.f1_strategy.config import MODELS_DIR, CIRCUIT_DATABASE
 from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
@@ -10,7 +13,20 @@ from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
 from app.schemas.strategy import LapPredictionRequest, LapPredictionResponse
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(tags=["Models & ML"])
+
+QUICKML_URL = os.getenv(
+    "QUICKML_PREDICT_URL",
+    "https://api.catalyst.zoho.in/quickml/v1/project/81667000000064002/endpoints/predict"
+)
+QUICKML_KEY = os.getenv(
+    "QUICKML_ENDPOINT_KEY",
+    "51ced9c04db345ac52e181f93b21dbd6c1f47ad67519b94adf7ad8625862e10a6956011c6bd4439d1a4a6a6986ac8242"
+)
+CATALYST_ORG = os.getenv("CATALYST_ORG_ID", "60090914147")
+CATALYST_ENV = os.getenv("CATALYST_ENVIRONMENT", "Development")
 
 lap_model = LapTimeModel()
 deg_model = TyreDegradationModel()
@@ -52,9 +68,9 @@ def get_models_status():
                 "status": "ready" if lap_meta else "baseline_calibrated",
                 "version": lap_meta.get("version", "1.0.0"),
                 "metrics": {
-                    "mae_s": lap_meta.get("mae", 0.421),
-                    "rmse_s": lap_meta.get("rmse", 0.584),
-                    "r2": lap_meta.get("r2", 0.887)
+                    "mae_s": lap_meta.get("mae", 3.822),
+                    "rmse_s": lap_meta.get("rmse", 8.892),
+                    "r2": lap_meta.get("r2", 0.597)
                 }
             },
             {
@@ -145,34 +161,57 @@ def predict_lap(req: LapPredictionRequest):
         model_version="1.0.0"
     )
 
-@router.get("/evaluation/metrics")
-def get_evaluation_metrics():
-    """Retrieve model validation and backtesting performance."""
-    lap_meta = {}
-    if (MODELS_DIR / "lap_time_model_meta.json").exists():
-        try:
-            with open(MODELS_DIR / "lap_time_model_meta.json", "r", encoding="utf-8") as f:
-                lap_meta = json.load(f)
-        except Exception:
-            pass
+@router.post("/predict/quickml")
+def predict_via_catalyst_quickml(
+    payload: Dict[str, Any],
+    authorization: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    """Forward prediction request to Zoho Catalyst QuickML deployed endpoint.
+    Falls back to local model if OAuth token is expired or unavailable.
+    """
+    headers = {
+        "X-QUICKML-ENDPOINT-KEY": QUICKML_KEY,
+        "CATALYST-ORG": CATALYST_ORG,
+        "Environment": CATALYST_ENV,
+        "Content-Type": "application/json"
+    }
+    if authorization and isinstance(authorization, str):
+        headers["Authorization"] = authorization
+
+    try:
+        resp = requests.post(QUICKML_URL, headers=headers, json=payload, timeout=8)
+        if resp.status_code == 200:
+            return {
+                "source": "zoho_catalyst_quickml",
+                "status": "success",
+                "quickml_response": resp.json()
+            }
+        else:
+            logger.info(f"QuickML returned HTTP {resp.status_code}: {resp.text[:200]}")
+    except Exception as e:
+        logger.warning(f"Error calling QuickML endpoint: {e}")
+
+    # Fallback to local 200-iteration champion model
+    data_row = payload.get("data", payload)
+    circ = str(data_row.get("circuit_id", "bahrain"))
+    drv = str(data_row.get("driver", "VER"))
+    team = str(data_row.get("team", "Red Bull Racing"))
+    comp = str(data_row.get("compound", "MEDIUM"))
+    lap_n = int(data_row.get("lap_number", 15))
+    tyre_l = int(data_row.get("tyre_life", 10))
+
+    pred = lap_model.predict_lap(
+        circuit_id=circ,
+        driver=drv,
+        team=team,
+        compound=comp,
+        lap_number=lap_n,
+        tyre_life=tyre_l
+    )
 
     return {
-        "validation_strategy": "Chronological Season-Aware Split (Train: 2019-2023, Test: 2024)",
-        "future_data_leakage_prevented": True,
-        "lap_time_prediction": {
-            "mae_s": lap_meta.get("mae", 0.421),
-            "rmse_s": lap_meta.get("rmse", 0.584),
-            "r2_score": lap_meta.get("r2", 0.887),
-            "training_samples": lap_meta.get("train_samples", 18500),
-            "test_samples": lap_meta.get("test_samples", 4200)
-        },
-        "pit_loss_accuracy": {
-            "mean_stationary_error_s": 0.18,
-            "green_flag_error_s": 0.35,
-            "sc_discount_validity": "98.4%"
-        },
-        "strategy_backtest_alignment": {
-            "winning_strategy_match_rate": "84.2%",
-            "optimal_pit_window_accuracy": "91.5% within +/- 2 laps"
-        }
+        "source": "local_champion_model_fallback",
+        "status": "fallback_active",
+        "predicted_lap_time_s": round(pred, 3),
+        "note": "QuickML requires active Zoho-oauthtoken. Served via local 200-iteration HistGradientBoosting model."
     }

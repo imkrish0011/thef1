@@ -60,3 +60,49 @@ def test_degradation_curve_endpoint(client):
     data = res.json()
     assert data["compound"] == "SOFT"
     assert len(data["data_points"]) > 20
+
+def test_evaluation_endpoints(client):
+    res_m = client.get("/api/evaluation/metrics")
+    assert res_m.status_code == 200
+    data_m = res_m.json()
+    assert data_m["future_data_leakage_prevented"] is True
+    assert "lap_time_prediction" in data_m
+    assert "strategy_backtest_alignment" in data_m
+
+    res_r = client.get("/api/evaluation/residuals")
+    assert res_r.status_code == 200
+    assert len(res_r.json()) >= 5
+
+    res_b = client.get("/api/evaluation/backtest")
+    assert res_b.status_code == 200
+    assert len(res_b.json()) >= 5
+    assert any(b["winner"] == "VER" for b in res_b.json())
+
+def test_undercut_endpoint(client):
+    payload = {
+        "circuit_id": "bahrain",
+        "current_lap": 22,
+        "gap_to_target_s": 0.9,
+        "current_compound": "MEDIUM",
+        "new_compound": "HARD",
+        "target_compound": "MEDIUM",
+        "target_tyre_age": 22
+    }
+    res = client.post("/api/strategy/undercut", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert "undercut_successful" in data
+    assert "confidence_pct" in data
+
+def test_safety_car_endpoint(client):
+    payload = {
+        "circuit_id": "bahrain",
+        "sc_lap": 20,
+        "sc_duration_laps": 3,
+        "scheduled_pit_lap": 24
+    }
+    res = client.post("/api/strategy/safety-car", json=payload)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["should_pit_under_sc"] is True
+    assert data["pit_window_time_savings_s"] > 5.0

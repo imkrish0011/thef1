@@ -10,9 +10,9 @@
   "pit_out_laps": 102,
   "sc_vsc_laps": 0,
   "compounds_distribution": {
-    "MEDIUM": 563,
-    "HARD": 538,
-    "SOFT": 245
+    "HARD": 1024,
+    "MEDIUM": 306,
+    "SOFT": 16
   },
   "status": "success"
 }

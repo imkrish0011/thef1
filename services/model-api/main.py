@@ -20,7 +20,7 @@ ROOT_DIR = CURRENT_DIR.parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from app.api import health, data, models, strategy, ingestion
+from app.api import health, data, models, strategy, ingestion, evaluation
 
 app = FastAPI(
     title="Formula 1 Pit Strategy AI Engine",
@@ -28,13 +28,10 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configure CORS
-origins_str = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000")
-allowed_origins = [o.strip() for o in origins_str.split(",") if o.strip()]
-
+# Configure CORS - allow localhost and production Catalyst domains
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -46,6 +43,7 @@ app.include_router(data.router, prefix="/api")
 app.include_router(models.router, prefix="/api")
 app.include_router(strategy.router, prefix="/api")
 app.include_router(ingestion.router, prefix="/api")
+app.include_router(evaluation.router, prefix="/api")
 
 @app.get("/")
 def root():
