@@ -139,6 +139,15 @@ export const StrategyLab: React.FC = () => {
       WET: 0.180
     };
 
+    // Realistic car performance delta (s/lap) based on authentic 2024 chassis pace
+    const driverPaceOffsetMap: Record<string, number> = {
+      VER: -0.35, NOR: -0.30, LEC: -0.25, HAM: -0.20, PIA: -0.20, SAI: -0.20, RUS: -0.15, PER: -0.10,
+      ALO: 0.15, STR: 0.35, TSU: 0.40, RIC: 0.45, HUL: 0.50, MAG: 0.55,
+      ALB: 0.65, COL: 0.70, GAS: 0.75, OCO: 0.80, BOT: 1.05, ZHO: 1.15
+    };
+    const carDelta = driverPaceOffsetMap[selectedDriverCode] ?? 0.0;
+    const adjustedBasePace = basePace + carDelta;
+
     // Calculate 1-Stop Candidate (e.g. MEDIUM -> HARD)
     const p1 = Math.round(totalLaps * (startCompound === 'SOFT' ? 0.32 : 0.40));
     const stint1Laps = p1;
@@ -147,7 +156,7 @@ export const StrategyLab: React.FC = () => {
     // Stint 1 tyre degradation loss
     const stint1Loss = 0.5 * degRates[startCompound] * stint1Laps * stint1Laps;
     const stint2Loss = 0.5 * degRates['HARD'] * stint2Laps * stint2Laps;
-    const totalTime1Stop = (totalLaps * basePace) + effectivePitLoss + stint1Loss + stint2Loss + (trafficDensity * 8.0);
+    const totalTime1Stop = (totalLaps * adjustedBasePace) + effectivePitLoss + stint1Loss + stint2Loss + (trafficDensity * 8.0);
 
     // Calculate 2-Stop Candidate (e.g. MEDIUM -> HARD -> MEDIUM)
     const s2_p1 = Math.round(totalLaps * 0.30);
@@ -162,13 +171,13 @@ export const StrategyLab: React.FC = () => {
     const s2_loss1 = 0.5 * degRates[startCompound] * s2_stint1 * s2_stint1;
     const s2_loss2 = 0.5 * degRates[s2_comp2] * s2_stint2 * s2_stint2;
     const s2_loss3 = 0.5 * degRates[s2_comp3] * s2_stint3 * s2_stint3;
-    const totalTime2Stop = (totalLaps * basePace) + (effectivePitLoss * 2) + s2_loss1 + s2_loss2 + s2_loss3 + (trafficDensity * 12.0);
+    const totalTime2Stop = (totalLaps * adjustedBasePace) + (effectivePitLoss * 2) + s2_loss1 + s2_loss2 + s2_loss3 + (trafficDensity * 12.0);
 
     // Calculate 3-Stop Aggressive Sprint (SOFT -> SOFT -> MEDIUM -> SOFT)
     const s3_p1 = Math.round(totalLaps * 0.24);
     const s3_p2 = Math.round(totalLaps * 0.50);
     const s3_p3 = Math.round(totalLaps * 0.76);
-    const totalTime3Stop = (totalLaps * (basePace - 0.75)) + (effectivePitLoss * 3) + (trafficDensity * 18.0) + 18.5;
+    const totalTime3Stop = (totalLaps * (adjustedBasePace - 0.75)) + (effectivePitLoss * 3) + (trafficDensity * 18.0) + 18.5;
 
     // Format time helper
     const formatTime = (secs: number) => {
@@ -430,6 +439,7 @@ export const StrategyLab: React.FC = () => {
                 value={selectedDriverCode}
                 onChange={(e) => {
                   setSelectedDriverCode(e.target.value);
+                  setSelectedStrategyIdx(0);
                   setActivePreset(null);
                 }}
                 className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
@@ -448,20 +458,23 @@ export const StrategyLab: React.FC = () => {
                     key={code}
                     onClick={() => {
                       setSelectedDriverCode(code);
+                      setSelectedStrategyIdx(0);
                       setActivePreset(null);
                     }}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded text-[11px] font-bold font-mono transition-all cursor-pointer ${
                       selectedDriverCode === code
-                        ? 'bg-[#E10600] text-white'
-                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                        ? 'bg-[#E10600] text-white shadow-lg shadow-red-950/50 ring-2 ring-red-400 font-black'
+                        : 'bg-[#0E131E] text-slate-300 hover:text-white hover:bg-[#1a2335] border border-[#1F293D]'
                     }`}
                   >
-                    {code}
+                    {selectedDriverCode === code ? `✓ ${code}` : code}
                   </button>
                 ))}
               </div>
             </div>
-            <p className="text-[10px] text-slate-400 mt-2 font-mono">Team: {currentDriver.team}</p>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono">
+              Team: <span className="text-white font-semibold">{currentDriver.team}</span>
+            </p>
           </div>
 
           {/* STEP 2: CHOOSE GRAND PRIX */}
@@ -480,6 +493,7 @@ export const StrategyLab: React.FC = () => {
                 value={selectedCircuitId}
                 onChange={(e) => {
                   setSelectedCircuitId(e.target.value);
+                  setSelectedStrategyIdx(0);
                   setActivePreset(null);
                 }}
                 className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
@@ -505,20 +519,23 @@ export const StrategyLab: React.FC = () => {
                     key={tr.id}
                     onClick={() => {
                       setSelectedCircuitId(tr.id);
+                      setSelectedStrategyIdx(0);
                       setActivePreset(null);
                     }}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded text-[11px] font-bold font-mono transition-all cursor-pointer ${
                       selectedCircuitId === tr.id
-                        ? 'bg-amber-500 text-black'
-                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                        ? 'bg-amber-500 text-black shadow-lg shadow-amber-950/50 ring-2 ring-amber-300 font-black'
+                        : 'bg-[#0E131E] text-slate-300 hover:text-white hover:bg-[#1a2335] border border-[#1F293D]'
                     }`}
                   >
-                    {tr.label}
+                    {selectedCircuitId === tr.id ? `✓ ${tr.label}` : tr.label}
                   </button>
                 ))}
               </div>
             </div>
-            <p className="text-[10px] text-slate-400 mt-2 font-mono">Location: {currentCircuit.location}</p>
+            <p className="text-[10px] text-slate-400 mt-2 font-mono">
+              Venue: <span className="text-white font-semibold">{currentCircuit.location} ({currentCircuit.country})</span>
+            </p>
           </div>
 
           {/* STEP 3: STARTING TYRE & SCENARIOS */}
@@ -537,6 +554,7 @@ export const StrategyLab: React.FC = () => {
                 value={startCompound}
                 onChange={(e) => {
                   setStartCompound(e.target.value);
+                  setSelectedStrategyIdx(0);
                   setActivePreset(null);
                 }}
                 className="w-full bg-[#0E131E] border border-[#27344F] text-white text-xs font-semibold rounded-lg px-3 py-2.5 outline-none focus:border-[#E10600] transition-colors cursor-pointer"
@@ -557,13 +575,13 @@ export const StrategyLab: React.FC = () => {
                   <button
                     key={p.key}
                     onClick={() => applyPreset(p.key)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold font-mono transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded text-[11px] font-bold font-mono transition-all cursor-pointer ${
                       activePreset === p.key
-                        ? 'bg-emerald-500 text-black'
-                        : 'bg-[#0E131E] text-slate-400 hover:text-white border border-[#1F293D]'
+                        ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-950/50 ring-2 ring-emerald-300 font-black'
+                        : 'bg-[#0E131E] text-slate-300 hover:text-white hover:bg-[#1a2335] border border-[#1F293D]'
                     }`}
                   >
-                    {p.label}
+                    {activePreset === p.key ? `✓ ${p.label}` : p.label}
                   </button>
                 ))}
               </div>
@@ -575,46 +593,46 @@ export const StrategyLab: React.FC = () => {
         </div>
       </div>
 
-      {/* Hero Prediction Callout: The AI Champion Strategy */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/30 via-[#101925] to-[#0E131E] border-2 border-emerald-500/40 shadow-xl relative overflow-hidden">
+      {/* Hero Prediction Callout: The Currently Selected / Optimal Strategy */}
+      <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/30 via-[#101925] to-[#0E131E] border-2 border-emerald-500/40 shadow-xl relative overflow-hidden transition-all">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
               <Award className="w-5 h-5 text-emerald-400" />
               <span className="text-xs font-black uppercase tracking-widest text-emerald-400 font-mono">
-                AI PREDICTED OPTIMAL WINNING STRATEGY
+                {activeStrat.is_recommended ? 'AI OPTIMAL WINNING STRATEGY' : 'ALTERNATIVE STRATEGY PLAN'}
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                Champion: HistGradientBoosting + Empirical Bayes
+                {activeStrat.rank === 1 ? 'Rank #1 (Fastest)' : `Rank #${activeStrat.rank}`}
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
-              {simulationResult.champion.name}
+              {activeStrat.name}
             </h2>
             <p className="text-xs text-slate-300 max-w-xl">
-              {simulationResult.champion.tactical_summary}
+              {activeStrat.tactical_summary}
             </p>
           </div>
 
           <div className="flex items-center gap-4 bg-[#0A0E16] p-4 rounded-xl border border-emerald-500/30">
             <div className="text-center px-2">
-              <span className="text-[10px] text-slate-400 font-mono block">AI WIN PROBABILITY</span>
+              <span className="text-[10px] text-slate-400 font-mono block">WIN PROBABILITY</span>
               <span className="text-2xl font-black text-emerald-400 font-mono">
-                {simulationResult.champion.win_probability_pct}%
+                {activeStrat.win_probability_pct}%
               </span>
             </div>
             <div className="h-8 w-[1px] bg-slate-800" />
             <div className="text-center px-2">
               <span className="text-[10px] text-slate-400 font-mono block">PIT IN-WINDOW</span>
               <span className="text-2xl font-black text-[#E10600] font-mono">
-                LAPS {simulationResult.champion.optimal_pit_window[0]}–{simulationResult.champion.optimal_pit_window[1]}
+                LAPS {activeStrat.optimal_pit_window[0]}–{activeStrat.optimal_pit_window[1]}
               </span>
             </div>
             <div className="h-8 w-[1px] bg-slate-800" />
             <div className="text-center px-2">
-              <span className="text-[10px] text-slate-400 font-mono block">RACE TIME</span>
+              <span className="text-[10px] text-slate-400 font-mono block">TOTAL RACE TIME</span>
               <span className="text-lg font-bold text-white font-mono">
-                {simulationResult.champion.formatted_time}
+                {activeStrat.formatted_time}
               </span>
             </div>
           </div>
@@ -628,7 +646,7 @@ export const StrategyLab: React.FC = () => {
           </div>
 
           <div className="h-10 w-full rounded-xl overflow-hidden bg-[#0A0D14] border border-[#27344F] flex shadow-inner">
-            {simulationResult.champion.stints.map((st, i) => {
+            {activeStrat.stints.map((st, i) => {
               const cfg = COMPOUND_CONFIG[st.compound] || COMPOUND_CONFIG.MEDIUM;
               const widthPct = (st.laps / currentCircuit.total_laps) * 100;
               return (
@@ -650,10 +668,10 @@ export const StrategyLab: React.FC = () => {
           <div className="flex justify-between items-center text-[11px] text-slate-400 font-mono mt-2 px-1">
             <span className="flex items-center space-x-1">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>GRID START (P1)</span>
+              <span>GRID START</span>
             </span>
             <span className="flex items-center space-x-2 text-amber-300 font-bold">
-              <span>BOX CALL: LAP {simulationResult.champion.pit_laps.join(' & LAP ')}</span>
+              <span>BOX CALL: LAP {activeStrat.pit_laps.join(' & LAP ')}</span>
             </span>
             <span className="flex items-center space-x-1">
               <Flag className="w-3 h-3 text-[#E10600]" />
@@ -793,10 +811,10 @@ export const StrategyLab: React.FC = () => {
                 <div
                   key={strat.id}
                   onClick={() => setSelectedStrategyIdx(idx)}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                  className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#182030] border-[#E10600] shadow-lg shadow-red-950/30'
-                      : 'bg-[#121722] border-[#1F293D] hover:border-slate-600'
+                      ? 'bg-[#182638] border-emerald-500 shadow-xl shadow-emerald-950/40 ring-1 ring-emerald-500'
+                      : 'bg-[#121722] border-[#1F293D] hover:border-slate-500'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -809,9 +827,17 @@ export const StrategyLab: React.FC = () => {
                       <h4 className="font-bold text-white text-sm">{strat.name}</h4>
                     </div>
 
-                    {strat.is_recommended && (
+                    {isSelected ? (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-black text-[10px] font-black tracking-wide font-mono">
+                        ✓ ACTIVE
+                      </span>
+                    ) : strat.is_recommended ? (
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
                         RECOMMENDED
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-slate-500 font-mono">
+                        Click to view
                       </span>
                     )}
                   </div>
