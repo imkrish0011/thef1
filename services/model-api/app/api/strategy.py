@@ -82,7 +82,15 @@ def simulate_strategy(req: SimulateRequest):
             recommended_strategy_id=top_strat["id"],
             candidates_evaluated=top_strat.get("candidates_evaluated"),
             search_resolution_laps=top_strat.get("search_resolution_laps", 1.0),
-            sc_model="empirical_phase_distribution_expected_value",
+            search_method=top_strat.get("search_method", "coarse_to_fine_lattice"),
+            coarse_grid_step_laps=top_strat.get("coarse_grid_step_laps", 2),
+            local_refinement_step_laps=top_strat.get("local_refinement_step_laps", 1),
+            local_refinement_radius_laps=top_strat.get("local_refinement_radius_laps", 2),
+            is_exhaustive=top_strat.get("is_exhaustive", False),
+            search_runtime_ms=top_strat.get("search_runtime_ms"),
+            sc_model="heuristic_phase_prior",
+            sc_model_provenance="HEURISTIC_DOMAIN_PRIOR",
+            sc_type=getattr(req, "sc_type", "FULL_SC"),
             is_offline_fallback=False,
             provenance="LIVE_APPSAIL_ML"
         )
@@ -116,7 +124,8 @@ def simulate_safety_car_endpoint(req: SafetyCarRequest):
             circuit_id=req.circuit_id,
             normal_strategy={"pit_laps": [req.scheduled_pit_lap]},
             sc_lap=req.sc_lap,
-            sc_duration_laps=req.sc_duration_laps
+            sc_duration_laps=req.sc_duration_laps,
+            sc_type=getattr(req, "sc_type", "FULL_SC")
         )
         return SafetyCarResponse(**res)
     except Exception as e:

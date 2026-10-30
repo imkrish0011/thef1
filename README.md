@@ -12,9 +12,9 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by
    - Green-flag lap pace predictor incorporating vehicle fuel burn weight loss (~1.75 kg/lap, ~0.033 s/kg penalty), compound deltas, technical regulation era, track temperature, and circuit characteristics.
    - Strictly causal feature engineering (`shift(1)` on prior laps; zero future or target leakage). Categorical mappings are fit exclusively on training data (2021–2023).
    - Validated across strict event-grouped chronological splits:
-     - 2024 Validation: $\text{MAE} = 5.636\text{s}$, $\text{Median AE} = 1.180\text{s}$, $R^2 = 0.388$
-     - 2025 Held-Out Final Test: $\text{MAE} = 6.357\text{s}$, $\text{Median AE} = 2.131\text{s}$, $R^2 = 0.558$
-     - 2026 Forward Test: $\text{MAE} = 6.326\text{s}$, $\text{Median AE} = 1.878\text{s}$, $R^2 = 0.564$
+     - 2024 Validation: $\text{MAE} = 5.636\text{s}$, $\text{Median AE} = 1.180\text{s}$, $R^2 = 0.104$
+     - 2025 Held-Out Final Test: $\text{MAE} = 6.357\text{s}$, $\text{Median AE} = 2.131\text{s}$, $R^2 = 0.465$
+     - 2026 Forward Test: $\text{MAE} = 6.326\text{s}$, $\text{Median AE} = 1.878\text{s}$, $R^2 = 0.481$
 
 2. **Model B (Non-Linear Tyre Degradation Dynamics)**:
    - Empirical Bayes hierarchical shrinkage model calibrated on 1,723 authentic race stints with Pirelli physical priors.
@@ -73,7 +73,7 @@ F1_Engine/
 │       └── simulation/engine.py     # Strategy optimizer, Undercut, SC labs
 ├── data/                            # Raw, processed, and model artifacts
 ├── scripts/                         # Packaging, training, sync, and smoke tests
-├── tests/                           # 44 Comprehensive scientific validation tests (100% pass)
+├── tests/                           # 52 Comprehensive scientific validation tests (100% pass)
 └── catalyst.json                    # Zoho Catalyst deployment manifest
 ```
 
@@ -85,7 +85,7 @@ F1_Engine/
 ```bash
 python -m pytest tests/ -v
 ```
-*Executes all unit and scientific validation tests spanning: champion registry, feature parity, training-only mappings, QuickML secret protection, causal historical backtest with pole-sitter selection, Levenshtein sequence similarity, bipartite pit stop matching, search completeness, empirical Safety Car lap distribution, live driver context, active aero 2026, and API routes.*
+*Executes all 52 unit and scientific validation tests spanning: champion registry, feature parity, training-only mappings, QuickML secret protection, causal historical backtest with pole-sitter selection, Levenshtein sequence similarity, bipartite pit stop matching, search completeness with coarse-to-fine lattice optimality benchmark, empirical Safety Car prior and VSC distinction, weather coverage telemetry tracking, live driver/team context, active aero 2026, and API routes.*
 
 ### 2. Run API Smoke Tests
 ```bash
@@ -97,7 +97,7 @@ python scripts/smoke_test_api.py
 ```bash
 python scripts/sync_appsail_package.py
 ```
-*Deterministically copies `ml/`, `data/features/`, `data/models/`, and `data/manifests/` into `services/model-api/`, cryptographically verifying SHA-256 checksum matches across all 11 deployment artifacts (1.15 MB package footprint).*
+*Deterministically copies `ml/`, `data/features/`, `data/models/`, and `data/manifests/` into `services/model-api/`, cryptographically verifying SHA-256 checksum matches across all 11 deployment artifacts (1.19 MB package footprint).*
 
 ### 4. Rebuild Frontend
 ```bash

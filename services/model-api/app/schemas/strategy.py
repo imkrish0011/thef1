@@ -31,6 +31,12 @@ class StrategyAlternativeDto(BaseModel):
     sc_scenario_time_s: Optional[float] = None
     search_resolution_laps: Optional[float] = 1.0
     candidates_evaluated: Optional[int] = None
+    search_method: Optional[str] = "coarse_to_fine_lattice"
+    coarse_grid_step_laps: Optional[int] = 2
+    local_refinement_step_laps: Optional[int] = 1
+    local_refinement_radius_laps: Optional[int] = 2
+    is_exhaustive: Optional[bool] = False
+    search_runtime_ms: Optional[float] = None
 
 class SimulateRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
@@ -48,6 +54,7 @@ class SimulateRequest(BaseModel):
     sc_start_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car start lap")
     sc_end_lap: Optional[int] = Field(None, description="Known or hypothetical Safety Car end lap")
     sc_duration_laps: Optional[int] = Field(None, description="Expected or known Safety Car duration in laps")
+    sc_type: str = Field("FULL_SC", description="Neutralization type: FULL_SC or VSC")
 
 class SimulateResponse(BaseModel):
     circuit_id: str
@@ -65,7 +72,15 @@ class SimulateResponse(BaseModel):
     recommended_strategy_id: str
     candidates_evaluated: Optional[int] = None
     search_resolution_laps: Optional[float] = None
-    sc_model: Optional[str] = "empirical_phase_distribution_expected_value"
+    search_method: Optional[str] = "coarse_to_fine_lattice"
+    coarse_grid_step_laps: Optional[int] = None
+    local_refinement_step_laps: Optional[int] = 1
+    local_refinement_radius_laps: Optional[int] = None
+    is_exhaustive: Optional[bool] = False
+    search_runtime_ms: Optional[float] = None
+    sc_model: Optional[str] = "heuristic_phase_prior"
+    sc_model_provenance: Optional[str] = "HEURISTIC_DOMAIN_PRIOR"
+    sc_type: Optional[str] = "FULL_SC"
     is_offline_fallback: bool = False
     provenance: str = "LIVE_APPSAIL_ML"
 
@@ -128,11 +143,14 @@ class SafetyCarRequest(BaseModel):
     sc_lap: int = 22
     sc_duration_laps: int = 3
     scheduled_pit_lap: int = 25
+    sc_type: str = Field("FULL_SC", description="Neutralization type: FULL_SC or VSC")
 
 class SafetyCarResponse(BaseModel):
     circuit_id: str
     safety_car_lap: int
     sc_duration_laps: int
+    sc_type: str = "FULL_SC"
+    sc_model_provenance: str = "HEURISTIC_DOMAIN_PRIOR"
     green_flag_pit_loss_s: float
     safety_car_pit_loss_s: float
     pit_window_time_savings_s: float

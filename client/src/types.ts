@@ -76,6 +76,8 @@ export interface DegradationPoint {
   wear_loss_s: number;
   grip_percentage: number;
   is_cliff: boolean;
+  provenance?: string;
+  is_offline_fallback?: boolean;
 }
 
 export interface ModelInfo {

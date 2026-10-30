@@ -71,6 +71,50 @@ CANONICAL_DRIVER_TEAMS: Dict[str, str] = {
     "VET": "Aston Martin"
 }
 
+SEASON_DRIVER_TEAMS: Dict[int, Dict[str, str]] = {
+    2021: {
+        "VER": "Red Bull", "PER": "Red Bull", "HAM": "Mercedes", "BOT": "Mercedes",
+        "NOR": "McLaren", "RIC": "McLaren", "LEC": "Ferrari", "SAI": "Ferrari",
+        "ALO": "Alpine F1 Team", "OCO": "Alpine F1 Team", "VET": "Aston Martin", "STR": "Aston Martin",
+        "GAS": "AlphaTauri", "TSU": "AlphaTauri", "RAI": "Alfa Romeo", "GIO": "Alfa Romeo",
+        "MSC": "Haas F1 Team", "MAZ": "Haas F1 Team", "RUS": "Williams", "LAT": "Williams"
+    },
+    2022: {
+        "VER": "Red Bull", "PER": "Red Bull", "HAM": "Mercedes", "RUS": "Mercedes",
+        "LEC": "Ferrari", "SAI": "Ferrari", "NOR": "McLaren", "RIC": "McLaren",
+        "ALO": "Alpine F1 Team", "OCO": "Alpine F1 Team", "BOT": "Alfa Romeo", "ZHO": "Alfa Romeo",
+        "VET": "Aston Martin", "STR": "Aston Martin", "GAS": "AlphaTauri", "TSU": "AlphaTauri",
+        "MAG": "Haas F1 Team", "MSC": "Haas F1 Team", "ALB": "Williams", "LAT": "Williams"
+    },
+    2023: {
+        "VER": "Red Bull", "PER": "Red Bull", "HAM": "Mercedes", "RUS": "Mercedes",
+        "LEC": "Ferrari", "SAI": "Ferrari", "NOR": "McLaren", "PIA": "McLaren",
+        "ALO": "Aston Martin", "STR": "Aston Martin", "GAS": "Alpine F1 Team", "OCO": "Alpine F1 Team",
+        "ALB": "Williams", "SAR": "Williams", "TSU": "AlphaTauri", "DEV": "AlphaTauri", "RIC": "AlphaTauri", "LAW": "AlphaTauri",
+        "BOT": "Alfa Romeo", "ZHO": "Alfa Romeo", "MAG": "Haas F1 Team", "HUL": "Haas F1 Team"
+    },
+    2024: {
+        "VER": "Red Bull", "PER": "Red Bull", "HAM": "Mercedes", "RUS": "Mercedes",
+        "LEC": "Ferrari", "SAI": "Ferrari", "NOR": "McLaren", "PIA": "McLaren",
+        "ALO": "Aston Martin", "STR": "Aston Martin", "GAS": "Alpine F1 Team", "OCO": "Alpine F1 Team",
+        "ALB": "Williams", "SAR": "Williams", "COL": "Williams", "TSU": "AlphaTauri", "RIC": "AlphaTauri", "LAW": "AlphaTauri",
+        "BOT": "Alfa Romeo", "ZHO": "Alfa Romeo", "MAG": "Haas F1 Team", "HUL": "Haas F1 Team", "BEA": "Ferrari"
+    },
+    2025: {
+        "VER": "Red Bull", "PER": "Red Bull", "HAM": "Ferrari", "LEC": "Ferrari",
+        "RUS": "Mercedes", "ANT": "Mercedes", "NOR": "McLaren", "PIA": "McLaren",
+        "ALO": "Aston Martin", "STR": "Aston Martin", "GAS": "Alpine F1 Team", "DOO": "Alpine F1 Team",
+        "ALB": "Williams", "SAI": "Williams", "TSU": "AlphaTauri", "LAW": "Red Bull", "HAD": "AlphaTauri",
+        "HUL": "Alfa Romeo", "BOR": "Alfa Romeo", "OCO": "Haas F1 Team", "BEA": "Haas F1 Team", "COL": "Williams"
+    },
+    2026: {
+        "VER": "Red Bull", "HAM": "Ferrari", "LEC": "Ferrari", "RUS": "Mercedes", "ANT": "Mercedes",
+        "NOR": "McLaren", "PIA": "McLaren", "ALO": "Aston Martin", "STR": "Aston Martin",
+        "ALB": "Williams", "SAI": "Williams", "GAS": "Alpine F1 Team", "HUL": "Audi",
+        "OCO": "Haas F1 Team", "BEA": "Haas F1 Team", "BOR": "Audi", "LAW": "Red Bull"
+    }
+}
+
 TEAM_NAME_ALIASES: Dict[str, str] = {
     "red bull racing": "Red Bull",
     "red bull": "Red Bull",
@@ -103,9 +147,23 @@ TEAM_NAME_ALIASES: Dict[str, str] = {
 }
 
 
-def normalize_team_name(team_raw: Optional[str], driver: Optional[str] = None) -> str:
+def resolve_driver_team(driver: Optional[str], season: Optional[int] = None) -> Optional[str]:
+    """Resolve constructor team for a driver code in a season-aware manner.
+    Accounts for driver transfers across championship seasons (e.g. Hamilton to Ferrari in 2025,
+    Sainz to Williams in 2025, Russell to Mercedes in 2022).
+    """
+    if not driver:
+        return None
+    d = str(driver).upper().strip()
+    if season and int(season) in SEASON_DRIVER_TEAMS:
+        if d in SEASON_DRIVER_TEAMS[int(season)]:
+            return SEASON_DRIVER_TEAMS[int(season)][d]
+    return CANONICAL_DRIVER_TEAMS.get(d)
+
+
+def normalize_team_name(team_raw: Optional[str], driver: Optional[str] = None, season: Optional[int] = None) -> str:
     """Normalize team name to canonical training representation.
-    If team is missing or unknown, resolves from canonical driver code.
+    If team is missing or unknown, resolves from driver code in a season-aware manner.
     """
     if team_raw and str(team_raw).strip() not in ("", "UNKNOWN", "None", "nan"):
         normalized = str(team_raw).strip().lower()
@@ -113,8 +171,9 @@ def normalize_team_name(team_raw: Optional[str], driver: Optional[str] = None) -
             return TEAM_NAME_ALIASES[normalized]
         return str(team_raw).strip()
 
-    if driver and str(driver).upper() in CANONICAL_DRIVER_TEAMS:
-        return CANONICAL_DRIVER_TEAMS[str(driver).upper()]
+    resolved = resolve_driver_team(driver, season)
+    if resolved:
+        return resolved
 
     return "Red Bull"
 

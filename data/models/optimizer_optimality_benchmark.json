@@ -1,0 +1,109 @@
+{
+  "benchmark_name": "Coarse-to-Fine Lattice vs 1-Lap Exhaustive Grid Benchmark",
+  "timestamp": "2026-10-30 20:25:57",
+  "test_cases_count": 3,
+  "mean_optimality_gap_s": 0.0,
+  "max_optimality_gap_s": 0.0,
+  "global_optimum_hit_rate_pct": 100.0,
+  "search_method_details": {
+    "coarse_grid_step_laps": 2,
+    "local_refinement_step_laps": 1,
+    "local_refinement_radius_laps": 2,
+    "provenance": "COARSE_TO_FINE_LATTICE_WITH_LOCAL_REFINEMENT"
+  },
+  "results": [
+    {
+      "test_case": "Bahrain GP (57 Laps) \u2014 High Deg, 2-Stop (Soft -> Hard -> Hard)",
+      "circuit_id": "bahrain",
+      "total_laps": 57,
+      "exhaustive": {
+        "best_time_s": 6500.707,
+        "best_pit_laps": [
+          11,
+          34
+        ],
+        "candidates_evaluated": 805,
+        "runtime_ms": 6010.72
+      },
+      "coarse_to_fine": {
+        "best_time_s": 6500.707,
+        "best_pit_laps": [
+          11,
+          34
+        ],
+        "coarse_pit_laps": [
+          12,
+          34
+        ],
+        "candidates_evaluated": 234,
+        "runtime_ms": 216.91
+      },
+      "optimality_gap_s": 0.0,
+      "pit_window_drift_laps": 0,
+      "speedup_ratio": 27.71,
+      "is_globally_optimal": true
+    },
+    {
+      "test_case": "Monza Italian GP (53 Laps) \u2014 Low Deg, 2-Stop (Medium -> Hard -> Soft)",
+      "circuit_id": "monza",
+      "total_laps": 53,
+      "exhaustive": {
+        "best_time_s": 4933.845,
+        "best_pit_laps": [
+          23,
+          27
+        ],
+        "candidates_evaluated": 685,
+        "runtime_ms": 682.47
+      },
+      "coarse_to_fine": {
+        "best_time_s": 4933.845,
+        "best_pit_laps": [
+          23,
+          27
+        ],
+        "coarse_pit_laps": [
+          24,
+          28
+        ],
+        "candidates_evaluated": 193,
+        "runtime_ms": 166.1
+      },
+      "optimality_gap_s": 0.0,
+      "pit_window_drift_laps": 0,
+      "speedup_ratio": 4.11,
+      "is_globally_optimal": true
+    },
+    {
+      "test_case": "Silverstone British GP (52 Laps) \u2014 Medium-High Deg, 2-Stop (Medium -> Hard -> Hard)",
+      "circuit_id": "silverstone",
+      "total_laps": 52,
+      "exhaustive": {
+        "best_time_s": 5170.541,
+        "best_pit_laps": [
+          15,
+          33
+        ],
+        "candidates_evaluated": 840,
+        "runtime_ms": 802.84
+      },
+      "coarse_to_fine": {
+        "best_time_s": 5170.541,
+        "best_pit_laps": [
+          15,
+          33
+        ],
+        "coarse_pit_laps": [
+          16,
+          34
+        ],
+        "candidates_evaluated": 249,
+        "runtime_ms": 203.71
+      },
+      "optimality_gap_s": 0.0,
+      "pit_window_drift_laps": 0,
+      "speedup_ratio": 3.94,
+      "is_globally_optimal": true
+    }
+  ]
+}

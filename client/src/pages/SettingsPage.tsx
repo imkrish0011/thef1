@@ -151,8 +151,8 @@ export const SettingsPage: React.FC = () => {
                   <p className="text-xs text-slate-400">Catalyst AppSail Python Inference Container & Serverless Functions</p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/30">
-                CREDITS: ~$250 ACTIVE
+              <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold border border-blue-500/30">
+                TIER: ENVIRONMENT MANAGED
               </span>
             </div>
 
@@ -197,9 +197,19 @@ export const SettingsPage: React.FC = () => {
                   <p className="text-xs text-slate-400">Cloud AutoML Pipeline (Project ID: 81667000000064002)</p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs font-bold border border-purple-500/30 font-mono">
-                LIVE • DEVELOPMENT
-              </span>
+              {quickMLResult?.source === 'catalyst_quickml' ? (
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/30 font-mono">
+                  LIVE • VERIFIED
+                </span>
+              ) : quickMLResult?.status === 'fallback_active' ? (
+                <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-bold border border-amber-500/30 font-mono">
+                  FALLBACK • LOCAL ML
+                </span>
+              ) : (
+                <span className="px-2.5 py-1 rounded-full bg-slate-500/10 text-slate-400 text-xs font-bold border border-slate-500/30 font-mono">
+                  STATUS: REQUIRES RUNTIME CHECK
+                </span>
+              )}
             </div>
 
             <div className="space-y-3 text-xs">

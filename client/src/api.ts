@@ -153,7 +153,11 @@ export async function fetchDegradationCurve(
       const res = await fetch(`${getApiBase()}/models/degradation-curve?compound=${compound}&circuit_id=${circuitId}&track_temp=${trackTemp}`);
       if (res.ok) {
         const data = await res.json();
-        return data.data_points;
+        return (data.data_points || []).map((p: any) => ({
+          ...p,
+          provenance: data.provenance || 'LIVE_APPSAIL_ML',
+          is_offline_fallback: false
+        }));
       }
     } catch (err) {
       // Fallback
@@ -170,7 +174,9 @@ export async function fetchDegradationCurve(
       pace_delta_s: parseFloat((basePace + wear).toFixed(3)),
       wear_loss_s: parseFloat(wear.toFixed(3)),
       grip_percentage: Math.max(55, parseFloat((100 - wear * 14).toFixed(1))),
-      is_cliff: i > (compound === 'SOFT' ? 18 : 28)
+      is_cliff: i > (compound === 'SOFT' ? 18 : 28),
+      provenance: 'DEMO_PHYSICS_FALLBACK',
+      is_offline_fallback: true
     });
   }
   return points;

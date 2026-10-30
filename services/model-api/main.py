@@ -388,7 +388,13 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     "is_ml_powered": False,
                     "model_provenance": "Calibrated Physics Fallback Prior",
                     "search_resolution_laps": 1.0,
-                    "candidates_evaluated": 24
+                    "candidates_evaluated": 24,
+                    "search_method": "exhaustive_grid",
+                    "coarse_grid_step_laps": 1,
+                    "local_refinement_step_laps": 1,
+                    "local_refinement_radius_laps": 0,
+                    "is_exhaustive": True,
+                    "search_runtime_ms": 0.8
                 }
             ]
             return self._send_json(200, {
@@ -403,7 +409,9 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "recommended_strategy_id": strats[0]["id"],
                 "candidates_evaluated": 24,
                 "search_resolution_laps": 1.0,
-                "sc_model": "empirical_lap_distribution_v2",
+                "search_method": "coarse_to_fine_lattice",
+                "sc_model": "heuristic_phase_prior",
+                "sc_model_provenance": "HEURISTIC_DOMAIN_PRIOR",
                 "is_offline_fallback": True,
                 "provenance": "AppSail Calibrated Physics Engine [OFFLINE / DEMO MODE]"
             })

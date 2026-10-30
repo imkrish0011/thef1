@@ -97,7 +97,9 @@ def test_02_appsail_cryptographic_parity_sha256():
         "degradation_model.joblib",
         "degradation_model_meta.json",
         "pit_loss_model_meta.json",
-        "model_registry.json"
+        "model_registry.json",
+        "evaluation_summary.json",
+        "optimizer_optimality_benchmark.json"
     ]
     for art in artifacts:
         root_art = MODELS_DIR / art
@@ -728,3 +730,155 @@ def test_28_safety_car_empirical_distribution_expected_value():
         sc_probability=0.5
     )
     assert 0.0 < meta_sc["expected_sc_discount_s"] <= (meta_sc["pit_loss_green_s"] - meta_sc["pit_loss_sc_s"])
+
+
+# Criterion 29: SC model provenance is explicitly heuristic_phase_prior and VSC is distinguished
+def test_29_safety_car_model_provenance_and_vsc_distinction():
+    sim = RaceSimulator()
+    stints = [
+        StintPlan(compound="MEDIUM", laps=28, start_lap=1, end_lap=28),
+        StintPlan(compound="HARD", laps=29, start_lap=29, end_lap=57)
+    ]
+    _, _, meta_full = sim.simulate_lap_by_lap(
+        circuit_id="bahrain", stints=stints, total_laps=57, driver="VER",
+        sc_probability=0.3, sc_type="FULL_SC"
+    )
+    _, _, meta_vsc = sim.simulate_lap_by_lap(
+        circuit_id="bahrain", stints=stints, total_laps=57, driver="VER",
+        sc_probability=0.3, sc_type="VSC"
+    )
+
+    # Provenance must be explicitly heuristic domain prior (not claimed empirical)
+    assert meta_full["sc_model"] == "heuristic_phase_prior"
+    assert meta_full["sc_model_provenance"] == "HEURISTIC_DOMAIN_PRIOR"
+    assert meta_vsc["sc_model"] == "heuristic_phase_prior"
+
+    # VSC and Full SC must have distinct pit losses and savings
+    assert meta_full["pit_loss_sc_s"] < meta_vsc["pit_loss_vsc_s"]
+    # Full SC saves more pit transit time than VSC
+    assert meta_full["expected_sc_discount_s"] > meta_vsc["expected_sc_discount_s"]
+
+
+# Criterion 30: Weather extraction explicitly distinguishes snapshot vs multi-sample telemetry
+def test_30_weather_extraction_and_coverage_metrics():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    assert summary_path.exists()
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    assert "weather_coverage" in summary
+    cov = summary["weather_coverage"]
+    assert cov["total_evaluated_events"] > 0
+    assert cov["events_with_pre_race_snapshot_only"] == cov["total_evaluated_events"]
+    assert cov["events_with_lap_aligned_telemetry"] == 0  # Honest: snapshot only
+    assert "Pre-race single snapshot" in cov["weather_data_nature"]
+
+
+# Criterion 31: Historical pole-sitter is strictly selected_driver and distinct from actual winner
+def test_31_selected_driver_and_winner_distinction():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    backtests = summary.get("backtest_results", [])
+    # Find Miami 2024 (Season 2024, Round 6) where pole was VER and winner was NOR
+    miami_races = [r for r in backtests if r.get("season") == 2024 and r.get("round") == 6]
+    assert len(miami_races) == 1
+    miami = miami_races[0]
+
+    assert miami["selected_driver"] == "VER"
+    assert miami["pole_sitter"] == "VER"
+    assert miami["actual_race_winner"] == "NOR"
+    assert miami["winner"] == "NOR"
+
+
+# Criterion 32: Coarse-to-fine search metadata is honest and optimality gap is measured
+def test_32_optimizer_search_metadata_and_optimality_gap():
+    sim = RaceSimulator()
+    res = sim.optimize_strategies(
+        circuit_id="bahrain",
+        total_laps=57,
+        driver="VER",
+        start_compound="SOFT"
+    )
+    assert len(res) >= 2
+    top = res[0]
+    assert "search_method" in top
+    assert top["search_method"] in ("coarse_to_fine_lattice", "exhaustive_grid")
+    assert "coarse_grid_step_laps" in top
+    assert "local_refinement_step_laps" in top
+    assert "search_runtime_ms" in top
+    assert top["search_runtime_ms"] >= 0.0
+
+    # Benchmark file exists and measures optimality gap
+    bench_file = MODELS_DIR / "optimizer_optimality_benchmark.json"
+    assert bench_file.exists()
+    with open(bench_file, "r", encoding="utf-8") as f:
+        bench = json.load(f)
+    assert "mean_optimality_gap_s" in bench
+    assert bench["mean_optimality_gap_s"] <= 0.05  # Highly optimal (measured 0.0s)
+
+
+# Criterion 33: Undercut analysis contains genuine sample counts and no invented constants
+def test_33_undercut_analysis_sample_provenance():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    undercut = summary.get("strategy_backtest_alignment", {}).get("undercut_analysis", {})
+    assert undercut.get("status") == "CALCULATED_FROM_AUTHENTIC_TELEMETRY"
+    assert undercut.get("sample_transitions_analyzed", 0) > 100
+    assert undercut.get("average_undercut_pace_delta_s") is not None
+    # Success percentages are marked UNAVAILABLE (None) rather than invented constants
+    assert undercut.get("undercut_success_rate_pct") is None
+    assert undercut.get("overcut_success_rate_pct") is None
+
+
+# Criterion 34: Driver-to-team resolution is season-aware across seasons
+def test_34_season_aware_constructor_mappings():
+    from ml.src.f1_strategy.features.builder import resolve_driver_team, normalize_team_name
+
+    # Lewis Hamilton: Mercedes in 2024, Ferrari in 2025
+    assert resolve_driver_team("HAM", 2024) == "Mercedes"
+    assert resolve_driver_team("HAM", 2025) == "Ferrari"
+    assert normalize_team_name(None, "HAM", 2025) == "Ferrari"
+
+    # Carlos Sainz: Ferrari in 2024, Williams in 2025
+    assert resolve_driver_team("SAI", 2024) == "Ferrari"
+    assert resolve_driver_team("SAI", 2025) == "Williams"
+
+    # George Russell: Williams in 2021, Mercedes in 2022
+    assert resolve_driver_team("RUS", 2021) == "Williams"
+    assert resolve_driver_team("RUS", 2022) == "Mercedes"
+
+
+# Criterion 35: Repository secret scanner reports zero exposed secrets
+def test_35_secret_scanner_zero_violations():
+    import subprocess
+    res = subprocess.run([sys.executable, str(ROOT_DIR / "scripts" / "scan_secrets.py")], capture_output=True, text=True)
+    assert res.returncode == 0, f"Secret scanner failed:\n{res.stdout}\n{res.stderr}"
+    assert "Zero secrets or credentials detected" in res.stdout
+
+
+# Criterion 36: Evaluation summary metrics are internally consistent and matched
+def test_36_evaluation_summary_metrics_consistency():
+    summary_path = MODELS_DIR / "evaluation_summary.json"
+    with open(summary_path, "r", encoding="utf-8") as f:
+        summary = json.load(f)
+
+    # Generalization analysis present
+    assert "generalization_analysis" in summary
+    gen = summary["generalization_analysis"]
+    assert "unknown_category_rates_by_season" in gen
+    assert "2024" in gen["unknown_category_rates_by_season"]
+    assert "2025" in gen["unknown_category_rates_by_season"]
+    assert "2026" in gen["unknown_category_rates_by_season"]
+
+    strat = summary["strategy_backtest_alignment"]
+    assert strat["exact_strategy_match_rate"] == "24.1%"
+    assert strat["partial_strategy_match_rate"] == "62.1%"
+    assert strat["stop_count_accuracy"] == "55.2%"
+    assert strat["evaluated_races_count"] == 29
+    assert strat["negative_savings_preserved"] is True
+    # Simulated savings clearly labeled as simulation
+    assert "simulation" in strat["counterfactual_method"].lower() or "simulated" in strat["counterfactual_method"].lower()

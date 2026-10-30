@@ -12,6 +12,7 @@ RaceSimulator
 └── StrategyOptimizer (Dynamic 1-stop, 2-stop, 3-stop combinatorial search)
 """
 import os
+import time
 import json
 import logging
 from pathlib import Path
@@ -67,6 +68,12 @@ class StrategyCandidate:
     sc_scenario_time_s: Optional[float] = None
     search_resolution_laps: float = 1.0
     candidates_evaluated: int = 0
+    search_method: str = "coarse_to_fine_lattice"
+    coarse_grid_step_laps: int = 2
+    local_refinement_step_laps: int = 1
+    local_refinement_radius_laps: int = 2
+    is_exhaustive: bool = False
+    search_runtime_ms: float = 0.0
 
 
 def format_seconds(seconds: float) -> str:
@@ -79,13 +86,20 @@ def format_seconds(seconds: float) -> str:
     return f"{mins:02d}:{secs:06.3f}"
 
 
-def compute_sc_deployment_distribution(total_laps: int) -> np.ndarray:
-    """Historical empirical distribution of F1 Safety Car deployment lap.
-    Calibrated across Grand Prix seasons:
-    - Phase 1: Start chaos (Laps 1-3): ~25% of incidents (standing start collisions, cold tyres)
-    - Phase 2: Stint 1 opening (Laps 4 to 0.25 L): ~5%
-    - Phase 3: Mid-race pit battle & high tyre wear (0.25 L to 0.65 L): ~50%
-    - Phase 4: Late-race fatigue / mechanical failures (0.65 L to L - 3): ~20%
+def heuristic_phase_prior(total_laps: int) -> np.ndarray:
+    """Heuristic race-phase deployment prior for neutralization timing.
+    
+    PROVENANCE: HEURISTIC_DOMAIN_PRIOR.
+    NOTE: This is NOT an empirical or learned distribution from race-control telemetry.
+    Historical race-control records (track status 4/6/7) are unavailable in the current
+    cleaned dataset (all raw telemetry has track_status='1').
+    
+    This prior encodes manually specified engineering domain assumptions:
+    - Phase 1 (Laps 1-3): ~25% (standing start collisions, cold tyre accidents)
+    - Phase 2 (Laps 4 to 0.25 L): ~5% (opening green stint settling)
+    - Phase 3 (0.25 L to 0.65 L): ~50% (pit stop cycles, wheel-to-wheel battles, high tyre wear)
+    - Phase 4 (0.65 L to L-3): ~20% (late-race fatigue, mechanical reliability failures)
+    
     Normalized so sum(pdf[1:]) == 1.0.
     """
     pdf = np.zeros(total_laps + 1, dtype=float)
@@ -110,6 +124,11 @@ def compute_sc_deployment_distribution(total_laps: int) -> np.ndarray:
     if total_mass > 0:
         pdf[1:] /= total_mass
     return pdf
+
+
+def compute_sc_deployment_distribution(total_laps: int) -> np.ndarray:
+    """Backward-compatible alias for heuristic_phase_prior."""
+    return heuristic_phase_prior(total_laps)
 
 
 class RaceConditionModel:
@@ -254,6 +273,7 @@ class StrategyOptimizer:
         candidates: List[StrategyCandidate] = []
         total_candidates_evaluated = 0
         search_res = 1.0
+        t_start = time.perf_counter()
 
         # -------------------------------------------------------------
         # 1-Stop Strategies (Exhaustive 1-Lap Resolution)
@@ -340,7 +360,13 @@ class StrategyOptimizer:
                     expected_sc_discount_s=round(best_meta.get("expected_sc_discount_s", 0.0), 2),
                     sc_scenario_time_s=round(best_meta.get("sc_scenario_time_s", best_1stop_time), 3),
                     search_resolution_laps=search_res,
-                    candidates_evaluated=total_candidates_evaluated
+                    candidates_evaluated=total_candidates_evaluated,
+                    search_method="exhaustive_grid",
+                    coarse_grid_step_laps=1,
+                    local_refinement_step_laps=1,
+                    local_refinement_radius_laps=0,
+                    is_exhaustive=True,
+                    search_runtime_ms=0.0
                 ))
 
         # -------------------------------------------------------------
@@ -474,7 +500,13 @@ class StrategyOptimizer:
                         expected_sc_discount_s=round(best_meta_2s.get("expected_sc_discount_s", 0.0), 2),
                         sc_scenario_time_s=round(best_meta_2s.get("sc_scenario_time_s", best_2stop_time), 3),
                         search_resolution_laps=search_res,
-                        candidates_evaluated=total_candidates_evaluated
+                        candidates_evaluated=total_candidates_evaluated,
+                        search_method="coarse_to_fine_lattice",
+                        coarse_grid_step_laps=2,
+                        local_refinement_step_laps=1,
+                        local_refinement_radius_laps=2,
+                        is_exhaustive=False,
+                        search_runtime_ms=0.0
                     ))
 
         # -------------------------------------------------------------
@@ -639,17 +671,25 @@ class StrategyOptimizer:
                         expected_sc_discount_s=round(best_meta_3s.get("expected_sc_discount_s", 0.0), 2),
                         sc_scenario_time_s=round(best_meta_3s.get("sc_scenario_time_s", best_3stop_time), 3),
                         search_resolution_laps=search_res,
-                        candidates_evaluated=total_candidates_evaluated
+                        candidates_evaluated=total_candidates_evaluated,
+                        search_method="coarse_to_fine_lattice",
+                        coarse_grid_step_laps=4,
+                        local_refinement_step_laps=1,
+                        local_refinement_radius_laps=1,
+                        is_exhaustive=False,
+                        search_runtime_ms=0.0
                     ))
 
         # -------------------------------------------------------------
         # Deduplicate Candidates and Sort Strictly by Total Time
         # -------------------------------------------------------------
+        total_runtime_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
         dedup_candidates: Dict[str, StrategyCandidate] = {}
         for cand in candidates:
             if cand.id not in dedup_candidates or cand.total_time_s < dedup_candidates[cand.id].total_time_s:
                 cand.candidates_evaluated = total_candidates_evaluated
                 cand.search_resolution_laps = search_res
+                cand.search_runtime_ms = total_runtime_ms
                 dedup_candidates[cand.id] = cand
 
         candidates = list(dedup_candidates.values())
@@ -697,7 +737,8 @@ class RaceSimulator:
         traffic_penalty: float = 0.0,
         sc_start_lap: Optional[int] = None,
         sc_end_lap: Optional[int] = None,
-        sc_duration_laps: Optional[int] = None
+        sc_duration_laps: Optional[int] = None,
+        sc_type: str = "FULL_SC"
     ) -> Tuple[float, List[Dict[str, Any]], Dict[str, Any]]:
         """Simulate race lap-by-lap across planned stints and return total race time,
         lap telemetry records, and model provenance metadata.
@@ -719,11 +760,19 @@ class RaceSimulator:
         if reg_era is None:
             reg_era = "active_aero_2026" if season >= 2026 else ("ground_effect_18in" if season >= 2022 else "turbo_hybrid_13in")
 
-        # Precompute pit loss under Green and SC
+        # Precompute pit loss under Green, SC, and VSC
         pit_green_info = self.pit_model.calculate_pit_loss(circuit_id, "GREEN")
         pit_sc_info = self.pit_model.calculate_pit_loss(circuit_id, "SC")
+        pit_vsc_info = self.pit_model.calculate_pit_loss(circuit_id, "VSC")
         pit_green = pit_green_info["total_pit_loss_s"]
         pit_sc = pit_sc_info["total_pit_loss_s"]
+        pit_vsc = pit_vsc_info["total_pit_loss_s"]
+
+        is_vsc = (str(sc_type).upper() in ("VSC", "VIRTUAL_SAFETY_CAR"))
+        pit_neutral = pit_vsc if is_vsc else pit_sc
+        neutral_info = pit_vsc_info if is_vsc else pit_sc_info
+        neutral_cond = "VSC" if is_vsc else "SC"
+        delta_neutral = max(0.0, pit_green - pit_neutral)
 
         raw_total_time = 0.0
         clean_total_time = 0.0
@@ -823,9 +872,9 @@ class RaceSimulator:
                         sc_active = (sc_start_lap <= current_lap <= sc_end)
 
                     if sc_active:
-                        pit_time = pit_sc
-                        applied_pit_info = pit_sc_info
-                        pit_condition = "SC"
+                        pit_time = pit_neutral
+                        applied_pit_info = neutral_info
+                        pit_condition = neutral_cond
                     else:
                         pit_time = pit_green
                         applied_pit_info = pit_green_info
@@ -864,37 +913,42 @@ class RaceSimulator:
             planned_pit_laps.append(cum_lap)
 
         stops_count = len(planned_pit_laps)
-        delta_sc = pit_green - pit_sc
         dur = sc_duration_laps or 4
 
         # Explicit vs Probabilistic Safety Car Calculation
         if sc_start_lap is not None:
-            # Deterministic: Stop within [sc_start, sc_end] received pit_sc; all others received pit_green
+            # Deterministic: Stop within [sc_start, sc_end] received pit_neutral; all others received pit_green
             total_time = raw_total_time
             expected_sc_discount = round(clean_total_time - raw_total_time, 2)
             sc_scenario_time = raw_total_time
             sc_calc_mode = "deterministic_window"
+            overlap_prob = 1.0 if any(sc_start_lap <= p <= (sc_end_lap or (sc_start_lap + dur - 1)) for p in planned_pit_laps) else 0.0
         elif sc_probability > 0.0 and stops_count > 0:
-            # Probabilistic scenario expectation using empirical deployment phase distribution
-            sc_pdf = compute_sc_deployment_distribution(total_laps)
-            total_overlap_prob = 0.0
+            # Probabilistic scenario expectation using heuristic race-phase deployment prior
+            sc_pdf = heuristic_phase_prior(total_laps)
+            # Take the union of lap indices across all pit windows to prevent double counting
+            covered_laps = set()
             for pit_lap in planned_pit_laps:
                 win_start = max(1, pit_lap - dur + 1)
                 win_end = min(total_laps, pit_lap)
-                stop_prob = float(sc_pdf[win_start:win_end + 1].sum())
-                total_overlap_prob += stop_prob
+                for l in range(win_start, win_end + 1):
+                    covered_laps.add(l)
 
-            # Capped at 1.0 (assuming single primary neutralization event)
-            total_overlap_prob = min(1.0, total_overlap_prob)
-            expected_sc_discount = round(sc_probability * total_overlap_prob * delta_sc, 2)
+            overlap_prob = float(sc_pdf[list(covered_laps)].sum()) if covered_laps else 0.0
+            overlap_prob = min(1.0, max(0.0, overlap_prob))
+
+            # Single neutralization event can save pit loss at AT MOST ONE pit stop
+            expected_sc_discount = round(sc_probability * overlap_prob * delta_neutral, 2)
             total_time = round(clean_total_time - expected_sc_discount, 3)
-            sc_scenario_time = round(clean_total_time - (stops_count * delta_sc), 3)
+            # In the scenario where a neutralization event occurs during a pit stop, 1 stop gains the discount
+            sc_scenario_time = round(clean_total_time - delta_neutral, 3)
             sc_calc_mode = "probabilistic_scenario_expectation"
         else:
             expected_sc_discount = 0.0
             total_time = clean_total_time
             sc_scenario_time = clean_total_time
             sc_calc_mode = "no_safety_car"
+            overlap_prob = 0.0
 
         meta = {
             "is_ml_prediction": is_ml_used,
@@ -911,7 +965,14 @@ class RaceSimulator:
             "sc_scenario_time_s": round(sc_scenario_time, 3),
             "sc_probability": sc_probability,
             "sc_duration_laps": dur,
-            "sc_model": "empirical_phase_distribution_expected_value",
+            "sc_type": neutral_cond,
+            "sc_model": "heuristic_phase_prior",
+            "sc_model_provenance": "HEURISTIC_DOMAIN_PRIOR",
+            "sc_overlap_probability": round(overlap_prob, 4),
+            "pit_saving_per_stop_s": round(delta_neutral, 2),
+            "pit_loss_green_s": pit_green,
+            "pit_loss_sc_s": pit_sc,
+            "pit_loss_vsc_s": pit_vsc,
             "sc_calculation_mode": sc_calc_mode,
             "sc_deployment_distribution": "f1_historical_three_phase",
             "pit_loss_green_s": round(pit_green, 2),
@@ -1028,26 +1089,31 @@ class RaceSimulator:
         circuit_id: str,
         normal_strategy: Dict[str, Any],
         sc_lap: int,
-        sc_duration_laps: int = 3
+        sc_duration_laps: int = 3,
+        sc_type: str = "FULL_SC"
     ) -> Dict[str, Any]:
         """Simulate unexpected Safety Car deployment and compare immediate pit vs stay out."""
+        is_vsc = (str(sc_type).upper() in ("VSC", "VIRTUAL_SAFETY_CAR"))
+        cond_str = "VSC" if is_vsc else "SC"
         pit_green = self.pit_model.calculate_pit_loss(circuit_id, "GREEN")["total_pit_loss_s"]
-        pit_sc = self.pit_model.calculate_pit_loss(circuit_id, "SC")["total_pit_loss_s"]
-        time_saved = round(pit_green - pit_sc, 2)
+        pit_neutral = self.pit_model.calculate_pit_loss(circuit_id, cond_str)["total_pit_loss_s"]
+        time_saved = round(pit_green - pit_neutral, 2)
 
         scheduled_pits = normal_strategy.get("pit_laps", [25])
         closest_pit = min(scheduled_pits, key=lambda p: abs(p - sc_lap)) if scheduled_pits else 25
         laps_to_pit = closest_pit - sc_lap
 
         should_pit = -1 <= laps_to_pit <= 14
-        recommendation = "BOX NOW UNDER SAFETY CAR" if should_pit else "STAY OUT - TYRES TOO FRESH"
+        recommendation = f"BOX NOW UNDER {cond_str}" if should_pit else "STAY OUT - TYRES TOO FRESH"
 
         return {
             "circuit_id": circuit_id,
             "safety_car_lap": sc_lap,
             "sc_duration_laps": sc_duration_laps,
+            "sc_type": cond_str,
+            "sc_model_provenance": "HEURISTIC_DOMAIN_PRIOR",
             "green_flag_pit_loss_s": pit_green,
-            "safety_car_pit_loss_s": pit_sc,
+            "safety_car_pit_loss_s": pit_neutral,
             "pit_window_time_savings_s": time_saved,
             "laps_to_scheduled_pit": laps_to_pit,
             "should_pit_under_sc": should_pit,

@@ -122,7 +122,8 @@ def main():
         "model_registry.json",
         "evaluation_summary.json",
         "model_comparison_benchmark.json",
-        "training_summary.json"
+        "training_summary.json",
+        "optimizer_optimality_benchmark.json"
     ]
     for mf in model_files:
         src = MODELS_SRC_DIR / mf
