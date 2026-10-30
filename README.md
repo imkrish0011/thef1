@@ -2,36 +2,40 @@
 
 An autonomous, production-oriented machine learning and simulation platform for Formula 1 race strategy optimization, dynamic pit window calculation, tyre degradation forecasting, and tactical undercut/overcut simulation.
 
-Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by **Python 3.11/3.14 + FastAPI + Scikit-Learn / GradientBoosting**, integrated with **FastF1, OpenF1, Jolpica-F1, Open-Meteo**, and engineered for **Zoho Catalyst (Web Client Hosting & AppSail)**.
+Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by **Python 3.11/3.14 + FastAPI + Scikit-Learn (HistGradientBoostingRegressor)**, integrated with **FastF1, OpenF1, Jolpica-F1, Open-Meteo**, and engineered for **Zoho Catalyst (Web Client Hosting & AppSail)**.
 
 ---
 
 ## Key Capabilities
 
-1. **Model A (Lap-Time Prediction)**:
-   - Green-flag lap pace predictor incorporating vehicle fuel burn weight loss (~1.8kg/lap, ~0.035s gain/lap), compound deltas, technical regulation era, and track temperature.
-   - Strictly causal feature engineering (`shift(1)` on prior laps; zero future or target leakage).
-   - Validated on 19,724 held-out future laps across 2024–2026: $\text{MAE} = 3.822\text{s}$, $\text{RMSE} = 8.892\text{s}$, $R^2 = 0.597$ (63.3% error reduction vs 10.413s dummy baseline).
+1. **Model A (Lap-Time Prediction — HistGradientBoosting Champion)**:
+   - Green-flag lap pace predictor incorporating vehicle fuel burn weight loss (~1.75 kg/lap, ~0.033 s/kg penalty), compound deltas, technical regulation era, track temperature, and circuit characteristics.
+   - Strictly causal feature engineering (`shift(1)` on prior laps; zero future or target leakage). Categorical mappings are fit exclusively on training data (2021–2023).
+   - Validated across strict event-grouped chronological splits: 
+     - 2024 Validation: $\text{MAE} = 3.802\text{s}$, $\text{Median AE} = 1.026\text{s}$, $R^2 = 0.388$
+     - 2025 Held-Out Final Test: $\text{MAE} = 4.618\text{s}$, $\text{Median AE} = 1.134\text{s}$, $R^2 = 0.558$
+     - 2026 Forward Test: $\text{MAE} = 4.804\text{s}$, $\text{Median AE} = 1.408\text{s}$, $R^2 = 0.564$
 
 2. **Model B (Non-Linear Tyre Degradation Dynamics)**:
-   - Stint-normalized physics-bounded Ridge regression model isolating tyre wear from circuit baselines.
-   - Distinct compound hierarchy: Hard (0.030s/lap) < Medium (0.055s/lap) < Soft (0.090s/lap) < Inter (0.100s/lap) < Wet (0.140s/lap).
-   - Non-linear thermal cliff and 95% Bayesian credible intervals.
+   - Empirical Bayes hierarchical shrinkage model calibrated on 1,723 authentic race stints with Pirelli physical priors.
+   - Isolates pure compound degradation from driver tyre-management factors and track temperature sensitivity.
+   - Distinct compound hierarchy: Hard (0.0355 s/lap) < Medium (0.0450 s/lap) < Soft (0.0700 s/lap) < Intermediate (0.0850 s/lap) < Wet (0.1100 s/lap).
 
-3. **Model C (Pit-Stop Loss Dynamics)**:
-   - Distinguishes stationary service time (calibrated crew tyre swap median: 2.80s) from circuit pit-lane transit delta (21.5s).
-   - Models Safety Car (SC) and Virtual Safety Car (VSC) pit advantages (+8.5s to +10.2s advantage).
+3. **Model C (Empirical Pit-Stop Loss Dynamics)**:
+   - Calibrated from 1,858 authentic pit stops across 54 Grand Prix.
+   - Distinguishes circuit-specific transit loss (e.g. Silverstone 26.29s vs Albert Park 16.34s) from stationary service benchmark (2.80s).
+   - Models Safety Car (SC) and Virtual Safety Car (VSC) pit advantages (+10.3s to +7.3s advantage).
 
 4. **Model D (Race Strategy Optimizer & Tactical Labs)**:
-   - Combinatorial race simulator evaluating 1-stop, dynamic 2-stop, and 3-stop candidate plans.
-   - Enforces FIA Sporting Regulations (minimum 2 distinct slick compounds in dry races).
+   - Combinatorial race simulator dynamically evaluating 1-stop, 2-stop, and 3-stop candidate plans.
+   - Strictly enforces FIA Sporting Regulations (minimum 2 distinct slick compounds in dry races; invalid strategies discarded).
    - **Undercut & Overcut Tactical Simulator**: Evaluates out-lap tyre warmup, degraded tyre delta, and overtake probability.
    - **Safety Car Scenario Lab**: Real-time evaluation of opportunistic pit stops under sudden race neutralization.
 
 5. **Motorsport Analytics Frontend**:
    - 8 Dedicated Command-Centre Views: **Dashboard**, **Strategy Lab**, **Tyre Analysis**, **Race Timeline**, **Race Explorer**, **Model Evaluation**, **Data Centre**, **Settings**.
    - Near-black motorsport dark mode (`#0B0E14`), high-contrast typography, and restrained racing-red accents (`#E10600`).
-   - Configured with `base: './'` for clean Zoho Catalyst subpath deployment (`/app/`).
+   - Honest offline indicators (`[OFFLINE / DEMO MODE]` vs `LIVE APPSAIL ML`) with complete model provenance displayed on every prediction.
 
 ---
 
@@ -53,25 +57,23 @@ F1_Engine/
 │   │   ├── api.ts
 │   │   └── types.ts
 │   ├── dist/                        # Production build bundle
-│   ├── public/                      # Static assets & client-package.json
-│   ├── client-dist.zip              # Web Client deployment package
 │   └── package.json
-├── services/model-api/              # Python FastAPI Backend
+├── services/model-api/              # Python AppSail Service
 │   ├── app/
 │   │   ├── api/                     # Health, Data, Models, Strategy, Evaluation, Ingestion
 │   │   └── schemas/                 # Pydantic request/response schemas
-│   ├── main.py                      # FastAPI entrypoint
+│   ├── main.py                      # FastAPI & Native HTTP server entrypoint
 │   └── app-config.json              # Zoho Catalyst AppSail config
 ├── ml/                              # Core Machine Learning & Simulation
 │   └── src/f1_strategy/
-│       ├── features/builder.py      # Strictly causal feature generation
+│       ├── features/builder.py      # Strictly causal feature generation & schema validator
 │       ├── ingestion/               # FastF1, OpenF1, Jolpica, Open-Meteo
-│       ├── models/                  # LapTime, Degradation, PitLoss models
+│       ├── models/                  # Registry, LapTime, Degradation, PitLoss models
 │       ├── preprocessing/cleaner.py # Green lap filter, deduplication
 │       └── simulation/engine.py     # Strategy optimizer, Undercut, SC labs
 ├── data/                            # Raw, processed, and model artifacts
-├── scripts/                         # Training, preprocessing, and smoke tests
-├── tests/                           # 16 Unit and integration tests (100% pass)
+├── scripts/                         # Packaging, training, sync, and smoke tests
+├── tests/                           # 34 Unit and scientific validation tests (100% pass)
 └── catalyst.json                    # Zoho Catalyst deployment manifest
 ```
 
@@ -81,38 +83,48 @@ F1_Engine/
 
 ### 1. Run Automated Test Suite
 ```bash
-python -m pytest -v tests
+python -m pytest tests/ -v
 ```
-*Executes all 16 tests spanning data cleaning, feature transformation, leakage prevention, models, strategy optimizer, undercut simulator, and REST API endpoints.*
+*Executes all 34 tests spanning scientific validation criteria (registry champion, feature parity, training-only mappings, model calls, FIA dry rules, causal replay, etc.), simulation engine, and API routes.*
 
 ### 2. Run API Smoke Tests
 ```bash
 python scripts/smoke_test_api.py
 ```
-*Validates 11 core endpoints against a real FastAPI test instance.*
+*Validates 13 core endpoints against a live FastAPI test client.*
 
-### 3. Rebuild Frontend
+### 3. Sync AppSail Package
+```bash
+python scripts/sync_appsail_package.py
+```
+*Deterministically copies `ml/` and `data/models/` into `services/model-api/`, verifying that the total package footprint is under 1MB for Catalyst AppSail.*
+
+### 4. Rebuild Frontend
 ```bash
 npm --prefix client run build
 ```
 *Builds production assets to `client/dist/` with relative subpath routing (`base: './'`).*
 
-### 4. Start Local Backend
+### 5. Start Local Backend
 ```bash
 python services/model-api/main.py
 ```
-*Starts FastAPI server on port 8000.*
+*Starts FastAPI / AppSail engine on port 8000.*
 
 ---
 
 ## Deployment to Zoho Catalyst
 
 1. **Frontend (Web Client Hosting)**:
-   - In Zoho Catalyst Console, navigate to **Hosting** ➔ **Web Client Hosting**.
-   - Click **Update** and upload `C:\Users\kumar\OneDrive\Desktop\F1_Engine\client-dist.zip`.
-   - Access the live app at: `https://thef1-60090914147.development.catalystserverless.in/app/`
+   - Hosted at: `https://thef1-60090914147.development.catalystserverless.in/app/`
+   - Deploy using Catalyst CLI:
+     ```bash
+     catalyst deploy --only hosting
+     ```
 
 2. **Backend (AppSail)**:
-   - In Zoho Catalyst Console, navigate to **Cloud Scale** ➔ **AppSail**.
-   - Create or update application `f1-strategy-api` (Python 3.11, 512 MB).
-   - Upload `services/model-api/model-api-deploy.zip`.
+   - Service name: `f1-strategy-api` (Python 3.11, 512 MB).
+   - Deploy using Catalyst CLI:
+     ```bash
+     catalyst deploy --only appsail
+     ```

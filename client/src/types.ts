@@ -45,6 +45,8 @@ export interface StrategyAlternative {
   pit_window_optimal: [number, number];
   risk_level: 'Low' | 'Medium' | 'High';
   explanation: string;
+  is_ml_powered?: boolean;
+  model_provenance?: string;
 }
 
 export interface SimulateResponse {
@@ -57,6 +59,8 @@ export interface SimulateResponse {
   strategies: StrategyAlternative[];
   optimal_pit_window: [number, number];
   recommended_strategy_id: string;
+  is_offline_fallback?: boolean;
+  provenance?: string;
 }
 
 export interface DegradationPoint {

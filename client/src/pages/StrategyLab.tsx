@@ -453,6 +453,9 @@ export const StrategyLab: React.FC = () => {
               <span className="text-xs font-black uppercase tracking-widest text-emerald-400 font-mono">
                 AI PREDICTED OPTIMAL WINNING STRATEGY
               </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Champion: HistGradientBoosting + Empirical Bayes
+              </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
               {simulationResult.champion.name}

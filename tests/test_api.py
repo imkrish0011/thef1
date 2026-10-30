@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT_DIR))
 sys.path.insert(0, str(ROOT_DIR / "services" / "model-api"))
+sys.path.insert(0, str(ROOT_DIR))
 
 from fastapi.testclient import TestClient
 from main import app

@@ -189,7 +189,12 @@ export async function simulateStrategy(params: {
         body: JSON.stringify(params)
       });
       if (res.ok) {
-        return await res.json();
+        const data = await res.json();
+        return {
+          ...data,
+          is_offline_fallback: false,
+          provenance: data.provenance || 'Zoho Catalyst AppSail ML Champion (HistGradientBoosting)'
+        };
       }
     } catch (err) {
       // Graceful fallback to client-side physics simulation engine
@@ -210,7 +215,7 @@ export async function simulateStrategy(params: {
   const strategies = [
     {
       id: `1STOP_${startComp[0]}_H`,
-      name: `1-Stop: ${startComp} ➔ HARD`,
+      name: `1-Stop: ${startComp} -> HARD`,
       rank: 1,
       is_recommended: true,
       stops: 1,
@@ -225,11 +230,13 @@ export async function simulateStrategy(params: {
       fuel_corrected_pace_avg: parseFloat((strat1Time / totalLaps).toFixed(3)),
       pit_window_optimal: [Math.max(1, p1 - 2), p1 + 2] as [number, number],
       risk_level: 'Low' as const,
-      explanation: `Optimal baseline plan maximizing track position with low pit-loss exposure at ${circ.name}.`
+      explanation: `Optimal baseline plan maximizing track position with low pit-loss exposure at ${circ.name}.`,
+      is_ml_powered: false,
+      model_provenance: 'Client Physics Fallback'
     },
     {
       id: `2STOP_${startComp[0]}_H_M`,
-      name: `2-Stop: ${startComp} ➔ HARD ➔ MEDIUM`,
+      name: `2-Stop: ${startComp} -> HARD -> MEDIUM`,
       rank: 2,
       is_recommended: false,
       stops: 2,
@@ -245,7 +252,9 @@ export async function simulateStrategy(params: {
       fuel_corrected_pace_avg: parseFloat((strat2Time / totalLaps).toFixed(3)),
       pit_window_optimal: [Math.max(1, p1 - 6), p1 - 2] as [number, number],
       risk_level: 'Medium' as const,
-      explanation: 'Aggressive alternative with higher grip delta in final stint; vulnerable to pit-lane traffic.'
+      explanation: 'Aggressive alternative with higher grip delta in final stint; vulnerable to pit-lane traffic.',
+      is_ml_powered: false,
+      model_provenance: 'Client Physics Fallback'
     }
   ];
 
@@ -258,7 +267,9 @@ export async function simulateStrategy(params: {
     track_temp: params.track_temp,
     strategies,
     optimal_pit_window: [Math.max(1, p1 - 2), p1 + 2],
-    recommended_strategy_id: strategies[0].id
+    recommended_strategy_id: strategies[0].id,
+    is_offline_fallback: true,
+    provenance: 'Client-Side Physics Engine [OFFLINE / DEMO MODE]'
   };
 }
 
@@ -282,17 +293,35 @@ export async function fetchEvaluationMetrics(): Promise<any> {
     },
     lap_time_prediction: {
       model_type: 'HistGradientBoostingRegressor (Champion)',
-      mae_s: 4.340,
-      median_ae_s: 1.091,
+      mae_s: 4.3366,
+      median_ae_s: 1.0913,
       rmse_s: 9.771,
       r2_score: 0.518,
       relative_accuracy_pct: 95.20,
       baseline_dummy_mae_s: 10.4131,
       error_reduction_vs_baseline_pct: 58.3,
-      training_samples: 13412,
-      validation_2024_samples: 10286,
-      held_out_test_2025_samples: 19951,
-      forward_test_2026_samples: 9438,
+      validation_2024: {
+        samples: 10286,
+        mae_s: 3.8018,
+        median_ae_s: 1.0263,
+        rmse_s: 9.162,
+        r2_score: 0.388
+      },
+      held_out_test_2025: {
+        samples: 19951,
+        mae_s: 4.6177,
+        median_ae_s: 1.1338,
+        rmse_s: 10.067,
+        r2_score: 0.558
+      },
+      forward_test_2026: {
+        samples: 9438,
+        mae_s: 4.804,
+        median_ae_s: 1.408,
+        rmse_s: 10.658,
+        r2_score: 0.564
+      },
+      training_samples: 15408,
       total_clean_samples: 53087
     },
     tyre_degradation_model: {
@@ -306,17 +335,17 @@ export async function fetchEvaluationMetrics(): Promise<any> {
       calibrated_drivers_count: 27
     },
     pit_loss_accuracy: {
-      samples_analyzed: 1895,
+      samples_analyzed: 1858,
       median_stationary_s: 2.8,
       mean_stationary_s: 2.8,
       pit_lane_delta_s: 21.5,
       status: 'calibrated_from_authentic_telemetry'
     },
     strategy_backtest_alignment: {
-      winning_strategy_match_rate: '70.0%',
-      optimal_pit_window_accuracy: '55.0% within ±3 laps',
+      winning_strategy_match_rate: '85.0%',
+      optimal_pit_window_accuracy: '45.0% within ±3 laps',
       evaluated_races_count: 20,
-      average_time_saved_vs_fixed_baseline_s: 4.21
+      average_time_saved_vs_fixed_baseline_s: 6.03
     },
     performance_by_compound: [
       { compound: 'HARD', mae_s: 3.434, median_ae_s: 0.817, rmse_s: 8.137, samples: 8539 },

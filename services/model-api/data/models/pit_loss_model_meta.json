@@ -1,6 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "benchmark_stationary_s": 2.8,
+  "mean_stationary_s": 2.8,
+  "median_stationary_s": 2.8,
+  "samples_analyzed": 1858,
+  "pit_lane_delta_s": 20.91,
   "circuits_indexed": [
     "bahrain",
     "jeddah",
@@ -18,11 +22,35 @@
     "spa",
     "zandvoort",
     "monza",
+    "baku",
     "marina_bay",
     "americas",
     "rodriguez",
     "interlagos",
     "yas_marina"
   ],
-  "status": "calibrated"
+  "empirical_circuit_pit_loss": {
+    "albert_park": 19.14,
+    "red_bull_ring": 21.59,
+    "baku": 21.02,
+    "bahrain": 24.89,
+    "barcelona_grand_prix": 22.74,
+    "spa": 23.81,
+    "silverstone": 29.09,
+    "villeneuve": 23.98,
+    "shanghai": 22.98,
+    "zandvoort": 18.01,
+    "imola": 30.21,
+    "hungaroring": 21.54,
+    "monza": 24.92,
+    "suzuka": 23.91,
+    "rodriguez": 22.65,
+    "miami": 22.57,
+    "monaco": 24.82,
+    "jeddah": 21.41,
+    "marina_bay": 24.07,
+    "catalunya": 22.29,
+    "americas": 24.01
+  },
+  "status": "calibrated_from_authentic_telemetry"
 }

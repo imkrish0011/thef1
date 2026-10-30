@@ -83,7 +83,9 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onSelectTab, 
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2 px-2.5 py-1 rounded-full bg-[#131824] border border-[#1F293D] text-[11px]">
             <span className={`w-2 h-2 rounded-full ${apiOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-            <span className="text-slate-300 font-mono">{apiOnline ? 'BACKEND ONLINE' : 'STANDALONE MODE'}</span>
+            <span className={`font-mono font-semibold ${apiOnline ? 'text-emerald-400' : 'text-amber-400'}`}>
+              {apiOnline ? 'LIVE APPSAIL ML' : '[OFFLINE / DEMO MODE]'}
+            </span>
           </div>
           <div className="hidden sm:flex items-center space-x-1 text-slate-400 text-xs">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />

@@ -1,11 +1,15 @@
 """Feature Engineering Pipeline for F1 Strategy & Lap Time Modeling.
 Enforces strict chronological feature generation with zero future-data leakage.
+Guarantees training and inference parity:
+- Categorical mappings and metadata are fitted strictly on training data.
+- Held-out validation and test data are never used for fitting mappings.
+- Incompatible feature schemas are explicitly rejected.
 """
 import os
 import json
 import logging
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional, Tuple, Set
 import pandas as pd
 import numpy as np
 
@@ -13,7 +17,7 @@ from ml.src.f1_strategy.config import PROCESSED_DIR, FEATURES_DIR, CIRCUIT_DATAB
 
 logger = logging.getLogger(__name__)
 
-FEATURE_COLUMNS = [
+FEATURE_COLUMNS: List[str] = [
     "circuit_encoded",
     "driver_encoded",
     "team_encoded",
@@ -29,7 +33,14 @@ FEATURE_COLUMNS = [
     "rainfall"
 ]
 
+REQUIRED_INFERENCE_COLUMNS: Set[str] = {
+    "compound",
+    "lap_number",
+    "tyre_life"
+}
+
 TARGET_COLUMN = "lap_time_s"
+
 
 class FeatureBuilder:
     def __init__(self, processed_dir: Path = PROCESSED_DIR, features_dir: Path = FEATURES_DIR):
@@ -42,6 +53,7 @@ class FeatureBuilder:
             "compound": {"SOFT": 0, "MEDIUM": 1, "HARD": 2, "INTERMEDIATE": 3, "WET": 4, "UNKNOWN": 5},
             "circuit": {}
         }
+        self.fitted_on_seasons: List[int] = []
         self.mappings_file = self.features_dir / "categorical_mappings.json"
         self._load_mappings()
 
@@ -49,67 +61,114 @@ class FeatureBuilder:
         if self.mappings_file.exists():
             try:
                 with open(self.mappings_file, "r", encoding="utf-8") as f:
-                    self.mappings = json.load(f)
-            except Exception:
-                pass
+                    data = json.load(f)
+                    self.mappings = data.get("mappings", data)
+                    self.fitted_on_seasons = data.get("fitted_on_seasons", [])
+            except Exception as e:
+                logger.warning(f"Could not load mappings from {self.mappings_file}: {e}")
 
     def _save_mappings(self) -> None:
         with open(self.mappings_file, "w", encoding="utf-8") as f:
-            json.dump(self.mappings, f, indent=2)
+            json.dump({
+                "mappings": self.mappings,
+                "fitted_on_seasons": self.fitted_on_seasons,
+                "feature_columns": FEATURE_COLUMNS,
+                "target_column": TARGET_COLUMN
+            }, f, indent=2)
 
-    def fit_mappings(self, df: pd.DataFrame) -> None:
-        """Create categorical integer encodings from historical data."""
-        if "driver" in df.columns:
-            unique_drivers = sorted(df["driver"].dropna().unique())
+    def create_causal_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Create strictly causal rolling features using shift(1).
+        Guarantees zero future data leakage.
+        """
+        data = df.copy()
+        if "lap_time_s" in data.columns and "lap_number" in data.columns:
+            data = data.sort_values("lap_number")
+            prior_laps = data["lap_time_s"].shift(1)
+            data["clean_pace_rolling"] = prior_laps.rolling(window=3, min_periods=1).mean()
+        return data
+
+    def validate_schema(self, df: pd.DataFrame) -> None:
+        """Validate that input DataFrame meets the minimum required schema.
+        Raises ValueError if required columns are missing.
+        """
+        missing = [col for col in REQUIRED_INFERENCE_COLUMNS if col not in df.columns]
+        if missing:
+            raise ValueError(f"Incompatible feature schema: missing required columns {missing}. Required columns: {REQUIRED_INFERENCE_COLUMNS}")
+
+        # Check circuit representation exists
+        has_circuit = any(c in df.columns for c in ["circuit", "event_name", "circuit_id", "round"])
+        if not has_circuit:
+            raise ValueError("Incompatible feature schema: no circuit identifier found (expected one of 'circuit', 'event_name', 'circuit_id', 'round').")
+
+    def fit_mappings(self, train_df: pd.DataFrame, train_seasons: Optional[List[int]] = None) -> None:
+        """Create categorical integer encodings strictly from training partition data.
+        NEVER pass validation, test, or forward data to this function.
+        """
+        if train_df.empty:
+            raise ValueError("Cannot fit mappings on an empty training partition.")
+
+        data = train_df.copy()
+
+        # If train_seasons specified, verify no out-of-scope seasons leak into training mappings
+        if train_seasons is not None and "season" in data.columns:
+            data = data[data["season"].isin(train_seasons)].copy()
+            self.fitted_on_seasons = sorted(list(train_seasons))
+        elif "season" in data.columns:
+            self.fitted_on_seasons = sorted([int(s) for s in data["season"].dropna().unique()])
+
+        if "driver" in data.columns:
+            unique_drivers = sorted([str(d).upper() for d in data["driver"].dropna().unique()])
             self.mappings["driver"] = {d: i for i, d in enumerate(unique_drivers)}
 
-        if "team" in df.columns:
-            unique_teams = sorted(df["team"].dropna().unique())
+        if "team" in data.columns:
+            unique_teams = sorted([str(t) for t in data["team"].dropna().unique()])
             self.mappings["team"] = {t: i for i, t in enumerate(unique_teams)}
 
-        if "event_name" in df.columns:
-            unique_circuits = sorted(df["event_name"].dropna().unique())
-            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
-        elif "circuit" in df.columns:
-            unique_circuits = sorted(df["circuit"].dropna().unique())
-            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
-        elif "circuit_id" in df.columns:
-            unique_circuits = sorted(df["circuit_id"].dropna().unique())
-            self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
-        elif "round" in df.columns:
-            unique_circuits = sorted(df["round"].dropna().astype(str).unique())
+        # Standardize circuit column
+        circuit_col = None
+        for cand in ["event_name", "circuit", "circuit_id", "round"]:
+            if cand in data.columns:
+                circuit_col = cand
+                break
+
+        if circuit_col:
+            unique_circuits = sorted([str(c) for c in data[circuit_col].dropna().unique()])
             self.mappings["circuit"] = {str(c): i for i, c in enumerate(unique_circuits)}
 
         self._save_mappings()
+        logger.info(f"Fitted categorical mappings on {len(data)} training records across seasons {self.fitted_on_seasons}.")
 
-    def transform(self, df: pd.DataFrame, is_training: bool = False) -> pd.DataFrame:
+    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         """Transform cleaned race data into model-ready features.
         Guarantees:
-        - No future data leakage (strictly causal metrics).
-        - Consistent categorical encodings with fallback for unknown categories.
-        - Physical fuel burn estimation.
+        - Rejects incompatible feature schemas.
+        - Strict causality with zero future leakage.
+        - Consistent categorical encodings with deterministic fallback (-1 / unknown).
         """
+        self.validate_schema(df)
         data = df.copy()
 
-        # Categorical mappings with fallback to -1 or mode
-        data["driver_encoded"] = data["driver"].map(self.mappings.get("driver", {})).fillna(-1).astype(int)
-        data["team_encoded"] = data["team"].map(self.mappings.get("team", {})).fillna(-1).astype(int)
-        data["compound_encoded"] = data["compound"].map(self.mappings.get("compound", {})).fillna(5).astype(int)
-        
-        if "event_name" in data.columns:
-            circuit_col = "event_name"
-        elif "circuit" in data.columns:
-            circuit_col = "circuit"
-        elif "circuit_id" in data.columns:
-            circuit_col = "circuit_id"
-        else:
-            circuit_col = "round"
-            data["circuit"] = data["round"].astype(str)
+        # 1. Driver, Team, Compound Categorical Encodings
+        driver_col = data["driver"].astype(str).str.upper() if "driver" in data.columns else pd.Series(["UNKNOWN"] * len(data), index=data.index)
+        data["driver_encoded"] = driver_col.map(self.mappings.get("driver", {})).fillna(-1).astype(int)
+
+        team_col = data["team"].astype(str) if "team" in data.columns else pd.Series(["UNKNOWN"] * len(data), index=data.index)
+        data["team_encoded"] = team_col.map(self.mappings.get("team", {})).fillna(-1).astype(int)
+
+        compound_col = data["compound"].astype(str).str.upper()
+        data["compound_encoded"] = compound_col.map(self.mappings.get("compound", {})).fillna(5).astype(int)
+
+        # 2. Circuit Encoding
+        circuit_col = None
+        for cand in ["event_name", "circuit", "circuit_id", "round"]:
+            if cand in data.columns:
+                circuit_col = cand
+                break
         
         circuit_mapping = self.mappings.get("circuit", {})
-        data["circuit_encoded"] = data[circuit_col].map(circuit_mapping).fillna(-1).astype(int)
+        data["circuit_encoded"] = data[circuit_col].astype(str).map(circuit_mapping).fillna(-1).astype(int)
 
-        # Technical Regulation Era encoding (2014-2021=0, 2022-2025=1, 2026+=2)
+        # 3. Technical Regulation Era (2014-2021=0 turbo hybrid, 2022-2025=1 ground effect, 2026+=2 active aero)
         era_map = {"turbo_hybrid_13in": 0, "ground_effect_18in": 1, "active_aero_2026": 2}
         if "reg_era" in data.columns:
             data["reg_era_encoded"] = data["reg_era"].map(era_map).fillna(1).astype(int)
@@ -120,14 +179,12 @@ class FeatureBuilder:
         else:
             data["reg_era_encoded"] = 1
 
-        # 1. Fuel burn effect: In F1, cars start with ~100-110kg fuel and burn ~1.8kg/lap.
-        # 10kg fuel is roughly ~0.33s per lap penalty.
-        # Assuming ~55 lap average race:
-        # lap 1 has maximum fuel penalty (~1.8 - 2.0s), lap 55 has ~0.0s penalty.
+        # 4. Physical Fuel Penalty: Cars burn ~1.8kg/lap fuel.
+        # Max penalty at lap 1 (~1.9s), decaying to 0s at race finish.
         total_laps = data["lap_number"].max() if not data.empty and data["lap_number"].max() > 0 else 55
         data["fuel_penalty_s"] = np.maximum(0.0, (total_laps - data["lap_number"]) * 0.035)
 
-        # 2. Weather fallbacks (ambient defaults if missing)
+        # 5. Weather Features with Physical Ambient Defaults
         if "air_temp" not in data.columns or data["air_temp"].isna().all():
             data["air_temp"] = 25.0
         else:
@@ -141,9 +198,9 @@ class FeatureBuilder:
         if "rainfall" not in data.columns:
             data["rainfall"] = 0
         else:
-            data["rainfall"] = data["rainfall"].astype(int)
+            data["rainfall"] = pd.to_numeric(data["rainfall"], errors="coerce").fillna(0).astype(int)
 
-        # 3. Clean pace rolling: strictly causal; fallback to circuit baseline (NEVER use target lap_time_s)
+        # 6. Clean Pace Rolling: strictly causal; fallback to circuit baseline
         circ_key = data[circuit_col].astype(str).str.lower()
         circuit_baseline = circ_key.map(lambda c: CIRCUIT_DATABASE.get(c, {}).get("base_laptime", 90.0)).fillna(90.0)
         if "clean_pace_rolling" not in data.columns:
@@ -151,7 +208,7 @@ class FeatureBuilder:
         else:
             data["clean_pace_rolling"] = data["clean_pace_rolling"].fillna(circuit_baseline)
 
-        # 4. Fill tyre life and stint
+        # 7. Tyre life and stint
         data["tyre_life"] = pd.to_numeric(data["tyre_life"], errors="coerce").fillna(1).astype(int)
         data["stint"] = pd.to_numeric(data["stint"], errors="coerce").fillna(1).astype(int)
 
@@ -168,7 +225,7 @@ class FeatureBuilder:
         else:
             data = df.copy()
 
-        # Drop any records with null target
+        # Drop any records with null or extreme outlier targets (sub-50s or >180s)
         data = data.dropna(subset=[TARGET_COLUMN])
         data = data[(data[TARGET_COLUMN] > 50.0) & (data[TARGET_COLUMN] < 180.0)]
 
