@@ -8,14 +8,11 @@ import {
   LapTiming
 } from './types';
 
-// Dynamic API Base URL with localStorage override support
+// Dynamic API Base URL with live Zoho Catalyst AppSail backend support
+export const APPSAIL_API_URL = 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
+
 export function isBackendConfigured(): boolean {
-  if (typeof window === 'undefined') return false;
-  // If user configured a custom backend in Settings, use it
-  if (localStorage.getItem('f1_api_base_url')) return true;
-  // If running locally, check localhost
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return true;
-  return false;
+  return true;
 }
 
 export function getApiBase(): string {
@@ -23,7 +20,7 @@ export function getApiBase(): string {
     const custom = localStorage.getItem('f1_api_base_url');
     if (custom) return custom.replace(/\/+$/, '');
   }
-  return '/api';
+  return APPSAIL_API_URL;
 }
 
 export function setApiBase(url: string) {

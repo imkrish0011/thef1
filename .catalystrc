@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "project": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "81667000000064002",
+      "name": "theF1",
+      "domain": {
+        "id": "50047281216",
+        "name": "thef1-60090914147.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60090914147",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}
