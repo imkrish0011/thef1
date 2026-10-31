@@ -19,6 +19,17 @@ export function getApiBase(): string {
   if (typeof window !== 'undefined') {
     const custom = localStorage.getItem('f1_api_base_url');
     if (custom) return custom.replace(/\/+$/, '');
+
+    // In local development, use Vite proxy
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return '/api';
+    }
+
+    // When deployed on Zoho Catalyst Web Client Hosting
+    if (window.location.hostname.includes('catalystserverless.in')) {
+      // Check if relative AppSail route or direct AppSail domain is used
+      return 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
+    }
   }
   return APPSAIL_API_URL;
 }
