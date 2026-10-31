@@ -25,7 +25,12 @@ class StrategyAlternativeDto(BaseModel):
     risk_level: str
     explanation: str
     is_ml_powered: bool = True
+    is_offline_fallback: bool = False
     model_provenance: str = "HistGradientBoostingRegressor"
+    model_version: str = "2.2.0"
+    fallback_reason: Optional[str] = None
+    prediction_source: str = "HYBRID_SIMULATION"
+    components_provenance: Optional[Dict[str, str]] = None
     clean_total_time_s: Optional[float] = None
     expected_sc_discount_s: Optional[float] = None
     sc_scenario_time_s: Optional[float] = None
@@ -82,8 +87,17 @@ class SimulateResponse(BaseModel):
     sc_type: Optional[str] = "FULL_SC"
     sc_model: Optional[str] = "heuristic_phase_prior"
     sc_model_provenance: Optional[str] = "HEURISTIC_DOMAIN_PRIOR"
+    is_ml_prediction: bool = True
     is_offline_fallback: bool = False
+    model_provenance: str = "HistGradientBoostingRegressor"
+    model_version: str = "2.2.0"
+    fallback_reason: Optional[str] = None
+    prediction_source: str = "LIVE_APPSAIL_ML"
     provenance: str = "LIVE_APPSAIL_ML"
+    components_provenance: Optional[Dict[str, str]] = None
+    weather_source: Optional[str] = "neutral_baseline"
+    is_weather_imputed: Optional[bool] = False
+    weather_confidence: Optional[float] = 1.0
 
 class LapPredictionRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit identifier e.g. bahrain, silverstone")
@@ -114,10 +128,16 @@ class LapPredictionResponse(BaseModel):
     season: int
     reg_era: str
     is_ml_prediction: bool
+    is_offline_fallback: bool = False
     model_provenance: str
     model_version: str
+    fallback_reason: Optional[str] = None
+    prediction_source: str = "LIVE_LOCAL_CHAMPION_ML"
     fuel_penalty_s: float
     pace_prior_type: str
+    weather_source: Optional[str] = "neutral_baseline"
+    is_weather_imputed: Optional[bool] = False
+    weather_confidence: Optional[float] = 1.0
 
 class UndercutRequest(BaseModel):
     circuit_id: str = "bahrain"
@@ -138,6 +158,12 @@ class UndercutResponse(BaseModel):
     undercut_successful: bool
     confidence_pct: float
     recommendation: str
+    is_ml_prediction: bool = False
+    is_offline_fallback: bool = False
+    model_provenance: str = "EmpiricalOutlapDifferential"
+    model_version: str = "2.2.0"
+    fallback_reason: Optional[str] = None
+    prediction_source: str = "EMPIRICAL_PACE_DIFFERENTIAL"
 
 class SafetyCarRequest(BaseModel):
     circuit_id: str = "bahrain"
@@ -152,6 +178,12 @@ class SafetyCarResponse(BaseModel):
     sc_duration_laps: int
     sc_type: str = "FULL_SC"
     sc_model_provenance: str = "HEURISTIC_DOMAIN_PRIOR"
+    is_ml_prediction: bool = False
+    is_offline_fallback: bool = False
+    model_provenance: str = "HeuristicRacePhasePrior"
+    model_version: str = "2.2.0"
+    fallback_reason: Optional[str] = None
+    prediction_source: str = "HEURISTIC_DOMAIN_PRIOR"
     green_flag_pit_loss_s: float
     safety_car_pit_loss_s: float
     pit_window_time_savings_s: float

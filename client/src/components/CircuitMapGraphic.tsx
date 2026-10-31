@@ -126,14 +126,14 @@ export const CircuitMapGraphic: React.FC<CircuitMapGraphicProps> = ({
           <span className="w-2 h-2 rounded-full bg-[#E10600]" />
           <span className="font-bold text-white tracking-wide uppercase">{data.name}</span>
         </div>
-        <span className="text-[#858B95] text-[10px] uppercase">{data.country}</span>
+        <span className="text-[#858B95] text-[10px] uppercase font-mono">Schematic Layout • {data.country}</span>
       </div>
 
-      {/* Official 2D Circuit Map Image */}
+      {/* Schematic 2D Circuit Map Image */}
       <div className="relative w-full flex-1 flex items-center justify-center py-2 z-10 min-h-0">
         <img
           src={data.svg}
-          alt={`${data.name} 2D Circuit Layout`}
+          alt={`${data.name} Schematic Track Map`}
           className="max-h-full max-w-full object-contain filter drop-shadow-[0_0_10px_rgba(225,6,0,0.3)] transition-transform duration-300 hover:scale-105 select-none pointer-events-none"
         />
       </div>

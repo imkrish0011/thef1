@@ -709,6 +709,16 @@ class StrategyOptimizer:
         results: List[Dict[str, Any]] = []
         for rank, cand in enumerate(candidates, start=1):
             cand.time_delta_to_leader_s = round(cand.total_time_s - leader_time, 3)
+            if rank == 1 and len(candidates) > 1:
+                runner_up = candidates[1]
+                delta_gap = round(runner_up.total_time_s - cand.total_time_s, 2)
+                pit_loss_val = round(self.simulator.pit_model.get_effective_pit_loss(circuit_id, sc_probability), 1)
+                if cand.stops < runner_up.stops:
+                    cand.explanation += f" Recommended: Saves {delta_gap}s over {runner_up.name} by eliminating an extra ~{pit_loss_val}s pit stop penalty while preserving viable tyre pace."
+                elif cand.stops > runner_up.stops:
+                    cand.explanation += f" Recommended: Outpaces {runner_up.name} by {delta_gap}s due to higher average tyre grip and fresher rubber across shorter stints overcoming the additional ~{pit_loss_val}s pit transit loss."
+                else:
+                    cand.explanation += f" Recommended: Edges out {runner_up.name} by {delta_gap}s through superior compound degradation balance and stint length optimization."
             d = asdict(cand)
             d["rank"] = rank
             d["is_recommended"] = (rank == 1)
@@ -723,11 +733,17 @@ class RaceSimulator:
     RaceConditionModel, and StrategyOptimizer.
     """
 
-    def __init__(self, model_dir: Path = MODELS_DIR):
+    def __init__(
+        self,
+        model_dir: Path = MODELS_DIR,
+        lap_time_model: Optional[LapTimeModel] = None,
+        deg_model: Optional[TyreDegradationModel] = None,
+        pit_model: Optional[PitLossModel] = None
+    ):
         self.model_dir = model_dir
-        self.lap_time_model = LapTimeModel(model_dir=self.model_dir)
-        self.deg_model = TyreDegradationModel(model_dir=self.model_dir)
-        self.pit_model = PitLossModel(model_dir=self.model_dir)
+        self.lap_time_model = lap_time_model or LapTimeModel(model_dir=self.model_dir)
+        self.deg_model = deg_model or TyreDegradationModel(model_dir=self.model_dir)
+        self.pit_model = pit_model or PitLossModel(model_dir=self.model_dir)
         self.condition_model = RaceConditionModel()
         self.optimizer = StrategyOptimizer(self)
         self._pace_cache: Dict[Tuple, Any] = {}

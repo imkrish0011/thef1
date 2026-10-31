@@ -1,0 +1,19 @@
+# F1 Pit Strategy AI - Exact Reproducible Dependency Constraints
+# Generated from verified production test environment
+fastapi==0.128.8
+uvicorn==0.40.0
+pydantic==2.12.5
+numpy==2.4.2
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.5.3
+pandas==2.3.3
+lightgbm==4.7.0
+xgboost==3.4.1
+fastf1==3.8.3
+requests==2.34.2
+httpx==0.28.1
+pyarrow==19.0.0
+python-dotenv==1.0.1
+psutil==7.0.0
+pytest==8.4.2

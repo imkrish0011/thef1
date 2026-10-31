@@ -141,3 +141,11 @@ class PitLossModel:
             "stationary_time_s": round(service_time, 2),
             "time_saved_vs_green_s": round(sc_discount, 2)
         }
+
+    def get_effective_pit_loss(self, circuit_id: str, sc_probability: float = 0.0) -> float:
+        """Calculates expected pit loss blending green flag and safety car probabilities."""
+        green = self.calculate_pit_loss(circuit_id, track_condition="GREEN")["total_pit_loss_s"]
+        sc = self.calculate_pit_loss(circuit_id, track_condition="SC")["total_pit_loss_s"]
+        p = max(0.0, min(1.0, float(sc_probability)))
+        return round((1.0 - p) * green + p * sc, 2)
+

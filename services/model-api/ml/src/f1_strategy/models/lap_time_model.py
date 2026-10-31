@@ -36,6 +36,7 @@ class LapTimeModel:
         self.feature_builder = FeatureBuilder(features_dir=self.model_dir.parent / "features")
         self.model: Optional[HistGradientBoostingRegressor] = None
         self.metadata: Dict[str, Any] = {}
+        self.load_error: Optional[str] = None
         self.load_if_exists()
 
     @property
@@ -44,15 +45,23 @@ class LapTimeModel:
         return self.model is not None and self.feature_builder.is_valid
 
     def load_if_exists(self) -> bool:
-        if self.model_path.exists() and self.metadata_path.exists():
-            try:
-                self.model = joblib.load(self.model_path)
-                with open(self.metadata_path, "r", encoding="utf-8") as f:
-                    self.metadata = json.load(f)
-                return True
-            except Exception as e:
-                logger.warning(f"Could not load existing lap time model: {e}")
-        return False
+        if not self.model_path.exists():
+            self.load_error = f"Model artifact missing at {self.model_path}"
+            return False
+        if not self.metadata_path.exists():
+            self.load_error = f"Model metadata missing at {self.metadata_path}"
+            return False
+        try:
+            self.model = joblib.load(self.model_path)
+            with open(self.metadata_path, "r", encoding="utf-8") as f:
+                self.metadata = json.load(f)
+            self.load_error = None
+            return True
+        except Exception as e:
+            self.load_error = f"Model loading failed: {str(e)}"
+            logger.error(f"Could not load existing lap time model: {e}")
+            self.model = None
+            return False
 
     def evaluate(self, df: pd.DataFrame) -> Dict[str, Any]:
         """Evaluate model on a dataset partition. Returns UNAVAILABLE if empty or unfitted."""
@@ -240,8 +249,11 @@ class LapTimeModel:
             return {
                 "predicted_lap_time_s": round(pred_time, 3),
                 "is_ml_prediction": False,
+                "is_offline_fallback": True,
                 "model_provenance": "PHYSICS_FALLBACK_ONLY",
                 "model_version": "0.1-physics-prior",
+                "fallback_reason": self.load_error or "LapTimeModel not fitted or mappings unavailable",
+                "prediction_source": "PHYSICS_FALLBACK",
                 "circuit_id": circuit_id,
                 "driver": driver.upper(),
                 "team": resolved_team,
@@ -281,8 +293,11 @@ class LapTimeModel:
         return {
             "predicted_lap_time_s": round(pred_time, 3),
             "is_ml_prediction": True,
+            "is_offline_fallback": False,
             "model_provenance": default_registry.get_champion_name(),
             "model_version": self.metadata.get("version", "2.2.0"),
+            "fallback_reason": None,
+            "prediction_source": "LIVE_LOCAL_CHAMPION_ML",
             "circuit_id": circuit_id,
             "driver": driver.upper(),
             "team": resolved_team,

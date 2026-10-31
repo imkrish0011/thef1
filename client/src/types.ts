@@ -46,11 +46,24 @@ export interface StrategyAlternative {
   risk_level: 'Low' | 'Medium' | 'High' | 'Very High';
   explanation: string;
   is_ml_powered?: boolean;
+  is_offline_fallback?: boolean;
   model_provenance?: string;
+  model_version?: string;
+  fallback_reason?: string | null;
+  prediction_source?: string;
+  components_provenance?: Record<string, string>;
   clean_total_time_s?: number;
   expected_sc_discount_s?: number;
   sc_scenario_time_s?: number;
   sc_type?: string;
+  candidates_evaluated?: number;
+  search_resolution_laps?: number;
+  search_method?: string;
+  coarse_grid_step_laps?: number;
+  local_refinement_step_laps?: number;
+  local_refinement_radius_laps?: number;
+  is_exhaustive?: boolean;
+  search_runtime_ms?: number;
 }
 
 export interface SimulateResponse {
@@ -70,8 +83,25 @@ export interface SimulateResponse {
   strategies: StrategyAlternative[];
   optimal_pit_window: [number, number];
   recommended_strategy_id: string;
+  candidates_evaluated?: number;
+  search_resolution_laps?: number;
+  search_method?: string;
+  coarse_grid_step_laps?: number;
+  local_refinement_step_laps?: number;
+  local_refinement_radius_laps?: number;
+  is_exhaustive?: boolean;
+  search_runtime_ms?: number;
+  is_ml_prediction?: boolean;
   is_offline_fallback?: boolean;
+  model_provenance?: string;
+  model_version?: string;
+  fallback_reason?: string | null;
+  prediction_source?: string;
   provenance?: string;
+  components_provenance?: Record<string, string>;
+  weather_source?: string;
+  is_weather_imputed?: boolean;
+  weather_confidence?: number;
 }
 
 export interface DegradationPoint {

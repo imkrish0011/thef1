@@ -379,8 +379,17 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
         effectivePitLoss,
         carDelta,
         adjustedBasePace,
-        provenance: backendSim.provenance,
-        is_ml_powered: true
+        provenance: backendSim.provenance || 'LIVE_APPSAIL_ML',
+        is_ml_powered: !(backendSim.is_offline_fallback),
+        is_offline_fallback: Boolean(backendSim.is_offline_fallback),
+        fallback_reason: backendSim.fallback_reason || null,
+        candidates_evaluated: backendSim.candidates_evaluated,
+        search_method: backendSim.search_method,
+        search_resolution_laps: backendSim.search_resolution_laps,
+        search_runtime_ms: backendSim.search_runtime_ms,
+        is_exhaustive: backendSim.is_exhaustive,
+        weather_source: backendSim.weather_source,
+        components_provenance: backendSim.components_provenance
       };
     }
 
@@ -392,7 +401,20 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       carDelta,
       adjustedBasePace,
       provenance: 'Local Physics Fallback',
-      is_ml_powered: false
+      is_ml_powered: false,
+      is_offline_fallback: true,
+      fallback_reason: 'Awaiting backend response; running local calibrated physics',
+      candidates_evaluated: allStrats.length,
+      search_method: 'local_heuristic',
+      search_resolution_laps: 1.0,
+      search_runtime_ms: 0.0,
+      is_exhaustive: false,
+      weather_source: 'neutral_baseline',
+      components_provenance: {
+        lap_time_model: 'LocalPhysicsFallback',
+        degradation_model: 'LocalPirelliPrior',
+        pit_loss_model: 'LocalGeometryLookup'
+      }
     };
   }, [currentCircuit, selectedDriverCode, startCompound, trackTemp, scProb, trafficDensity, pitStopLossModifier, backendSim]);
 
@@ -860,6 +882,16 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
               }`}>
                 {isBackendSimulating ? 'SIMULATING (LIVE ML)...' : (simulationResult.is_ml_powered ? 'LIVE APPSAIL ML' : 'CALIBRATED PHYSICS')}
               </span>
+              {simulationResult.is_offline_fallback && (
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  FALLBACK: {simulationResult.fallback_reason || 'Physics Engine'}
+                </span>
+              )}
+              {simulationResult.candidates_evaluated && (
+                <span className="hidden sm:inline-flex text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded-full bg-zinc-850 border border-zinc-750">
+                  {simulationResult.candidates_evaluated} candidates evaluated ({simulationResult.search_method || 'coarse-to-fine lattice'})
+                </span>
+              )}
               {activePreset && (
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   Preset: {activePreset.toUpperCase()}

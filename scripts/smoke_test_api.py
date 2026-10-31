@@ -113,23 +113,33 @@ def run_smoke_tests():
     sc_data = r.json()
     print(f"[PASS 13/15] /api/strategy/safety-car -> Result: {sc_data['recommendation']} (Time saved: +{sc_data['pit_window_time_savings_s']}s)")
 
-    # 14. Lap Prediction
-    r = client.post("/api/predict/lap", json={
+    # 14. Lap Prediction (Race start lap 1, heavy fuel 110kg)
+    r14 = client.post("/api/predict/lap", json={
         "circuit_id": "bahrain", "driver": "VER", "compound": "MEDIUM", "lap_number": 1, "tyre_life": 1, "stint": 1
     })
-    assert r.status_code == 200, f"Lap predict failed: {r.text}"
-    p_data = r.json()
-    print(f"[PASS 14/15] /api/predict/lap -> Predicted Lap Time: {p_data['predicted_lap_time_s']}s (ML Powered: {p_data['is_ml_prediction']})")
+    assert r14.status_code == 200, f"Lap predict failed: {r14.text}"
+    p_data14 = r14.json()
+    print(f"[PASS 14/16] /api/predict/lap (Lap 1, Heavy Fuel) -> {p_data14['predicted_lap_time_s']}s (ML: {p_data14['is_ml_prediction']})")
 
-    # 15. QuickML Prediction
-    r = client.post("/api/predict/quickml", json={
+    # 15. QuickML Prediction (Lap 20, burned fuel ~75kg)
+    r15 = client.post("/api/predict/quickml", json={
         "circuit_id": "bahrain", "driver": "VER", "compound": "MEDIUM", "lap_number": 20, "tyre_life": 10
     })
-    assert r.status_code == 200, f"QuickML failed: {r.text}"
-    q_data = r.json()
-    print(f"[PASS 15/15] /api/predict/quickml -> Predicted Lap Time: {q_data['predicted_lap_time_s']}s ({q_data['formatted_lap_time']})")
+    assert r15.status_code == 200, f"QuickML failed: {r15.text}"
+    q_data15 = r15.json()
+    print(f"[PASS 15/16] /api/predict/quickml (Lap 20, Burned Fuel) -> {q_data15['predicted_lap_time_s']}s ({q_data15['formatted_lap_time']})")
 
-    print("\n>>> ALL 15 ENDPOINT ASSERTIONS PASSED SUCCESSFULLY WITH ZERO ERRORS <<<")
+    # 16. Identical-Input Parity Assertion between /api/predict/lap and /api/predict/quickml
+    identical_row = {"circuit_id": "bahrain", "driver": "VER", "compound": "MEDIUM", "lap_number": 15, "tyre_life": 10, "stint": 1}
+    r_lap_id = client.post("/api/predict/lap", json=identical_row)
+    r_qml_id = client.post("/api/predict/quickml", json=identical_row)
+    assert r_lap_id.status_code == 200 and r_qml_id.status_code == 200
+    t_lap = r_lap_id.json()["predicted_lap_time_s"]
+    t_qml = r_qml_id.json()["predicted_lap_time_s"]
+    assert abs(t_lap - t_qml) < 1e-3, f"Parity mismatch on identical inputs: {t_lap} vs {t_qml}"
+    print(f"[PASS 16/16] Identical-Payload Parity Check (/api/predict/lap vs /api/predict/quickml) -> {t_lap}s == {t_qml}s (100% Identical Parity)")
+
+    print("\n>>> ALL 16 ENDPOINT ASSERTIONS PASSED SUCCESSFULLY WITH ZERO ERRORS <<<")
 
 if __name__ == "__main__":
     run_smoke_tests()

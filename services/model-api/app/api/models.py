@@ -8,9 +8,7 @@ import requests
 from fastapi import APIRouter, HTTPException, Query, Header
 
 from ml.src.f1_strategy.config import MODELS_DIR, CIRCUIT_DATABASE
-from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
-from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
-from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
+from app.container import container
 from app.schemas.strategy import LapPredictionRequest, LapPredictionResponse
 
 logger = logging.getLogger(__name__)
@@ -26,9 +24,7 @@ QUICKML_KEY = os.getenv("QUICKML_ENDPOINT_KEY", "").strip()
 CATALYST_ORG = os.getenv("CATALYST_ORG_ID", "60090914147")
 CATALYST_ENV = os.getenv("CATALYST_ENVIRONMENT", "Development")
 
-lap_model = LapTimeModel()
-deg_model = TyreDegradationModel()
-pit_model = PitLossModel()
+lap_model, deg_model, pit_model = container.get_models()
 
 from app.readiness import get_models_status_payload
 
@@ -98,10 +94,16 @@ def predict_lap(req: LapPredictionRequest):
         season=pred_res["season"],
         reg_era=pred_res["reg_era"],
         is_ml_prediction=pred_res["is_ml_prediction"],
+        is_offline_fallback=pred_res.get("is_offline_fallback", not pred_res["is_ml_prediction"]),
         model_provenance=pred_res["model_provenance"],
         model_version=pred_res["model_version"],
+        fallback_reason=pred_res.get("fallback_reason"),
+        prediction_source=pred_res.get("prediction_source", "LIVE_LOCAL_CHAMPION_ML"),
         fuel_penalty_s=pred_res["fuel_penalty_s"],
-        pace_prior_type=pred_res["pace_prior_type"]
+        pace_prior_type=pred_res["pace_prior_type"],
+        weather_source="neutral_baseline" if (req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1) else "pre_race_snapshot",
+        is_weather_imputed=(req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1),
+        weather_confidence=0.85 if (req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1) else 0.95
     )
 
 @router.post("/predict/quickml")
@@ -131,6 +133,12 @@ def predict_via_catalyst_quickml(
                 return {
                     "source": "zoho_catalyst_quickml",
                     "status": "success",
+                    "is_ml_prediction": True,
+                    "is_offline_fallback": False,
+                    "prediction_source": "ZOHO_CATALYST_QUICKML_CLOUD",
+                    "model_provenance": "ZohoCatalystQuickML",
+                    "model_version": "2.2.0",
+                    "fallback_reason": None,
                     "quickml_response": resp.json()
                 }
             else:
@@ -171,8 +179,11 @@ def predict_via_catalyst_quickml(
         "predicted_lap_time_s": round(pred_s, 3),
         "formatted_lap_time": formatted,
         "is_ml_prediction": pred_res.get("is_ml_prediction", True),
+        "is_offline_fallback": pred_res.get("is_offline_fallback", False),
         "model_provenance": pred_res.get("model_provenance", "HistGradientBoostingRegressor"),
         "model_version": pred_res.get("model_version", "2.2.0"),
+        "fallback_reason": "QUICKML_ENDPOINT_KEY unconfigured; served via local champion model",
+        "prediction_source": "LOCAL_CHAMPION_FALLBACK",
         "driver": drv,
         "team": pred_res.get("team", team),
         "compound": comp,

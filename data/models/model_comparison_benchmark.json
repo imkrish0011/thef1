@@ -1,5 +1,18 @@
 {
   "champion_model": "HistGradientBoosting",
+  "selection_protocol": {
+    "selection_partition": "validation_2024",
+    "primary_criterion": "Lowest median absolute error on the 2024 validation partition",
+    "primary_criterion_rationale": "Median absolute error reflects typical green-flag lap fidelity and is less dominated by wet-weather and race-specific outlier tails than MAE.",
+    "tie_breakers": [
+      "Lower 2024 validation MAE",
+      "Lower measured fit time"
+    ],
+    "excluded_from_selection": [
+      "held_out_test_2025",
+      "forward_test_2026"
+    ]
+  },
   "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Fwd: 2026)",
   "intra_session_leakage_prevented": true,
   "future_data_leakage_prevented": true,
@@ -12,92 +25,490 @@
   "model_comparison": {
     "Historical_Pace_Baseline": {
       "fit_time_s": 0.01,
+      "train_2021_2023": {
+        "mae_s": 3.8121,
+        "median_ae_s": 1.667,
+        "rmse_s": 9.2847,
+        "r2_score": 0.5733,
+        "p90_ae_s": 4.7619,
+        "p95_ae_s": 19.4975,
+        "p99_ae_s": 50.5677,
+        "signed_bias_s": -2.426,
+        "relative_accuracy_pct": 95.83,
+        "samples": 13412
+      },
       "validation_2024": {
         "mae_s": 6.1744,
+        "median_ae_s": 2.856,
         "rmse_s": 10.9125,
         "r2_score": 0.1317,
-        "median_ae_s": 2.856,
+        "p90_ae_s": 12.4992,
+        "p95_ae_s": 19.0509,
+        "p99_ae_s": 52.7259,
+        "signed_bias_s": -2.4824,
         "relative_accuracy_pct": 93.16,
         "samples": 10286
       },
       "held_out_test_2025": {
         "mae_s": 8.1111,
+        "median_ae_s": 5.1945,
         "rmse_s": 13.302,
         "r2_score": 0.2285,
-        "median_ae_s": 5.1945,
+        "p90_ae_s": 15.6515,
+        "p95_ae_s": 22.8222,
+        "p99_ae_s": 59.735,
+        "signed_bias_s": -0.9235,
         "relative_accuracy_pct": 91.05,
         "samples": 19951
       },
       "forward_test_2026": {
         "mae_s": 7.1574,
+        "median_ae_s": 3.4518,
         "rmse_s": 13.331,
         "r2_score": 0.3172,
-        "median_ae_s": 3.4518,
+        "p90_ae_s": 18.1367,
+        "p95_ae_s": 24.4036,
+        "p99_ae_s": 58.7023,
+        "signed_bias_s": -4.8245,
         "relative_accuracy_pct": 92.12,
         "samples": 9438
       }
     },
     "HistGradientBoosting": {
-      "fit_time_s": 0.76,
+      "fit_time_s": 3.32,
+      "train_2021_2023": {
+        "mae_s": 1.0823,
+        "median_ae_s": 0.4225,
+        "rmse_s": 2.895,
+        "r2_score": 0.9585,
+        "p90_ae_s": 2.0434,
+        "p95_ae_s": 3.7509,
+        "p99_ae_s": 13.7978,
+        "signed_bias_s": -0.001,
+        "relative_accuracy_pct": 98.82,
+        "samples": 13412
+      },
       "validation_2024": {
         "mae_s": 4.4823,
+        "median_ae_s": 1.1374,
         "rmse_s": 9.4742,
         "r2_score": 0.3455,
-        "median_ae_s": 1.1374,
+        "p90_ae_s": 11.22,
+        "p95_ae_s": 18.4584,
+        "p99_ae_s": 44.9757,
+        "signed_bias_s": -0.9508,
         "relative_accuracy_pct": 95.03,
         "samples": 10286
       },
       "held_out_test_2025": {
         "mae_s": 5.4716,
+        "median_ae_s": 2.0807,
         "rmse_s": 10.1875,
         "r2_score": 0.5475,
-        "median_ae_s": 2.0807,
+        "p90_ae_s": 12.9257,
+        "p95_ae_s": 23.5925,
+        "p99_ae_s": 44.1099,
+        "signed_bias_s": -1.1566,
         "relative_accuracy_pct": 93.97,
         "samples": 19951
       },
       "forward_test_2026": {
         "mae_s": 5.2504,
+        "median_ae_s": 1.7237,
         "rmse_s": 10.6676,
         "r2_score": 0.5628,
-        "median_ae_s": 1.7237,
+        "p90_ae_s": 12.3776,
+        "p95_ae_s": 26.2971,
+        "p99_ae_s": 46.229,
+        "signed_bias_s": -1.5886,
         "relative_accuracy_pct": 94.22,
         "samples": 9438
       }
     },
     "GradientBoosting": {
-      "fit_time_s": 3.67,
+      "fit_time_s": 4.11,
+      "train_2021_2023": {
+        "mae_s": 1.4718,
+        "median_ae_s": 0.5366,
+        "rmse_s": 3.8648,
+        "r2_score": 0.9261,
+        "p90_ae_s": 2.7627,
+        "p95_ae_s": 6.0735,
+        "p99_ae_s": 20.0049,
+        "signed_bias_s": 0.0,
+        "relative_accuracy_pct": 98.39,
+        "samples": 13412
+      },
       "validation_2024": {
-        "mae_s": 4.2538,
-        "rmse_s": 9.0138,
-        "r2_score": 0.4076,
-        "median_ae_s": 1.1812,
-        "relative_accuracy_pct": 95.29,
+        "mae_s": 4.2582,
+        "median_ae_s": 1.1816,
+        "rmse_s": 8.996,
+        "r2_score": 0.4099,
+        "p90_ae_s": 9.8729,
+        "p95_ae_s": 17.9789,
+        "p99_ae_s": 43.7038,
+        "signed_bias_s": -0.6718,
+        "relative_accuracy_pct": 95.28,
         "samples": 10286
       },
       "held_out_test_2025": {
-        "mae_s": 5.5163,
-        "rmse_s": 10.0611,
-        "r2_score": 0.5586,
-        "median_ae_s": 2.0458,
-        "relative_accuracy_pct": 93.92,
+        "mae_s": 5.5046,
+        "median_ae_s": 2.022,
+        "rmse_s": 10.0121,
+        "r2_score": 0.5629,
+        "p90_ae_s": 12.82,
+        "p95_ae_s": 20.5375,
+        "p99_ae_s": 42.8164,
+        "signed_bias_s": -0.6429,
+        "relative_accuracy_pct": 93.93,
         "samples": 19951
       },
       "forward_test_2026": {
-        "mae_s": 4.9811,
-        "rmse_s": 9.836,
-        "r2_score": 0.6283,
-        "median_ae_s": 1.5613,
-        "relative_accuracy_pct": 94.52,
+        "mae_s": 4.963,
+        "median_ae_s": 1.5181,
+        "rmse_s": 9.8294,
+        "r2_score": 0.6288,
+        "p90_ae_s": 13.4254,
+        "p95_ae_s": 21.2837,
+        "p99_ae_s": 43.3797,
+        "signed_bias_s": -1.5531,
+        "relative_accuracy_pct": 94.54,
+        "samples": 9438
+      }
+    },
+    "LightGBM": {
+      "fit_time_s": 0.34,
+      "train_2021_2023": {
+        "mae_s": 1.2009,
+        "median_ae_s": 0.4618,
+        "rmse_s": 3.2179,
+        "r2_score": 0.9487,
+        "p90_ae_s": 2.2931,
+        "p95_ae_s": 4.3371,
+        "p99_ae_s": 14.8309,
+        "signed_bias_s": -0.0001,
+        "relative_accuracy_pct": 98.69,
+        "samples": 13412
+      },
+      "validation_2024": {
+        "mae_s": 4.9318,
+        "median_ae_s": 1.5975,
+        "rmse_s": 9.907,
+        "r2_score": 0.2844,
+        "p90_ae_s": 11.6086,
+        "p95_ae_s": 18.864,
+        "p99_ae_s": 46.7543,
+        "signed_bias_s": -1.1241,
+        "relative_accuracy_pct": 94.53,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 6.0343,
+        "median_ae_s": 2.5989,
+        "rmse_s": 10.5931,
+        "r2_score": 0.5107,
+        "p90_ae_s": 12.6853,
+        "p95_ae_s": 24.8983,
+        "p99_ae_s": 43.6398,
+        "signed_bias_s": -1.2764,
+        "relative_accuracy_pct": 93.34,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 5.425,
+        "median_ae_s": 1.7515,
+        "rmse_s": 10.6301,
+        "r2_score": 0.5659,
+        "p90_ae_s": 12.6664,
+        "p95_ae_s": 24.24,
+        "p99_ae_s": 44.6592,
+        "signed_bias_s": -1.8863,
+        "relative_accuracy_pct": 94.03,
+        "samples": 9438
+      }
+    },
+    "XGBoost": {
+      "fit_time_s": 0.93,
+      "train_2021_2023": {
+        "mae_s": 1.1779,
+        "median_ae_s": 0.4335,
+        "rmse_s": 3.169,
+        "r2_score": 0.9503,
+        "p90_ae_s": 2.2528,
+        "p95_ae_s": 4.4965,
+        "p99_ae_s": 15.9957,
+        "signed_bias_s": -0.0001,
+        "relative_accuracy_pct": 98.71,
+        "samples": 13412
+      },
+      "validation_2024": {
+        "mae_s": 5.1004,
+        "median_ae_s": 1.2918,
+        "rmse_s": 9.9739,
+        "r2_score": 0.2747,
+        "p90_ae_s": 12.4019,
+        "p95_ae_s": 18.2329,
+        "p99_ae_s": 46.6454,
+        "signed_bias_s": -0.84,
+        "relative_accuracy_pct": 94.35,
+        "samples": 10286
+      },
+      "held_out_test_2025": {
+        "mae_s": 6.4588,
+        "median_ae_s": 3.5779,
+        "rmse_s": 10.8061,
+        "r2_score": 0.4908,
+        "p90_ae_s": 12.8882,
+        "p95_ae_s": 22.9069,
+        "p99_ae_s": 45.4528,
+        "signed_bias_s": -1.2709,
+        "relative_accuracy_pct": 92.88,
+        "samples": 19951
+      },
+      "forward_test_2026": {
+        "mae_s": 5.4777,
+        "median_ae_s": 1.9044,
+        "rmse_s": 10.7235,
+        "r2_score": 0.5582,
+        "p90_ae_s": 12.3643,
+        "p95_ae_s": 23.2096,
+        "p99_ae_s": 47.6929,
+        "signed_bias_s": -1.9174,
+        "relative_accuracy_pct": 93.97,
         "samples": 9438
       }
     }
   },
   "champion_held_out_2025": {
     "mae_s": 5.4716,
+    "median_ae_s": 2.0807,
     "rmse_s": 10.1875,
     "r2_score": 0.5475,
-    "median_ae_s": 2.0807,
+    "p90_ae_s": 12.9257,
+    "p95_ae_s": 23.5925,
+    "p99_ae_s": 44.1099,
+    "signed_bias_s": -1.1566,
     "relative_accuracy_pct": 93.97
+  },
+  "circuit_generalization_analysis": {
+    "description": "Rigorous partition-by-partition breakdown of model generalization on known training tracks vs out-of-domain unseen tracks.",
+    "partitions": {
+      "validation_2024": {
+        "total_samples": 10286,
+        "known_circuits": {
+          "samples": 7387,
+          "circuits": [
+            "Australian Grand Prix",
+            "Bahrain Grand Prix",
+            "Canadian Grand Prix",
+            "Miami Grand Prix",
+            "Monaco Grand Prix",
+            "Saudi Arabian Grand Prix",
+            "Spanish Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 3.3548,
+            "median_ae_s": 0.7296,
+            "rmse_s": 8.2765,
+            "r2_score": 0.2972,
+            "p90_ae_s": 8.2404,
+            "p95_ae_s": 15.6819,
+            "p99_ae_s": 44.0315,
+            "signed_bias_s": 0.6964,
+            "relative_accuracy_pct": 96.21,
+            "samples": 7387
+          }
+        },
+        "unseen_circuits": {
+          "samples": 2899,
+          "circuits": [
+            "Chinese Grand Prix",
+            "Emilia Romagna Grand Prix",
+            "Japanese Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 7.3555,
+            "median_ae_s": 5.2444,
+            "rmse_s": 11.9972,
+            "r2_score": 0.3099,
+            "p90_ae_s": 15.5756,
+            "p95_ae_s": 28.1121,
+            "p99_ae_s": 48.2972,
+            "signed_bias_s": -5.1481,
+            "relative_accuracy_pct": 92.24,
+            "samples": 2899
+          }
+        }
+      },
+      "held_out_test_2025": {
+        "total_samples": 19951,
+        "known_circuits": {
+          "samples": 9374,
+          "circuits": [
+            "Australian Grand Prix",
+            "Austrian Grand Prix",
+            "Azerbaijan Grand Prix",
+            "Bahrain Grand Prix",
+            "British Grand Prix",
+            "Canadian Grand Prix",
+            "Miami Grand Prix",
+            "Monaco Grand Prix",
+            "Saudi Arabian Grand Prix",
+            "Spanish Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 5.1672,
+            "median_ae_s": 1.1125,
+            "rmse_s": 11.1308,
+            "r2_score": 0.601,
+            "p90_ae_s": 16.7834,
+            "p95_ae_s": 28.169,
+            "p99_ae_s": 45.9755,
+            "signed_bias_s": 0.0439,
+            "relative_accuracy_pct": 94.28,
+            "samples": 9374
+          }
+        },
+        "unseen_circuits": {
+          "samples": 10577,
+          "circuits": [
+            "Belgian Grand Prix",
+            "Chinese Grand Prix",
+            "Dutch Grand Prix",
+            "Emilia Romagna Grand Prix",
+            "Hungarian Grand Prix",
+            "Italian Grand Prix",
+            "Japanese Grand Prix",
+            "Mexico City Grand Prix",
+            "Singapore Grand Prix",
+            "United States Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 5.7414,
+            "median_ae_s": 4.1485,
+            "rmse_s": 9.2715,
+            "r2_score": 0.4534,
+            "p90_ae_s": 10.514,
+            "p95_ae_s": 16.7742,
+            "p99_ae_s": 38.9799,
+            "signed_bias_s": -2.2205,
+            "relative_accuracy_pct": 93.69,
+            "samples": 10577
+          }
+        }
+      },
+      "forward_test_2026": {
+        "total_samples": 9438,
+        "known_circuits": {
+          "samples": 5618,
+          "circuits": [
+            "Australian Grand Prix",
+            "Austrian Grand Prix",
+            "British Grand Prix",
+            "Canadian Grand Prix",
+            "Miami Grand Prix",
+            "Monaco Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 4.168,
+            "median_ae_s": 1.064,
+            "rmse_s": 10.0069,
+            "r2_score": 0.5116,
+            "p90_ae_s": 11.0565,
+            "p95_ae_s": 24.6354,
+            "p99_ae_s": 41.3154,
+            "signed_bias_s": -0.7115,
+            "relative_accuracy_pct": 95.11,
+            "samples": 5618
+          }
+        },
+        "unseen_circuits": {
+          "samples": 3820,
+          "circuits": [
+            "Barcelona Grand Prix",
+            "Belgian Grand Prix",
+            "Chinese Grand Prix",
+            "Japanese Grand Prix"
+          ],
+          "metrics": {
+            "mae_s": 6.8423,
+            "median_ae_s": 4.6266,
+            "rmse_s": 11.5709,
+            "r2_score": 0.4177,
+            "p90_ae_s": 15.6964,
+            "p95_ae_s": 28.412,
+            "p99_ae_s": 51.5186,
+            "signed_bias_s": -2.8785,
+            "relative_accuracy_pct": 93.09,
+            "samples": 3820
+          }
+        }
+      }
+    },
+    "root_cause_analysis": {
+      "encoding_fallback": "Circuits not present in the 2021-2023 training partition encode as -1 in categorical mappings. This disables circuit-specific pace offsets learned during training and forces the gradient booster to rely exclusively on continuous physical parameters (circuit_length_km, circuit_turns, circuit_base_lap_s).",
+      "physical_feature_limits": "Continuous track features capture macro scale (length, turns, reference lap) but omit micro-geometry features such as elevation profiles (e.g. Spa Eau Rouge, Suzuka Esses), track camber, asphalt micro-roughness, and downforce sensitivity. Tracks with unique characteristics consequently suffer higher residual variance.",
+      "environmental_distribution_shifts": "Ambient and track temperature distributions, wind gusts, and track grip rubbering in throughout a weekend differ significantly across venues and seasons, inducing domain shift when evaluating on held-out years."
+    }
+  },
+  "regulation_era_segmentation": {
+    "era_2021_previous_aero": {
+      "seasons": [
+        2021
+      ],
+      "samples": 931,
+      "metrics": {
+        "mae_s": 0.9596,
+        "median_ae_s": 0.4944,
+        "rmse_s": 1.9572,
+        "r2_score": 0.9593,
+        "p90_ae_s": 2.0994,
+        "p95_ae_s": 3.4377,
+        "p99_ae_s": 8.2308,
+        "signed_bias_s": 0.1635,
+        "relative_accuracy_pct": 99.03,
+        "samples": 931
+      }
+    },
+    "era_2022_2025_ground_effect": {
+      "seasons": [
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "samples": 42718,
+      "metrics": {
+        "mae_s": 3.9536,
+        "median_ae_s": 1.003,
+        "rmse_s": 8.5225,
+        "r2_score": 0.6373,
+        "p90_ae_s": 9.6775,
+        "p95_ae_s": 16.7882,
+        "p99_ae_s": 41.0909,
+        "signed_bias_s": -0.773,
+        "relative_accuracy_pct": 95.64,
+        "samples": 42718
+      }
+    },
+    "era_2026_active_aero": {
+      "seasons": [
+        2026
+      ],
+      "samples": 9438,
+      "metrics": {
+        "mae_s": 5.2504,
+        "median_ae_s": 1.7237,
+        "rmse_s": 10.6676,
+        "r2_score": 0.5628,
+        "p90_ae_s": 12.3776,
+        "p95_ae_s": 26.2971,
+        "p99_ae_s": 46.229,
+        "signed_bias_s": -1.5886,
+        "relative_accuracy_pct": 94.22,
+        "samples": 9438
+      }
+    }
   },
   "performance_by_compound": {
     "HARD": {
@@ -129,102 +540,122 @@
     "Australian Grand Prix": {
       "samples": 774,
       "mae_s": 12.774,
-      "rmse_s": 19.452
+      "rmse_s": 19.452,
+      "median_ae_s": 5.255
     },
     "Austrian Grand Prix": {
       "samples": 1043,
       "mae_s": 2.711,
-      "rmse_s": 8.283
+      "rmse_s": 8.283,
+      "median_ae_s": 0.419
     },
     "Azerbaijan Grand Prix": {
       "samples": 897,
       "mae_s": 5.134,
-      "rmse_s": 12.501
+      "rmse_s": 12.501,
+      "median_ae_s": 1.045
     },
     "Bahrain Grand Prix": {
       "samples": 972,
       "mae_s": 2.751,
-      "rmse_s": 7.311
+      "rmse_s": 7.311,
+      "median_ae_s": 0.874
     },
     "Belgian Grand Prix": {
       "samples": 804,
       "mae_s": 7.109,
-      "rmse_s": 16.464
+      "rmse_s": 16.464,
+      "median_ae_s": 1.243
     },
     "British Grand Prix": {
       "samples": 734,
       "mae_s": 13.342,
-      "rmse_s": 16.389
+      "rmse_s": 16.389,
+      "median_ae_s": 12.354
     },
     "Canadian Grand Prix": {
       "samples": 1198,
       "mae_s": 5.048,
-      "rmse_s": 10.177
+      "rmse_s": 10.177,
+      "median_ae_s": 1.332
     },
     "Chinese Grand Prix": {
       "samples": 839,
       "mae_s": 6.786,
-      "rmse_s": 7.076
+      "rmse_s": 7.076,
+      "median_ae_s": 6.873
     },
     "Dutch Grand Prix": {
       "samples": 1263,
       "mae_s": 8.17,
-      "rmse_s": 11.59
+      "rmse_s": 11.59,
+      "median_ae_s": 5.003
     },
     "Emilia Romagna Grand Prix": {
       "samples": 1112,
       "mae_s": 5.848,
-      "rmse_s": 11.58
+      "rmse_s": 11.58,
+      "median_ae_s": 1.532
     },
     "Hungarian Grand Prix": {
       "samples": 1290,
       "mae_s": 2.145,
-      "rmse_s": 3.99
+      "rmse_s": 3.99,
+      "median_ae_s": 0.925
     },
     "Italian Grand Prix": {
       "samples": 917,
       "mae_s": 6.041,
-      "rmse_s": 6.729
+      "rmse_s": 6.729,
+      "median_ae_s": 6.317
     },
     "Japanese Grand Prix": {
       "samples": 997,
       "mae_s": 4.099,
-      "rmse_s": 7.064
+      "rmse_s": 7.064,
+      "median_ae_s": 1.679
     },
     "Mexico City Grand Prix": {
       "samples": 1188,
       "mae_s": 2.484,
-      "rmse_s": 5.103
+      "rmse_s": 5.103,
+      "median_ae_s": 0.921
     },
     "Miami Grand Prix": {
       "samples": 511,
       "mae_s": 2.592,
-      "rmse_s": 6.594
+      "rmse_s": 6.594,
+      "median_ae_s": 0.427
     },
     "Monaco Grand Prix": {
       "samples": 1327,
       "mae_s": 3.338,
-      "rmse_s": 6.963
+      "rmse_s": 6.963,
+      "median_ae_s": 1.48
     },
     "Saudi Arabian Grand Prix": {
       "samples": 843,
       "mae_s": 4.662,
-      "rmse_s": 12.106
+      "rmse_s": 12.106,
+      "median_ae_s": 0.73
     },
     "Singapore Grand Prix": {
       "samples": 1163,
       "mae_s": 6.49,
-      "rmse_s": 6.785
+      "rmse_s": 6.785,
+      "median_ae_s": 6.793
     },
     "Spanish Grand Prix": {
       "samples": 1075,
       "mae_s": 2.715,
-      "rmse_s": 8.27
+      "rmse_s": 8.27,
+      "median_ae_s": 0.652
     },
     "United States Grand Prix": {
       "samples": 1004,
       "mae_s": 9.564,
-      "rmse_s": 11.562
+      "rmse_s": 11.562,
+      "median_ae_s": 8.7
     }
   },
   "performance_by_driver": {
@@ -361,5 +792,5 @@
       "label": "Overprediction (> 3s)"
     }
   ],
-  "benchmark_completed_at": "2026-10-31 05:24:26 UTC"
+  "benchmark_completed_at": "2026-10-31 08:47:19 UTC"
 }

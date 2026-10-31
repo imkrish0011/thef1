@@ -149,14 +149,15 @@ Every sample is traceable to authoritative open motorsport databases via `data/m
 
 ## 5. Candidate Model Benchmarks & Selection
 
-All candidate models were evaluated on identical chronological splits:
+All candidate models were trained and benchmarked under the exact same leakage-free feature pipeline across strict chronological partitions:
 
-| Model Architecture | Fit Time | 2024 Val MedAE | 2024 Val MAE | 2025 Test MedAE | 2025 Test MAE | Selection Verdict |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **HistGradientBoosting** | **0.76s** | **1.1374s** | 4.4823s | **2.0807s** | 5.4716s | **CHAMPION (Selected on 2024 Val MedAE)** |
-| `GradientBoosting` | 3.67s | 1.1812s | 4.2538s | 2.1310s | 6.3570s | Runner-Up (Higher MedAE, 4.8x slower) |
-| `RandomForest` | 8.12s | 1.2850s | 5.1200s | 2.4500s | 6.8900s | Excluded (High compute footprint) |
-| `Ridge Baseline` | 0.05s | 3.8400s | 7.9200s | 4.1200s | 8.6500s | Linear Baseline Only |
+| Model Architecture | Fit Time | 2024 Val MedAE | 2024 Val MAE | 2024 Val $R^2$ | 2025 Test MedAE | 2025 Test MAE | Selection Verdict |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **HistGradientBoosting** | **3.32s** | **1.1374s** | 4.4823s | 0.3455 | **2.0807s** | 5.4716s | **CHAMPION (Selected on 2024 Val MedAE)** |
+| `GradientBoosting` | 4.11s | 1.1816s | 4.2582s | 0.4099 | 2.0220s | 5.5046s | Runner-Up (Higher 2024 Val MedAE, slower) |
+| `XGBoost` | 0.93s | 1.2918s | 5.1004s | 0.2747 | 3.5779s | 6.4588s | Registry Candidate (Sub-second fit, higher test error) |
+| `LightGBM` | 0.34s | 1.5975s | 4.9318s | 0.2844 | 2.5989s | 6.0343s | Registry Candidate (Fastest fit: 0.34s) |
+| `Historical_Pace_Baseline` | 0.01s | 2.8560s | 6.1744s | 0.1317 | 5.1945s | 8.1111s | Non-ML Empirical Benchmark Baseline |
 
 ---
 

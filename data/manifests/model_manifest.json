@@ -1,0 +1,40 @@
+{
+  "version": "2.2.0",
+  "description": "Cryptographic SHA-256 Checksum Manifest for F1 Strategy Model Artifacts",
+  "models": {
+    "lap_time_model.joblib": {
+      "sha256": "5bd5e9cb779a4d351b1aa473221ad4d2544f5b9a290310ad1cdbf9e167e86411",
+      "size_bytes": 720040
+    },
+    "lap_time_model_meta.json": {
+      "sha256": "4b37348c8d02c79918b6f72548b4b5a6c5b1348e93efc6b48913a132a5e483b9",
+      "size_bytes": 2250
+    },
+    "degradation_model.joblib": {
+      "sha256": "e34a481cdaec2df1d418a0a7f8a661b3f683dde8de7505932d6d527ad8d4c915",
+      "size_bytes": 1437
+    },
+    "degradation_model_meta.json": {
+      "sha256": "bf30ac25c88c6c69961609253dee786598b288be426415b96922519868c22d58",
+      "size_bytes": 7927
+    },
+    "pit_loss_model_meta.json": {
+      "sha256": "81d78134f5981016856a87c75060fa7c097e10142f845bd95be302b006840484",
+      "size_bytes": 1220
+    },
+    "model_registry.json": {
+      "sha256": "fadef4106280bfaea84e8041889d71105fdd7640c4b1764d11f2fd7d80d693d3",
+      "size_bytes": 6156
+    },
+    "evaluation_summary.json": {
+      "sha256": "e0b79ea3f004eb1600217e3ea99a083c5363263e0a274441606601756e9ad63c",
+      "size_bytes": 108343
+    }
+  },
+  "features": {
+    "categorical_mappings.json": {
+      "sha256": "38806959b3d3b0245cc7d723a118eb96c4faf6ff86dc90e51908a05f17ece518",
+      "size_bytes": 2702
+    }
+  }
+}

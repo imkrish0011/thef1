@@ -136,7 +136,7 @@ def main():
 
     # Step 6.5: Copy manifests
     logger.info(f"Copying manifest metadata -> {TARGET_MANIFESTS_DIR}")
-    manifest_files = ["download_manifest.json", "dataset_manifest.json"]
+    manifest_files = ["download_manifest.json", "dataset_manifest.json", "model_manifest.json"]
     for mf in manifest_files:
         src = MANIFESTS_SRC_DIR / mf
         dst = TARGET_MANIFESTS_DIR / mf
