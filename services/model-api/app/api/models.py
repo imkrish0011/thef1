@@ -49,10 +49,13 @@ def get_degradation_curve(
         circuit_id=circuit_id,
         track_temp=track_temp
     )
+    is_fitted = getattr(deg_model, "is_fitted", False)
     return {
         "compound": compound.upper(),
         "circuit_id": circuit_id,
         "track_temp": track_temp,
+        "is_offline_fallback": not is_fitted,
+        "provenance": "LIVE_APPSAIL_ML" if is_fitted else "PHYSICS_FALLBACK",
         "data_points": curve
     }
 

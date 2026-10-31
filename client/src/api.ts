@@ -287,7 +287,7 @@ export async function fetchModelsStatus(): Promise<{ models: ModelInfo[]; all_re
     const res = await fetch(`${getApiBase()}/models/status`);
     if (res.ok) {
       const data = await res.json();
-      data.provenance = 'LIVE_APPSAIL_ML';
+      data.provenance = data.provenance || (data.all_ready ? 'LIVE_APPSAIL_ML' : 'PARTIAL_OR_UNAVAILABLE');
       return data;
     }
     return fallback;
@@ -307,10 +307,20 @@ export async function fetchDegradationCurve(
       const res = await fetch(`${getApiBase()}/models/degradation-curve?compound=${compound}&circuit_id=${circuitId}&track_temp=${trackTemp}`);
       if (res.ok) {
         const data = await res.json();
+        const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
+          ? data.is_offline_fallback
+          : Boolean(
+              data.is_ml === false ||
+              data.prediction_source === 'PHYSICS_FALLBACK' ||
+              data.provenance === 'PHYSICS_FALLBACK' ||
+              data.provenance === 'DEMO_PHYSICS_FALLBACK'
+            );
         return (data.data_points || []).map((p: any) => ({
           ...p,
-          provenance: data.provenance || 'LIVE_APPSAIL_ML',
-          is_offline_fallback: false
+          provenance: p.provenance || data.provenance || (isOfflineFallback ? 'DEMO_PHYSICS_FALLBACK' : 'LIVE_APPSAIL_ML'),
+          is_offline_fallback: typeof p.is_offline_fallback === 'boolean'
+            ? p.is_offline_fallback
+            : isOfflineFallback
         }));
       }
     } catch (err) {
@@ -363,10 +373,26 @@ export async function simulateStrategy(params: {
       });
       if (res.ok) {
         const data = await res.json();
+        const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
+          ? data.is_offline_fallback
+          : Boolean(
+              data.is_ml_prediction === false ||
+              data.prediction_source === 'PHYSICS_FALLBACK' ||
+              data.provenance === 'PHYSICS_FALLBACK' ||
+              data.provenance === 'DEMO_PHYSICS_FALLBACK'
+            );
+        const enrichedStrategies = Array.isArray(data.strategies)
+          ? data.strategies.map((s: any) => ({
+              ...s,
+              is_offline_fallback: typeof s.is_offline_fallback === 'boolean' ? s.is_offline_fallback : isOfflineFallback,
+              is_ml_powered: typeof s.is_ml_powered === 'boolean' ? s.is_ml_powered : !isOfflineFallback,
+            }))
+          : data.strategies;
         return {
           ...data,
-          is_offline_fallback: false,
-          provenance: data.provenance || 'Zoho Catalyst AppSail ML Champion (HistGradientBoosting)'
+          strategies: enrichedStrategies,
+          is_offline_fallback: isOfflineFallback,
+          provenance: data.provenance || (isOfflineFallback ? 'PHYSICS_FALLBACK' : 'Zoho Catalyst AppSail ML Champion (HistGradientBoosting)')
         };
       }
     } catch (err) {
@@ -533,7 +559,17 @@ export async function simulateUndercut(params: {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const data = await res.json();
+        const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
+          ? data.is_offline_fallback
+          : Boolean(data.provenance === 'PHYSICS_FALLBACK' || data.provenance === 'DEMO_PHYSICS_FALLBACK');
+        return {
+          ...data,
+          is_offline_fallback: isOfflineFallback,
+          provenance: data.provenance || (isOfflineFallback ? 'DEMO_PHYSICS_FALLBACK' : 'LIVE_APPSAIL_ML')
+        };
+      }
     } catch (err) {
       // Local fallback
     }
@@ -570,7 +606,17 @@ export async function simulateSafetyCar(params: {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const data = await res.json();
+        const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
+          ? data.is_offline_fallback
+          : Boolean(data.provenance === 'PHYSICS_FALLBACK' || data.provenance === 'DEMO_PHYSICS_FALLBACK');
+        return {
+          ...data,
+          is_offline_fallback: isOfflineFallback,
+          provenance: data.provenance || (isOfflineFallback ? 'DEMO_PHYSICS_FALLBACK' : 'LIVE_APPSAIL_ML')
+        };
+      }
     } catch (err) {
       // Local fallback
     }
