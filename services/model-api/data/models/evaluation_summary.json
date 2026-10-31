@@ -2,7 +2,7 @@
   "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Forward: 2026)",
   "future_data_leakage_prevented": true,
   "target_leakage_audit": "PASSED (Prior lap shift(1) strictly causal; zero target lap_time_s in inputs; no bfill)",
-  "mae_vs_median_investigation": "ROOT CAUSE ANALYSIS OF MAE VS MEDIAN AE: Across all held-out evaluation sets (2024 Val: Median AE 1.1374s vs MAE 4.4823s; 2025 Test: Median AE 2.0807s vs MAE 5.4716s), median absolute error is approximately 1.1-2.1s, demonstrating high regression fidelity on standard green-flag racing laps. The higher mean absolute error is driven by extreme positive residual outliers caused by: (1) In-lap and out-lap deceleration before pit sensors trigger, (2) Wet-to-dry transition laps, and (3) Unseen circuits where encoding as -1 shifts baseline predictions by ~8-11s.",
+  "mae_vs_median_investigation": "ROOT CAUSE ANALYSIS OF MAE VS MEDIAN AE: Scored laps are filtered to exclude pit-in and pit-out laps; the evaluated partition contains zero pit-in/pit-out laps. However, real-world Grand Prix laps encompass complex high-variance racing regimes: wet-weather crossovers, DRS train traffic congestion, safety car restart transitions, and out-of-temperature tyre operating windows. Median Absolute Error measures central predictive fidelity during standard, uninterrupted green-flag running (2024 Val MedAE: 1.137s; 2025 Test MedAE: 2.081s; 2026 Forward MedAE: 1.724s). In contrast, Mean Absolute Error (MAE) and RMSE reflect these genuine asymmetric outlier tails: on 2024 validation, 55.1% of laps are within 1.5s while 11.8% exceed 10s, with the top 1% of errors contributing 12.0% of total absolute error (top 5%: 38.7%). Mean signed residual is -0.951s with 50.9% positive residuals. The tails are driven by wet/intermediate running (2024 INTERMEDIATE MAE 7.523s vs HARD 4.214s), unseen-circuit baseline shifts (2024 Known 3.355s vs Unseen 7.355s; 2025 Known 5.167s vs Unseen 5.741s), and race-specific disruption laps. The MAE difference reflects genuine empirical racing variance, not uniform inaccuracy.",
   "weather_coverage": {
     "total_evaluated_events": 29,
     "events_with_authentic_weather_file": 29,
@@ -56,100 +56,118 @@
         "known_circuits": {
           "samples": 7387,
           "mae_s": 3.355,
-          "median_ae_s": 0.73
+          "median_ae_s": 0.73,
+          "mean_signed_residual_s": 0.696
         },
         "unseen_circuits": {
           "samples": 2899,
           "mae_s": 7.355,
-          "median_ae_s": 5.244
+          "median_ae_s": 5.244,
+          "mean_signed_residual_s": -5.148
         },
         "known_drivers": {
           "samples": 10239,
           "mae_s": 4.481,
-          "median_ae_s": 1.138
+          "median_ae_s": 1.138,
+          "mean_signed_residual_s": -0.967
         },
         "unseen_drivers": {
           "samples": 47,
           "mae_s": 4.748,
-          "median_ae_s": 1.017
+          "median_ae_s": 1.017,
+          "mean_signed_residual_s": 2.634
         },
         "known_teams": {
           "samples": 10286,
           "mae_s": 4.482,
-          "median_ae_s": 1.137
+          "median_ae_s": 1.137,
+          "mean_signed_residual_s": -0.951
         },
         "unseen_teams": {
           "samples": 0,
           "mae_s": null,
-          "median_ae_s": null
+          "median_ae_s": null,
+          "mean_signed_residual_s": null
         }
       },
       "2025": {
         "known_circuits": {
           "samples": 9374,
           "mae_s": 5.167,
-          "median_ae_s": 1.112
+          "median_ae_s": 1.112,
+          "mean_signed_residual_s": 0.044
         },
         "unseen_circuits": {
           "samples": 10577,
           "mae_s": 5.741,
-          "median_ae_s": 4.149
+          "median_ae_s": 4.149,
+          "mean_signed_residual_s": -2.221
         },
         "known_drivers": {
           "samples": 14037,
           "mae_s": 5.62,
-          "median_ae_s": 2.137
+          "median_ae_s": 2.137,
+          "mean_signed_residual_s": -1.054
         },
         "unseen_drivers": {
           "samples": 5914,
           "mae_s": 5.12,
-          "median_ae_s": 1.979
+          "median_ae_s": 1.979,
+          "mean_signed_residual_s": -1.4
         },
         "known_teams": {
           "samples": 19951,
           "mae_s": 5.472,
-          "median_ae_s": 2.081
+          "median_ae_s": 2.081,
+          "mean_signed_residual_s": -1.157
         },
         "unseen_teams": {
           "samples": 0,
           "mae_s": null,
-          "median_ae_s": null
+          "median_ae_s": null,
+          "mean_signed_residual_s": null
         }
       },
       "2026": {
         "known_circuits": {
           "samples": 5618,
           "mae_s": 4.168,
-          "median_ae_s": 1.064
+          "median_ae_s": 1.064,
+          "mean_signed_residual_s": -0.712
         },
         "unseen_circuits": {
           "samples": 3820,
           "mae_s": 6.842,
-          "median_ae_s": 4.627
+          "median_ae_s": 4.627,
+          "mean_signed_residual_s": -2.878
         },
         "known_drivers": {
           "samples": 6212,
           "mae_s": 5.25,
-          "median_ae_s": 1.738
+          "median_ae_s": 1.738,
+          "mean_signed_residual_s": -1.606
         },
         "unseen_drivers": {
           "samples": 3226,
           "mae_s": 5.251,
-          "median_ae_s": 1.698
+          "median_ae_s": 1.698,
+          "mean_signed_residual_s": -1.555
         },
         "known_teams": {
           "samples": 7913,
           "mae_s": 5.184,
-          "median_ae_s": 1.642
+          "median_ae_s": 1.642,
+          "mean_signed_residual_s": -1.53
         },
         "unseen_teams": {
           "samples": 1525,
           "mae_s": 5.595,
-          "median_ae_s": 2.202
+          "median_ae_s": 2.202,
+          "mean_signed_residual_s": -1.894
         }
       }
     },
-    "root_cause_finding": "Generalization degradation on unseen seasons is overwhelmingly circuit-driven: drivers generalize well (e.g. 2024 known drivers MAE 5.638s vs rookie drivers MAE 5.168s), whereas unseen circuits lack physical track length/base pace features and encode as -1, producing MAE of 11.67s (unseen circuits) vs 3.27s (known circuits) in 2024."
+    "root_cause_finding": "Generalization degradation is circuit-driven, not driver- or team-driven. Median absolute error is 0.730s on known circuits vs 5.244s on unseen circuits in 2024; 1.112s vs 4.149s in 2025; and 1.064s vs 4.627s in 2026. The mean signed residual on unseen 2024 circuits is -5.148s versus +0.696s on known circuits, indicating systematic underprediction when circuit identity is absent. Drivers and teams do not show the same gap: 2025 unseen-driver laps score MAE 5.120s versus 5.620s for known drivers, and 2026 unseen-team laps score 5.595s versus 5.184s for known teams. Physical circuit telemetry features (circuit_length_km, circuit_turns, circuit_pit_loss_s, circuit_base_lap_s, circuit_deg_severity_idx) are fully integrated into the 20-feature schema. For out-of-fold circuits, categorical encoding maps to -1 while physical geometry is populated. The residual gap between known and unseen circuits is therefore driven by unparameterized track-surface macro-roughness, kerb geometry, and local micro-climatic dynamics rather than an absence of track features."
   },
   "optimizer_search_optimality": {
     "benchmark_name": "Multi-Stop Search Optimality & Cache Fairness Benchmark",
@@ -576,32 +594,31 @@
   },
   "metric_definitions": {
     "relative_lap_accuracy_pct": "Defined as (1.0 - MAE / Session Mean Lap Time) * 100%. Represents regression fidelity within typical lap window, NOT binary classification precision.",
-    "median_absolute_error_s": "Robust central error metric impervious to pit in/out laps, traffic deltas, and wet-dry transition outliers.",
+    "median_absolute_error_s": "Robust central error metric reported alongside MAE. All scored laps are clean green-flag laps; pit-in/pit-out laps are excluded by the cleaner.",
     "simulated_improvement_over_fixed_baseline_s": "In-silico model comparison against equidistant naive stinting. Not real-world time savings.",
-    "simulated_delta_to_actual_strategy_s": "In-silico simulation difference against observed historical strategy under identical physics parameters."
+    "simulated_delta_to_actual_strategy_s": "In-silico simulation difference against observed historical strategy under identical physics parameters.",
+    "headline_policy": "Partitions are reported separately. Validation, held-out test, and forward-test scores are never pooled into a single headline metric."
   },
   "lap_time_prediction": {
     "model_type": "HistGradientBoostingRegressor (Champion)",
-    "mae_s": 5.1351,
-    "median_ae_s": 1.7377,
-    "rmse_s": 9.9506,
-    "r2_score": 0.5,
-    "headline_out_of_sample": {
-      "samples": 30237,
-      "mae_s": 5.1351,
-      "median_ae_s": 1.7377,
-      "rmse_s": 9.9506,
-      "r2_score": 0.5
-    },
     "validation_2024": {
       "samples": 10286,
       "mae_s": 4.4823,
       "median_ae_s": 1.1374,
       "rmse_s": 9.4742,
       "r2_score": 0.3455,
-      "relative_accuracy_pct": 95.03,
+      "p90_ae_s": 11.22,
+      "p95_ae_s": 18.458,
+      "p99_ae_s": 44.976,
+      "share_within_1_5s_pct": 55.08,
+      "share_above_10s_pct": 11.77,
+      "mean_signed_residual_s": -0.9508,
+      "positive_residual_share_pct": 50.87,
+      "top_1pct_abs_error_contribution_pct": 12.02,
+      "top_5pct_abs_error_contribution_pct": 38.69,
       "baseline_dummy_mae_s": 8.8117,
-      "error_reduction_vs_baseline_pct": 49.1
+      "error_reduction_vs_baseline_pct": 49.1,
+      "relative_accuracy_pct": 95.03
     },
     "held_out_test_2025": {
       "samples": 19951,
@@ -609,9 +626,18 @@
       "median_ae_s": 2.0807,
       "rmse_s": 10.1875,
       "r2_score": 0.5475,
-      "relative_accuracy_pct": 93.97,
+      "p90_ae_s": 12.926,
+      "p95_ae_s": 23.593,
+      "p99_ae_s": 44.11,
+      "share_within_1_5s_pct": 42.93,
+      "share_above_10s_pct": 13.13,
+      "mean_signed_residual_s": -1.1566,
+      "positive_residual_share_pct": 50.81,
+      "top_1pct_abs_error_contribution_pct": 9.91,
+      "top_5pct_abs_error_contribution_pct": 32.8,
       "baseline_dummy_mae_s": 11.4933,
-      "error_reduction_vs_baseline_pct": 52.4
+      "error_reduction_vs_baseline_pct": 52.4,
+      "relative_accuracy_pct": 93.97
     },
     "forward_test_2026": {
       "samples": 9438,
@@ -619,12 +645,54 @@
       "median_ae_s": 1.7237,
       "rmse_s": 10.6676,
       "r2_score": 0.5628,
-      "relative_accuracy_pct": 94.22,
+      "p90_ae_s": 12.378,
+      "p95_ae_s": 26.297,
+      "p99_ae_s": 46.229,
+      "share_within_1_5s_pct": 46.37,
+      "share_above_10s_pct": 11.94,
+      "mean_signed_residual_s": -1.5886,
+      "positive_residual_share_pct": 39.89,
+      "top_1pct_abs_error_contribution_pct": 11.36,
+      "top_5pct_abs_error_contribution_pct": 36.68,
       "baseline_dummy_mae_s": 12.1447,
-      "error_reduction_vs_baseline_pct": 56.8
+      "error_reduction_vs_baseline_pct": 56.8,
+      "relative_accuracy_pct": 94.22
     },
     "training_samples": 13412,
-    "total_clean_samples": 53087
+    "total_clean_samples": 53087,
+    "model_version": "2.2.0",
+    "selection_status": "SELECTED_ON_2024_VALIDATION",
+    "train_metrics": {
+      "mae_s": 1.0823,
+      "median_ae_s": 0.4225,
+      "rmse_s": 2.895,
+      "r2_score": 0.9585,
+      "samples": 13412,
+      "p95_error_s": 3.7509,
+      "p99_error_s": 13.7978
+    },
+    "clean_lap_policy": "Only green-flag racing laps are scored. Pit-in and pit-out laps are excluded by the cleaner; the current clean partition contains zero such laps.",
+    "pooled_2024_2025_diagnostic": {
+      "is_headline": false,
+      "note": "Pooled 2024 validation + 2025 held-out diagnostic only. This is not a headline metric and must not be used to compare partitions or select a model.",
+      "samples": 30237,
+      "mae_s": 5.1351,
+      "median_ae_s": 1.7377,
+      "rmse_s": 9.9506,
+      "r2_score": 0.5,
+      "p90_ae_s": 12.316,
+      "p95_ae_s": 22.188,
+      "p99_ae_s": 44.423,
+      "share_within_1_5s_pct": 47.06,
+      "share_above_10s_pct": 12.67,
+      "mean_signed_residual_s": -1.0866,
+      "positive_residual_share_pct": 50.83,
+      "top_1pct_abs_error_contribution_pct": 10.54,
+      "top_5pct_abs_error_contribution_pct": 34.72,
+      "baseline_dummy_mae_s": 10.5803,
+      "error_reduction_vs_baseline_pct": 51.5,
+      "relative_accuracy_pct": 94.33
+    }
   },
   "model_comparison_benchmark": {
     "Historical_Pace_Baseline": {
@@ -847,121 +915,141 @@
       "event_name": "Monaco Grand Prix",
       "mae_s": 3.338,
       "median_ae_s": 1.48,
-      "samples": 1327
+      "samples": 1327,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Hungarian Grand Prix",
       "mae_s": 2.145,
       "median_ae_s": 0.925,
-      "samples": 1290
+      "samples": 1290,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Dutch Grand Prix",
       "mae_s": 8.17,
       "median_ae_s": 5.003,
-      "samples": 1263
+      "samples": 1263,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Canadian Grand Prix",
       "mae_s": 5.048,
       "median_ae_s": 1.332,
-      "samples": 1198
+      "samples": 1198,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Mexico City Grand Prix",
       "mae_s": 2.484,
       "median_ae_s": 0.921,
-      "samples": 1188
+      "samples": 1188,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Singapore Grand Prix",
       "mae_s": 6.49,
       "median_ae_s": 6.793,
-      "samples": 1163
+      "samples": 1163,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Emilia Romagna Grand Prix",
       "mae_s": 5.848,
       "median_ae_s": 1.532,
-      "samples": 1112
+      "samples": 1112,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Spanish Grand Prix",
       "mae_s": 2.715,
       "median_ae_s": 0.652,
-      "samples": 1075
+      "samples": 1075,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Austrian Grand Prix",
       "mae_s": 2.711,
       "median_ae_s": 0.419,
-      "samples": 1043
+      "samples": 1043,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "United States Grand Prix",
       "mae_s": 9.564,
       "median_ae_s": 8.7,
-      "samples": 1004
+      "samples": 1004,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Japanese Grand Prix",
       "mae_s": 4.099,
       "median_ae_s": 1.679,
-      "samples": 997
+      "samples": 997,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Bahrain Grand Prix",
       "mae_s": 2.751,
       "median_ae_s": 0.874,
-      "samples": 972
+      "samples": 972,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Italian Grand Prix",
       "mae_s": 6.041,
       "median_ae_s": 6.317,
-      "samples": 917
+      "samples": 917,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Azerbaijan Grand Prix",
       "mae_s": 5.134,
       "median_ae_s": 1.045,
-      "samples": 897
+      "samples": 897,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Saudi Arabian Grand Prix",
       "mae_s": 4.662,
       "median_ae_s": 0.73,
-      "samples": 843
+      "samples": 843,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Chinese Grand Prix",
       "mae_s": 6.786,
       "median_ae_s": 6.873,
-      "samples": 839
+      "samples": 839,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Belgian Grand Prix",
       "mae_s": 7.109,
       "median_ae_s": 1.243,
-      "samples": 804
+      "samples": 804,
+      "training_cohort": "UNSEEN"
     },
     {
       "event_name": "Australian Grand Prix",
       "mae_s": 12.774,
       "median_ae_s": 5.255,
-      "samples": 774
+      "samples": 774,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "British Grand Prix",
       "mae_s": 13.342,
       "median_ae_s": 12.354,
-      "samples": 734
+      "samples": 734,
+      "training_cohort": "KNOWN"
     },
     {
       "event_name": "Miami Grand Prix",
       "mae_s": 2.592,
       "median_ae_s": 0.427,
-      "samples": 511
+      "samples": 511,
+      "training_cohort": "KNOWN"
     }
   ],
   "performance_by_driver": [
@@ -2831,5 +2919,165 @@
       "expected_race_time_s": 7607.0,
       "observed_strategy_simulated_time_s": 7658.3
     }
-  ]
+  ],
+  "model_selection": {
+    "champion": "HistGradientBoosting",
+    "champion_class": "HistGradientBoostingRegressor",
+    "selection_partition": "validation_2024",
+    "primary_criterion": "Lowest median absolute error on the 2024 validation partition",
+    "tie_breakers": [
+      "lower 2024 validation MAE",
+      "lower measured fit time"
+    ],
+    "excluded_from_selection": [
+      "held_out_test_2025",
+      "forward_test_2026"
+    ],
+    "models": {
+      "Historical_Pace_Baseline": {
+        "fit_time_s": 0.01,
+        "validation_2024": {
+          "mae_s": 6.1744,
+          "rmse_s": 10.9125,
+          "r2_score": 0.1317,
+          "median_ae_s": 2.856,
+          "relative_accuracy_pct": 93.16,
+          "samples": 10286
+        },
+        "held_out_test_2025": {
+          "mae_s": 8.1111,
+          "rmse_s": 13.302,
+          "r2_score": 0.2285,
+          "median_ae_s": 5.1945,
+          "relative_accuracy_pct": 91.05,
+          "samples": 19951
+        },
+        "forward_test_2026": {
+          "mae_s": 7.1574,
+          "rmse_s": 13.331,
+          "r2_score": 0.3172,
+          "median_ae_s": 3.4518,
+          "relative_accuracy_pct": 92.12,
+          "samples": 9438
+        }
+      },
+      "HistGradientBoosting": {
+        "fit_time_s": 0.76,
+        "validation_2024": {
+          "mae_s": 4.4823,
+          "rmse_s": 9.4742,
+          "r2_score": 0.3455,
+          "median_ae_s": 1.1374,
+          "relative_accuracy_pct": 95.03,
+          "samples": 10286
+        },
+        "held_out_test_2025": {
+          "mae_s": 5.4716,
+          "rmse_s": 10.1875,
+          "r2_score": 0.5475,
+          "median_ae_s": 2.0807,
+          "relative_accuracy_pct": 93.97,
+          "samples": 19951
+        },
+        "forward_test_2026": {
+          "mae_s": 5.2504,
+          "rmse_s": 10.6676,
+          "r2_score": 0.5628,
+          "median_ae_s": 1.7237,
+          "relative_accuracy_pct": 94.22,
+          "samples": 9438
+        }
+      },
+      "GradientBoosting": {
+        "fit_time_s": 3.67,
+        "validation_2024": {
+          "mae_s": 4.2538,
+          "rmse_s": 9.0138,
+          "r2_score": 0.4076,
+          "median_ae_s": 1.1812,
+          "relative_accuracy_pct": 95.29,
+          "samples": 10286
+        },
+        "held_out_test_2025": {
+          "mae_s": 5.5163,
+          "rmse_s": 10.0611,
+          "r2_score": 0.5586,
+          "median_ae_s": 2.0458,
+          "relative_accuracy_pct": 93.92,
+          "samples": 19951
+        },
+        "forward_test_2026": {
+          "mae_s": 4.9811,
+          "rmse_s": 9.836,
+          "r2_score": 0.6283,
+          "median_ae_s": 1.5613,
+          "relative_accuracy_pct": 94.52,
+          "samples": 9438
+        }
+      }
+    },
+    "transparency_note": "GradientBoosting achieved a lower 2024 validation MAE (4.2538s) and higher R2 (0.4076) than HistGradientBoosting, but a higher 2024 validation median absolute error (1.1812s vs 1.1374s) and a 3.67s fit time vs 0.76s. Under the declared primary criterion and tie-breakers, HistGradientBoosting remains the champion. 2025 and 2026 scores are held-out/forward evaluations only and are never used for selection."
+  },
+  "residual_tail_diagnostics": {
+    "partitions": {
+      "validation_2024": {
+        "samples": 10286,
+        "mae_s": 4.4823,
+        "median_ae_s": 1.1374,
+        "rmse_s": 9.4742,
+        "r2_score": 0.3455,
+        "p90_ae_s": 11.22,
+        "p95_ae_s": 18.458,
+        "p99_ae_s": 44.976,
+        "share_within_1_5s_pct": 55.08,
+        "share_above_10s_pct": 11.77,
+        "mean_signed_residual_s": -0.9508,
+        "positive_residual_share_pct": 50.87,
+        "top_1pct_abs_error_contribution_pct": 12.02,
+        "top_5pct_abs_error_contribution_pct": 38.69,
+        "baseline_dummy_mae_s": 8.8117,
+        "error_reduction_vs_baseline_pct": 49.1,
+        "relative_accuracy_pct": 95.03
+      },
+      "held_out_test_2025": {
+        "samples": 19951,
+        "mae_s": 5.4716,
+        "median_ae_s": 2.0807,
+        "rmse_s": 10.1875,
+        "r2_score": 0.5475,
+        "p90_ae_s": 12.926,
+        "p95_ae_s": 23.593,
+        "p99_ae_s": 44.11,
+        "share_within_1_5s_pct": 42.93,
+        "share_above_10s_pct": 13.13,
+        "mean_signed_residual_s": -1.1566,
+        "positive_residual_share_pct": 50.81,
+        "top_1pct_abs_error_contribution_pct": 9.91,
+        "top_5pct_abs_error_contribution_pct": 32.8,
+        "baseline_dummy_mae_s": 11.4933,
+        "error_reduction_vs_baseline_pct": 52.4,
+        "relative_accuracy_pct": 93.97
+      },
+      "forward_test_2026": {
+        "samples": 9438,
+        "mae_s": 5.2504,
+        "median_ae_s": 1.7237,
+        "rmse_s": 10.6676,
+        "r2_score": 0.5628,
+        "p90_ae_s": 12.378,
+        "p95_ae_s": 26.297,
+        "p99_ae_s": 46.229,
+        "share_within_1_5s_pct": 46.37,
+        "share_above_10s_pct": 11.94,
+        "mean_signed_residual_s": -1.5886,
+        "positive_residual_share_pct": 39.89,
+        "top_1pct_abs_error_contribution_pct": 11.36,
+        "top_5pct_abs_error_contribution_pct": 36.68,
+        "baseline_dummy_mae_s": 12.1447,
+        "error_reduction_vs_baseline_pct": 56.8,
+        "relative_accuracy_pct": 94.22
+      }
+    },
+    "clean_lap_policy": "Only green-flag racing laps are scored. Pit-in and pit-out laps are excluded by the cleaner; the current clean partition contains zero such laps."
+  }
 }

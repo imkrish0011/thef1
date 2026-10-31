@@ -25,12 +25,13 @@ def _load_summary() -> Dict[str, Any]:
         "status": "UNAVAILABLE",
         "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Fwd: 2026)",
         "message": "Evaluation summary metrics unavailable. Generate via scripts/generate_evaluation_summary.py",
-        "future_data_leakage_prevented": True,
-        "target_leakage_audit": "PASSED (Strict causal shift(1); zero target in features)",
+        "future_data_leakage_prevented": None,
+        "target_leakage_audit": "UNAVAILABLE",
         "lap_time_prediction": {"status": "UNAVAILABLE"},
         "tyre_degradation_model": {"status": "UNAVAILABLE"},
         "pit_loss_accuracy": {"status": "UNAVAILABLE"},
         "strategy_backtest_alignment": {"status": "UNAVAILABLE"},
+        "model_selection": {"status": "UNAVAILABLE"},
         "performance_by_compound": [],
         "performance_by_circuit": [],
         "performance_by_driver": [],
@@ -44,8 +45,8 @@ def get_evaluation_metrics():
     summary = _load_summary()
     return {
         "validation_strategy": summary.get("validation_strategy"),
-        "future_data_leakage_prevented": summary.get("future_data_leakage_prevented", True),
-        "target_leakage_audit": summary.get("target_leakage_audit", "PASSED"),
+        "future_data_leakage_prevented": summary.get("future_data_leakage_prevented"),
+        "target_leakage_audit": summary.get("target_leakage_audit"),
         "metric_definitions": summary.get("metric_definitions", {}),
         "lap_time_prediction": summary.get("lap_time_prediction", {}),
         "tyre_degradation_model": summary.get("tyre_degradation_model", {}),
@@ -55,7 +56,9 @@ def get_evaluation_metrics():
         "performance_by_circuit": summary.get("performance_by_circuit", []),
         "performance_by_driver": summary.get("performance_by_driver", []),
         "generalization_analysis": summary.get("generalization_analysis", {}),
-        "mae_vs_median_investigation": summary.get("mae_vs_median_investigation", "")
+        "mae_vs_median_investigation": summary.get("mae_vs_median_investigation", ""),
+        "model_selection": summary.get("model_selection", {}),
+        "residual_tail_diagnostics": summary.get("residual_tail_diagnostics", {})
     }
 
 @router.get("/evaluation/benchmark")

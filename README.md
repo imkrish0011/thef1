@@ -12,9 +12,11 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by
    - Green-flag lap pace predictor incorporating vehicle fuel burn weight loss (~1.75 kg/lap, ~0.033 s/kg penalty), compound deltas, technical regulation era, track temperature, and circuit characteristics.
    - Strictly causal feature engineering (`shift(1)` on prior laps; zero future or target leakage). Categorical mappings are fit exclusively on training data (2021–2023).
    - Validated across strict event-grouped chronological splits:
-     - 2024 Validation: $\text{MAE} = 5.636\text{s}$, $\text{Median AE} = 1.180\text{s}$, $R^2 = 0.104$
-     - 2025 Held-Out Final Test: $\text{MAE} = 6.357\text{s}$, $\text{Median AE} = 2.131\text{s}$, $R^2 = 0.465$
-     - 2026 Forward Test: $\text{MAE} = 6.326\text{s}$, $\text{Median AE} = 1.878\text{s}$, $R^2 = 0.481$
+     - Train (2021–2023): $\text{MAE} = 1.0823\text{s}$, $\text{Median AE} = 0.4225\text{s}$, $R^2 = 0.9585$ (13,412 clean laps)
+     - Validation (2024): $\text{MAE} = 4.4823\text{s}$, $\text{Median AE} = 1.1374\text{s}$, $R^2 = 0.3455$ (10,286 clean laps)
+     - Held-Out Test (2025): $\text{MAE} = 5.4716\text{s}$, $\text{Median AE} = 2.0807\text{s}$, $R^2 = 0.5475$ (19,951 clean laps)
+     - Forward Test (2026): $\text{MAE} = 5.2504\text{s}$, $\text{Median AE} = 1.7237\text{s}$, $R^2 = 0.5628$ (9,438 clean laps)
+   - Champion selection is decided exclusively on the 2024 validation partition (lowest median absolute error: 1.1374s vs 1.1812s; tie-breaks: lower MAE, then fit time 0.76s vs 3.67s). The 2025 held-out test and 2026 forward test scores are untouched out-of-sample evaluations and are never used for selection or hyperparameter tuning.
 
 2. **Model B (Non-Linear Tyre Degradation Dynamics)**:
    - Empirical Bayes hierarchical shrinkage model calibrated on 1,723 authentic race stints with Pirelli physical priors.
@@ -28,7 +30,7 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Recharts**, backed by
 
 4. **Model D (Race Strategy Optimizer & Tactical Labs)**:
    - Combinatorial race simulator dynamically evaluating 1-stop, 2-stop, and 3-stop candidate plans.
-   - Strictly enforces FIA Sporting Regulations (minimum 2 distinct slick compounds in dry races; invalid strategies discarded).
+   - Models the FIA Art. 30.5(m) two-compound rule (Monaco excepted; wet/intermediate-tyre exemptions apply) and discards invalid simulated strategies. This is an independent simulation of the rule, not an FIA compliance certification.
    - **Undercut & Overcut Tactical Simulator**: Evaluates out-lap tyre warmup, degraded tyre delta, and overtake probability.
    - **Safety Car Scenario Lab**: Real-time evaluation of opportunistic pit stops under sudden race neutralization.
 

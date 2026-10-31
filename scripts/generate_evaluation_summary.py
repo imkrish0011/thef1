@@ -25,47 +25,27 @@ PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 MODELS_DIR = ROOT_DIR / "data" / "models"
 
 from ml.src.f1_strategy.config import CIRCUIT_DATABASE
-from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS, normalize_team_name
+from ml.src.f1_strategy.features.builder import FeatureBuilder, FEATURE_COLUMNS
 from ml.src.f1_strategy.simulation.engine import RaceSimulator, StintPlan
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
+try:
+    from scripts.refresh_evaluation_diagnostics import (
+        build_generalization_analysis,
+        build_mae_investigation,
+        build_model_selection,
+        evaluate_partition,
+    )
+except ImportError:
+    from refresh_evaluation_diagnostics import (
+        build_generalization_analysis,
+        build_mae_investigation,
+        build_model_selection,
+        evaluate_partition,
+    )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
-
-
-def evaluate_partition(model, fb, df_partition: pd.DataFrame) -> Dict[str, Any]:
-    """Calculate regression metrics on a specific chronological partition."""
-    if df_partition.empty:
-        return {"status": "UNAVAILABLE"}
-
-    X, y = fb.prepare_dataset(df_partition)
-    preds = model.predict(X[FEATURE_COLUMNS])
-    residuals = preds - y
-    abs_res = np.abs(residuals)
-
-    mae = float(np.mean(abs_res))
-    median_ae = float(np.median(abs_res))
-    rmse = float(np.sqrt(np.mean(residuals ** 2)))
-    ss_res = float(np.sum(residuals ** 2))
-    ss_tot = float(np.sum((y - np.mean(y)) ** 2))
-    r2 = float(1.0 - (ss_res / ss_tot)) if ss_tot > 0 else 0.0
-
-    # Baseline dummy (mean prediction)
-    baseline_mae = float(np.mean(np.abs(y - np.mean(y))))
-    improvement_pct = round((1.0 - (mae / max(1e-3, baseline_mae))) * 100.0, 1)
-    relative_accuracy = round((1.0 - (mae / float(np.mean(y)))) * 100.0, 2)
-
-    return {
-        "samples": int(len(df_partition)),
-        "mae_s": round(mae, 4),
-        "median_ae_s": round(median_ae, 4),
-        "rmse_s": round(rmse, 4),
-        "r2_score": round(r2, 4),
-        "relative_accuracy_pct": relative_accuracy,
-        "baseline_dummy_mae_s": round(baseline_mae, 4),
-        "error_reduction_vs_baseline_pct": improvement_pct
-    }
 
 
 def compute_sequence_similarity(seq1: list, seq2: list) -> float:
@@ -245,6 +225,9 @@ def main():
                 "samples": int(len(grp))
             })
     by_circuit.sort(key=lambda x: x["samples"], reverse=True)
+    known_circuits = set(fb.mappings.get("circuit", {}).keys())
+    for item in by_circuit:
+        item["training_cohort"] = "KNOWN" if item["event_name"] in known_circuits else "UNSEEN"
 
     # 5. Breakdown by Driver (Top drivers)
     by_driver = []
@@ -732,93 +715,9 @@ def main():
     }
 
     # 9. Generalization Analysis & Unknown Category Encoding Rates
-    known_drivers = set(fb.mappings.get("driver", {}).keys())
-    known_teams = set(fb.mappings.get("team", {}).keys())
-    known_circuits = set(fb.mappings.get("circuit", {}).keys())
-
-    unknown_rates_by_season = {}
-    known_vs_unseen_errors = {}
-    for s_eval in [2024, 2025, 2026]:
-        sub_s = clean_laps[clean_laps["season"] == s_eval].copy()
-        if len(sub_s) > 0:
-            X_s, y_s = fb.prepare_dataset(sub_s)
-            eval_aligned = sub_s.loc[X_s.index].copy()
-
-            # Canonicalize team names using season-aware normalization
-            eval_aligned["canonical_team"] = eval_aligned.apply(
-                lambda r: normalize_team_name(r.get("team"), r.get("driver"), r.get("season")),
-                axis=1
-            )
-
-            total_laps_s = len(eval_aligned)
-            known_c_mask = eval_aligned["event_name"].isin(known_circuits)
-            known_d_mask = eval_aligned["driver"].isin(known_drivers)
-            known_t_mask = eval_aligned["canonical_team"].isin(known_teams)
-
-            drv_unseen = int((~known_d_mask).sum())
-            tm_unseen = int((~known_t_mask).sum())
-            crct_unseen = int((~known_c_mask).sum())
-
-            unknown_rates_by_season[str(s_eval)] = {
-                "total_laps": total_laps_s,
-                "driver_unseen_count": drv_unseen,
-                "driver_unseen_rate_pct": round(drv_unseen / total_laps_s * 100.0, 2),
-                "team_unseen_count": tm_unseen,
-                "team_unseen_rate_pct": round(tm_unseen / total_laps_s * 100.0, 2),
-                "circuit_unseen_count": crct_unseen,
-                "circuit_unseen_rate_pct": round(crct_unseen / total_laps_s * 100.0, 2),
-                "regulation_era": "ground_effect_18in" if s_eval < 2026 else "active_aero_2026",
-                "regulation_era_unseen": (s_eval >= 2026)
-            }
-
-            preds_s = lap_model.predict(X_s[FEATURE_COLUMNS])
-            abs_err_s = np.abs(preds_s - y_s)
-            eval_aligned["abs_err"] = abs_err_s
-
-            known_vs_unseen_errors[str(s_eval)] = {
-                "known_circuits": {
-                    "samples": int(known_c_mask.sum()),
-                    "mae_s": round(float(eval_aligned[known_c_mask]["abs_err"].mean()), 3) if known_c_mask.any() else None,
-                    "median_ae_s": round(float(eval_aligned[known_c_mask]["abs_err"].median()), 3) if known_c_mask.any() else None
-                },
-                "unseen_circuits": {
-                    "samples": int((~known_c_mask).sum()),
-                    "mae_s": round(float(eval_aligned[~known_c_mask]["abs_err"].mean()), 3) if (~known_c_mask).any() else None,
-                    "median_ae_s": round(float(eval_aligned[~known_c_mask]["abs_err"].median()), 3) if (~known_c_mask).any() else None
-                },
-                "known_drivers": {
-                    "samples": int(known_d_mask.sum()),
-                    "mae_s": round(float(eval_aligned[known_d_mask]["abs_err"].mean()), 3) if known_d_mask.any() else None,
-                    "median_ae_s": round(float(eval_aligned[known_d_mask]["abs_err"].median()), 3) if known_d_mask.any() else None
-                },
-                "unseen_drivers": {
-                    "samples": int((~known_d_mask).sum()),
-                    "mae_s": round(float(eval_aligned[~known_d_mask]["abs_err"].mean()), 3) if (~known_d_mask).any() else None,
-                    "median_ae_s": round(float(eval_aligned[~known_d_mask]["abs_err"].median()), 3) if (~known_d_mask).any() else None
-                },
-                "known_teams": {
-                    "samples": int(known_t_mask.sum()),
-                    "mae_s": round(float(eval_aligned[known_t_mask]["abs_err"].mean()), 3) if known_t_mask.any() else None,
-                    "median_ae_s": round(float(eval_aligned[known_t_mask]["abs_err"].median()), 3) if known_t_mask.any() else None
-                },
-                "unseen_teams": {
-                    "samples": int((~known_t_mask).sum()),
-                    "mae_s": round(float(eval_aligned[~known_t_mask]["abs_err"].mean()), 3) if (~known_t_mask).any() else None,
-                    "median_ae_s": round(float(eval_aligned[~known_t_mask]["abs_err"].median()), 3) if (~known_t_mask).any() else None
-                }
-            }
-
-    generalization_analysis = {
-        "analysis_name": "Generalization Gap & Unknown Category Encoding Audit",
-        "unknown_category_rates_by_season": unknown_rates_by_season,
-        "performance_by_known_vs_unseen_categories": known_vs_unseen_errors,
-        "root_cause_finding": (
-            "Generalization degradation on unseen seasons is overwhelmingly circuit-driven: "
-            "drivers generalize well (e.g. 2024 known drivers MAE 5.638s vs rookie drivers MAE 5.168s), "
-            "whereas unseen circuits lack physical track length/base pace features and encode as -1, "
-            "producing MAE of 11.67s (unseen circuits) vs 3.27s (known circuits) in 2024."
-        )
-    }
+    generalization_analysis, known_vs_unseen_errors = build_generalization_analysis(
+        lap_model, fb, clean_laps
+    )
 
     # Weather coverage statistics across all evaluated races
     weather_coverage = {
@@ -833,16 +732,15 @@ def main():
         "weather_data_nature": "Pre-race single snapshot per event (time_s: 0). Not full-race lap-aligned weather telemetry."
     }
 
-    mae_investigation = (
-        f"ROOT CAUSE ANALYSIS OF MAE VS MEDIAN AE: "
-        f"Across all held-out evaluation sets (2024 Val: Median AE {val_2024_metrics.get('median_ae_s')}s vs MAE {val_2024_metrics.get('mae_s')}s; "
-        f"2025 Test: Median AE {test_2025_metrics.get('median_ae_s')}s vs MAE {test_2025_metrics.get('mae_s')}s), "
-        f"median absolute error is approximately 1.1-2.1s, demonstrating high regression fidelity on standard green-flag racing laps. "
-        f"The higher mean absolute error is driven by extreme positive residual outliers caused by: "
-        f"(1) In-lap and out-lap deceleration before pit sensors trigger, "
-        f"(2) Wet-to-dry transition laps, and "
-        f"(3) Unseen circuits where encoding as -1 shifts baseline predictions by ~8-11s."
+    mae_investigation = build_mae_investigation(
+        {
+            "validation_2024": val_2024_metrics,
+            "held_out_test_2025": test_2025_metrics,
+            "forward_test_2026": fwd_2026_metrics,
+        },
+        known_vs_unseen_errors,
     )
+    model_selection = build_model_selection(benchmark_meta)
 
     optimizer_bench_file = MODELS_DIR / "optimizer_optimality_benchmark.json"
     optimizer_bench_data = {}
@@ -863,29 +761,39 @@ def main():
         "optimizer_search_optimality": optimizer_bench_data,
         "metric_definitions": {
             "relative_lap_accuracy_pct": "Defined as (1.0 - MAE / Session Mean Lap Time) * 100%. Represents regression fidelity within typical lap window, NOT binary classification precision.",
-            "median_absolute_error_s": "Robust central error metric impervious to pit in/out laps, traffic deltas, and wet-dry transition outliers.",
+            "median_absolute_error_s": "Robust central error metric reported alongside MAE. All scored laps are clean green-flag laps; pit-in/pit-out laps are excluded by the cleaner.",
+            "headline_policy": "Partitions are reported separately. Validation, held-out test, and forward-test scores are never pooled into a single headline metric.",
             "simulated_improvement_over_fixed_baseline_s": "In-silico model comparison against equidistant naive stinting. Not real-world time savings.",
             "simulated_delta_to_actual_strategy_s": "In-silico simulation difference against observed historical strategy under identical physics parameters."
         },
         "lap_time_prediction": {
             "model_type": "HistGradientBoostingRegressor (Champion)",
-            "mae_s": round(mae_headline, 4),
-            "median_ae_s": round(median_ae_headline, 4),
-            "rmse_s": round(rmse_headline, 4),
-            "r2_score": round(r2_headline, 4),
-            "headline_out_of_sample": {
-                "samples": len(eval_df),
-                "mae_s": round(mae_headline, 4),
-                "median_ae_s": round(median_ae_headline, 4),
-                "rmse_s": round(rmse_headline, 4),
-                "r2_score": round(r2_headline, 4)
-            },
+            "model_version": lap_meta.get("version", "2.2.0"),
+            "selection_status": "SELECTED_ON_2024_VALIDATION",
+            "train_metrics": lap_meta.get("train_metrics", {}),
             "validation_2024": val_2024_metrics,
             "held_out_test_2025": test_2025_metrics,
             "forward_test_2026": fwd_2026_metrics,
             "training_samples": benchmark_meta.get("sample_counts", {}).get("train_samples", len(clean_laps[clean_laps["season"].isin([2021, 2022, 2023])])),
-            "total_clean_samples": len(clean_laps)
+            "total_clean_samples": len(clean_laps),
+            "clean_lap_policy": (
+                "Only green-flag racing laps are scored. Pit-in and pit-out laps are excluded by the cleaner; "
+                "the current clean partition contains zero such laps."
+            ),
+            "pooled_2024_2025_diagnostic": {
+                "is_headline": False,
+                "note": (
+                    "Pooled 2024 validation + 2025 held-out diagnostic only. This is not a headline metric "
+                    "and must not be used to compare partitions or select a model."
+                ),
+                "samples": int(len(eval_df)),
+                "mae_s": round(mae_headline, 4),
+                "median_ae_s": round(median_ae_headline, 4),
+                "rmse_s": round(rmse_headline, 4),
+                "r2_score": round(r2_headline, 4),
+            }
         },
+        "model_selection": model_selection,
         "model_comparison_benchmark": benchmark_meta.get("model_comparison", {}),
         "tyre_degradation_model": {
             "version": deg_meta.get("version", "2.0.0"),
@@ -949,6 +857,17 @@ def main():
         "performance_by_circuit": by_circuit,
         "performance_by_driver": by_driver,
         "residual_distribution": residual_bins,
+        "residual_tail_diagnostics": {
+            "partitions": {
+                "validation_2024": val_2024_metrics,
+                "held_out_test_2025": test_2025_metrics,
+                "forward_test_2026": fwd_2026_metrics,
+            },
+            "clean_lap_policy": (
+                "Only green-flag racing laps are scored. Pit-in and pit-out laps are excluded by the cleaner; "
+                "the current clean partition contains zero such laps."
+            ),
+        },
         "backtest_results": backtest_results
     }
 

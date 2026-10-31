@@ -196,7 +196,7 @@ export const GlobalFooter: React.FC<GlobalFooterProps> = ({
                 <span className="text-[#858B95]">APPSAIL STATUS:</span>
                 <span className="inline-flex items-center space-x-1.5 text-white">
                   <span className={`w-2 h-2 rounded-full ${apiOnline ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-                  <span>{apiOnline ? 'Connected' : 'Standalone'}</span>
+                  <span>{apiOnline ? 'ML Ready' : 'Standalone'}</span>
                 </span>
               </div>
               <div className="flex items-center justify-between border-t border-[#181C24] pt-2 text-[10px] text-[#5E646E]">

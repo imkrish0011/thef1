@@ -9,7 +9,7 @@ import { RaceExplorer } from './pages/RaceExplorer';
 import { ModelEvaluation } from './pages/ModelEvaluation';
 import { DataCentre } from './pages/DataCentre';
 import { SettingsPage } from './pages/SettingsPage';
-import { checkBackendHealth } from './api';
+import { checkBackendStatus, BackendStatus } from './api';
 import { Radio } from 'lucide-react';
 
 export function App() {
@@ -43,12 +43,17 @@ export function App() {
   const initial = getInitialState();
   const [view, setView] = useState<'landing' | 'app'>(initial.view);
   const [activeTab, setActiveTab] = useState<TabKey>(initial.tab);
-  const [apiOnline, setApiOnline] = useState<boolean>(false);
-  const [modelsReady] = useState<boolean>(true);
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>({
+    reachable: false,
+    ready: false,
+    modelLoaded: false,
+    source: 'UNREACHABLE'
+  });
+  const modelsReady = backendStatus.ready;
 
-  // Probe backend health safely
+  // Probe reachability and model readiness separately.
   useEffect(() => {
-    checkBackendHealth().then(setApiOnline);
+    checkBackendStatus().then(setBackendStatus);
   }, []);
 
   // Listen to browser hash changes (Back / Forward navigation)
@@ -86,7 +91,7 @@ export function App() {
     return (
       <LandingPage
         onEnterApp={handleEnterApp}
-        apiOnline={apiOnline}
+        apiOnline={modelsReady}
       />
     );
   }
@@ -102,7 +107,7 @@ export function App() {
       <Navigation
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
-        apiOnline={apiOnline}
+        apiOnline={modelsReady}
         onReturnHome={handleReturnHome}
       />
 
@@ -142,9 +147,19 @@ export function App() {
 
           <div className="flex flex-wrap items-center gap-4 text-[11px]">
             <div className="flex items-center space-x-1.5">
-              <span className={`w-2 h-2 rounded-full ${apiOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${
+                backendStatus.ready
+                  ? 'bg-emerald-400'
+                  : backendStatus.reachable
+                  ? 'bg-amber-400'
+                  : 'bg-zinc-500'
+              }`} />
               <span className="text-[#A0A6B2]">
-                {apiOnline ? 'Catalyst AppSail: Connected' : 'Standalone Physics Engine'}
+                {backendStatus.ready
+                  ? 'Catalyst AppSail: ML Ready'
+                  : backendStatus.reachable
+                  ? 'AppSail Reachable • ML Unavailable'
+                  : 'Standalone Physics Engine'}
               </span>
             </div>
             <span className="text-[#222630] hidden md:inline">•</span>

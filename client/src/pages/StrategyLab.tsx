@@ -1167,11 +1167,11 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
               <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
                 <div className="flex items-center space-x-2 text-emerald-400 text-xs font-mono font-bold uppercase mb-1">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>53,087 Telemetry Laps</span>
+                  <span>53,087 Clean-Lap Dataset</span>
                 </div>
-                <h4 className="text-sm font-bold text-white">Authentic FIA Data Sources</h4>
+                <h4 className="text-sm font-bold text-white">Authentic Race Data</h4>
                 <p className="text-xs text-[#858B95] mt-1 leading-relaxed">
-                  Trained on 53,087 authenticated race laps across 2019–2024 FIA World Championship seasons via FastF1, OpenF1, and Jolpica APIs. Zero synthetic or hallucinated lap times.
+                  13,412 clean race laps were used for 2021–2023 training; the full clean-lap dataset spans 53,087 laps across 2021–2026. Sources: FastF1, OpenF1, and Jolpica APIs. Zero synthetic or hallucinated lap times.
                 </p>
               </div>
 
@@ -1179,11 +1179,11 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
               <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
                 <div className="flex items-center space-x-2 text-blue-400 text-xs font-mono font-bold uppercase mb-1">
                   <Gauge className="w-4 h-4" />
-                  <span>±1.18s Median Error</span>
+                  <span>1.14s Val Median Error</span>
                 </div>
                 <h4 className="text-sm font-bold text-white">Out-of-Sample Accuracy</h4>
                 <p className="text-xs text-[#858B95] mt-1 leading-relaxed">
-                  Evaluated on strictly held-out chronological seasons (2024–2025) with zero future leakage. Achieves <span className="text-blue-300 font-mono font-bold">R² = 0.812</span>, explaining &gt;81% of true pace variance.
+                  Evaluated on strictly held-out chronological partitions: 2024 validation, 2025 held-out test, and 2026 forward test. Median absolute error: 1.14s (2024), 2.08s (2025), 1.72s (2026); R²: 0.346 / 0.548 / 0.563. High MAE reflects wet/weather outlier tails and circuit-year distribution shifts rather than typical-lap error.
                 </p>
               </div>
 
@@ -1195,7 +1195,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
                 </div>
                 <h4 className="text-sm font-bold text-white">Historical Race Verification</h4>
                 <p className="text-xs text-[#858B95] mt-1 leading-relaxed">
-                  Tested against actual historical races (e.g. 2024 Bahrain GP). Correctly predicted the winning compound combination and matched actual pit stop calls within <span className="text-amber-300 font-mono font-bold">±1 lap</span>.
+                  Backtested against 29 authentic 2024–2025 races in simulation: exact strategy alignment 34.5%, partial-match (window drift) 48.3%, and 58.6% stop-count alignment. These are simulated-strategy alignment rates, not proof of live race accuracy.
                 </p>
               </div>
 
@@ -1207,7 +1207,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
                 </div>
                 <h4 className="text-sm font-bold text-white">47 Scientific Laws Verified</h4>
                 <p className="text-xs text-[#858B95] mt-1 leading-relaxed">
-                  100% pass rate verifying physical constraints: monotonic tyre wear, fuel burn pace gain (0.033s/lap), Safety Car delta discounts, and mandatory FIA Article 30.5 rules.
+                  100% pass rate verifying physical and protocol constraints: monotonic tyre wear, fuel burn pace gain (0.033s/lap), circuit-specific Safety Car/VSC deltas, and the modeled FIA Article 30.5(m) two-compound rule.
                 </p>
               </div>
             </div>
@@ -1215,7 +1215,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
             {/* Bottom Actions */}
             <div className="border-t border-[#1C212A] pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <span className="text-xs text-[#858B95] font-mono">
-                Dataset: 2019–2024 FastF1 Official Timing
+                Dataset: 2021–2026 FastF1 / OpenF1 / Jolpica timing
               </span>
 
               <div className="flex items-center space-x-2 w-full sm:w-auto">

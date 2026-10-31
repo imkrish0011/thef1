@@ -52,7 +52,7 @@ export const RaceExplorer: React.FC = () => {
             <span>F1 Championship & Telemetry Archive</span>
           </h1>
           <p className="text-xs text-[#858B95] mt-1 font-normal">
-            Browse official circuits, driver rosters, and recorded race stint timing from the 2019–2024 FIA database.
+            Browse authentic circuit/event, driver, and stint-timing records from the 2021–2026 race database.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export const RaceExplorer: React.FC = () => {
             onChange={(e) => setSeason(parseInt(e.target.value))}
             className="bg-[#111318] border border-[#222630] text-white text-xs rounded-xl px-3 py-2 outline-none focus:border-[#E10600] font-mono"
           >
-            {[2024, 2023, 2022, 2021, 2020, 2019].map(s => (
+            {[2026, 2025, 2024, 2023, 2022, 2021].map(s => (
               <option key={s} value={s}>{s} FIA Season</option>
             ))}
           </select>

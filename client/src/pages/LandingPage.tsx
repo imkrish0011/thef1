@@ -45,7 +45,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
     'CIRCUIT DE SPA-FRANCORCHAMPS (EAU ROUGE)',
     'CIRCUIT DE MONACO (1:12.909 RECORD)',
     'AUTODROMO NAZIONALE MONZA (TEMPLE OF SPEED)',
-    'FIA SPORTING REGS ARTICLE 30.5 COMPLIANT',
+    'INDEPENDENT SIMULATOR: FIA SPORTING REGS ART 30.5(M) MODELED',
     'ZERO FUTURE-DATA TARGET LEAKAGE',
     'ZOHO CATALYST APPSAIL SERVERLESS'
   ];
@@ -84,7 +84,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${apiOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
               <span className={`relative inline-flex rounded-full h-2 w-2 ${apiOnline ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </span>
-            <span>{apiOnline ? 'Operational • Engine Live' : 'Standalone Physics Engine'}</span>
+            <span>{apiOnline ? 'ML Ready • Engine Live' : 'Standalone Physics Engine'}</span>
           </div>
 
           {/* Nav Links */}
@@ -181,7 +181,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
           </div>
           <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">SC Pit Advantage</span>
-            <span className="text-sm font-mono font-bold text-emerald-400 mt-1 block">~11.5s Delta Discount</span>
+            <span className="text-sm font-mono font-bold text-emerald-400 mt-1 block">SC / VSC Lane Modeled</span>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">Historical Stints</span>
@@ -241,7 +241,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
                 </span>
                 <span className="text-xs font-mono text-emerald-400 flex items-center space-x-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>FIA Art 30.5 Validated</span>
+                  <span>Independent Simulator: FIA Art 30.5(m) Modeled</span>
                 </span>
               </div>
               <h3 className="font-display font-black text-3xl sm:text-4xl text-white uppercase italic">
@@ -315,7 +315,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
 
             <div className="flex items-center justify-between pt-2">
               <span className="text-xs font-mono text-[#858B95]">
-                Calibrated across 2021–2024 FIA Grand Prix archives
+                Trained on 2021–2023 archives • Evaluated on 2024–2026 held-out eras
               </span>
               <button
                 onClick={() => onEnterApp('strategy_lab')}
@@ -411,8 +411,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[#858B95] block text-[10px]">SC DISCOUNT:</span>
-                  <span className="text-white font-bold">-11.5s in the box</span>
+                  <span className="text-[#858B95] block text-[10px]">SC PIT LOSS:</span>
+                  <span className="text-white font-bold">Circuit-Speed-Limit Model</span>
                 </div>
               </div>
             </div>
@@ -444,37 +444,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             <div className="p-4 rounded-2xl bg-[#08090B] border border-[#1A1E26] space-y-3 font-mono">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-[#858B95]">DEGRADATION SLOPE COMPARISON:</span>
-                <span className="text-emerald-400 text-[11px]">21 FIA VENUES CALIBRATED</span>
+                <span className="text-emerald-400 text-[11px]">24 FIA VENUES CALIBRATED</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-red-400 font-bold">C4 SOFT (High Grip / Cliff Lap 16)</span>
-                    <span className="text-white">0.114s / lap</span>
+                    <span className="text-red-400 font-bold">SOFT (HIGH GRIP / FASTEST WEAR)</span>
+                    <span className="text-white">0.070s / lap</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-[#181B21] overflow-hidden">
-                    <div className="h-full bg-red-600 rounded-full" style={{ width: '85%' }} />
+                    <div className="h-full bg-red-600 rounded-full" style={{ width: '100%' }} />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-amber-400 font-bold">C3 MEDIUM (Nominal / Cliff Lap 24)</span>
-                    <span className="text-white">0.076s / lap</span>
+                    <span className="text-amber-400 font-bold">MEDIUM (BALANCED WEAR)</span>
+                    <span className="text-white">0.045s / lap</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-[#181B21] overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full" style={{ width: '60%' }} />
+                    <div className="h-full bg-amber-500 rounded-full" style={{ width: '64%' }} />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-slate-300 font-bold">C2 HARD (Durable / Minimal Cliff)</span>
-                    <span className="text-white">0.042s / lap</span>
+                    <span className="text-slate-300 font-bold">HARD (DURABLE / LOWEST WEAR)</span>
+                    <span className="text-white">0.0355s / lap</span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-[#181B21] overflow-hidden">
-                    <div className="h-full bg-slate-300 rounded-full" style={{ width: '35%' }} />
+                    <div className="h-full bg-slate-300 rounded-full" style={{ width: '51%' }} />
                   </div>
                 </div>
               </div>
@@ -617,8 +617,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Standard simulators assume a flat pit loss time. We separated stationary wheel-change duration (2.8s median) from circuit pit lane speed limit deltas across 1,858 clean stops under both green-flag and Safety Car speed reductions.
             </p>
             <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
-              <span>SC Discount:</span>
-              <span className="text-cyan-400 font-bold">~9.0s Delta Advantage</span>
+              <span>SC Pit Transit:</span>
+              <span className="text-cyan-400 font-bold">Speed-Limit Delta Modeled</span>
             </div>
           </div>
 
@@ -629,15 +629,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               <span className="text-emerald-400 font-bold">✓ SOLVED</span>
             </div>
             <h3 className="font-display font-black text-2xl text-white uppercase italic">
-              FIA Article 30.5 Sporting Code Validator
+              FIA Article 30.5(m) Tyre-Rule Modeler
             </h3>
             <p className="text-xs text-[#858B95] leading-relaxed">
               Unconstrained optimizers frequently recommend single-compound strategies that violate sporting regulations. We baked combinatorial regulation checking directly into every candidate permutation (Algorithmically modeled rule, independent simulation).
             </p>
-            <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
+            <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex flex-col sm:flex-row sm:justify-between gap-1">
               <span>Authentic Backtest Alignment:</span>
-              <span className="text-purple-400 font-bold">58.6% Stop Count / 48.3% Strategy</span>
+              <span className="text-purple-400 font-bold">58.6% Stop Count | 34.5% Exact Match | 48.3% Partial</span>
             </div>
+            <p className="text-[10px] text-[#858B95] font-mono italic">
+              Note: Simulated time savings are counterfactual comparisons against naive fixed baselines under identical simulated conditions, not real-world proven savings.
+            </p>
           </div>
         </div>
       </section>
@@ -692,7 +695,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Separates 2.8s wheel changes from speed limiter delta under both green-flag and SC conditions.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-purple-400">
-              Analyzed Stops: 1,858 Clean Stops (21 Venues)
+              Analyzed Stops: 1,858 Clean Stops (24 Venues Indexed)
             </div>
           </div>
 
@@ -701,10 +704,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             <span className="text-xs font-mono font-bold text-red-400">MODEL D</span>
             <h4 className="font-bold text-white text-base">Combinatorial Permutation Optimizer</h4>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Evaluates complete race permutations across 1, 2, and 3 stops, enforcing FIA Art 30.5 compliance.
+              Evaluates complete race permutations across 1, 2, and 3 stops, applying the modeled FIA Art. 30.5(m) two-compound rule.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-red-400">
-              Alignment: 58.6% Stops / 34.5% Exact Strategy
+              Alignment: 58.6% Stop Count | 34.5% Exact | 48.3% Partial Match
+            </div>
+            <div className="text-[10px] text-[#858B95] font-mono italic">
+              Counterfactual in-silico simulation (not real-world proven savings).
             </div>
           </div>
 

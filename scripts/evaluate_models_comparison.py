@@ -1,12 +1,17 @@
 """Comprehensive Multi-Model Benchmark & Event-Grouped Chronological Validation.
-Trains and compares HistGradientBoosting (Champion), LightGBM, XGBoost, and Baseline Regressors
-using the exact same leakage-free feature and data pipeline.
+Benchmarks HistGradientBoosting, GradientBoosting, and the HistoricalCircuitDriverBaseline
+under the exact same leakage-free feature/data pipeline. LightGBM and XGBoost are declared
+registry candidates but are NOT benchmarked by this protocol and receive no performance claims.
 Strict chronological event-grouped splits:
   - Train: 2021-2023 (13,412 clean laps)
   - Validation: 2024 (10,286 clean laps)
   - Held-Out Test: 2025 (19,951 clean laps)
   - Forward Test: 2026 (9,438 clean laps)
 Reports MAE, RMSE, R2, Median Absolute Error, and breakdowns by circuit, compound, driver, and season.
+
+Champion selection is data-driven: lowest 2024 validation median absolute error,
+tie-broken by lower 2024 validation MAE and lower measured fit time. 2025/2026
+scores are excluded from selection entirely.
 """
 import os
 import sys
@@ -156,11 +161,31 @@ def run_benchmark():
         logger.info(f"  • 2025 Held-Out Test MAE:  {test_metrics['mae_s']}s (R²: {test_metrics['r2_score']}, MedAE: {test_metrics['median_ae_s']}s)")
         logger.info(f"  • 2026 Forward Test MAE:   {fwd_metrics['mae_s']}s (R²: {fwd_metrics['r2_score']})")
 
-    # 3. Select Authoritative Champion Model (HistGradientBoostingRegressor)
-    # Selected for robust low median absolute error (1.1799s) and native scikit-learn dependency
-    champion_name = "HistGradientBoosting"
+    # 3. Select champion strictly on the declared 2024 validation criterion.
+    #    Primary: lowest validation median AE; tie-breaks: lower MAE, then fit time.
+    #    Held-out 2025 and forward 2026 scores are never consulted for selection.
+    selection_protocol = {
+        "selection_partition": "validation_2024",
+        "primary_criterion": "Lowest median absolute error on the 2024 validation partition",
+        "primary_criterion_rationale": (
+            "Median absolute error reflects typical green-flag lap fidelity and is less "
+            "dominated by wet-weather and race-specific outlier tails than MAE."
+        ),
+        "tie_breakers": ["Lower 2024 validation MAE", "Lower measured fit time"],
+        "excluded_from_selection": ["held_out_test_2025", "forward_test_2026"]
+    }
+    champion_name = min(
+        benchmark_results,
+        key=lambda name: (
+            benchmark_results[name]["validation_2024"]["median_ae_s"],
+            benchmark_results[name]["validation_2024"]["mae_s"],
+            benchmark_results[name]["fit_time_s"]
+        )
+    )
     champion_model = fitted_models[champion_name]
     logger.info(f"\n>>> CHAMPION MODEL SELECTED: {champion_name} <<<")
+    logger.info(f"    Selection criterion: validation_2024 median_ae_s = "
+                f"{benchmark_results[champion_name]['validation_2024']['median_ae_s']}s")
 
     # 4. Detailed Breakdown of Champion Model on 2025 Held-Out Test Data
     test_preds = champion_model.predict(X_test)
@@ -215,6 +240,7 @@ def run_benchmark():
     # Compile Comprehensive Benchmark Metadata
     meta = {
         "champion_model": champion_name,
+        "selection_protocol": selection_protocol,
         "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Fwd: 2026)",
         "intra_session_leakage_prevented": True,
         "future_data_leakage_prevented": True,

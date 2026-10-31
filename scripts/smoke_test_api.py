@@ -80,7 +80,11 @@ def run_smoke_tests():
     assert r.status_code == 200
     eval_data = r.json()
     print(f"[PASS] /api/evaluation/metrics -> Target Leakage Audit: {eval_data['target_leakage_audit']}")
-    print(f"       Lap Time MAE: {eval_data['lap_time_prediction']['mae_s']}s (R²: {eval_data['lap_time_prediction']['r2_score']})")
+    ltp = eval_data["lap_time_prediction"]
+    val = ltp.get("validation_2024", {})
+    test = ltp.get("held_out_test_2025", {})
+    print(f"       Lap Time MAE: 2024 Val {val.get('mae_s')}s (R²: {val.get('r2_score')}); "
+          f"2025 Test {test.get('mae_s')}s (R²: {test.get('r2_score')})")
 
     # 10. Evaluation Residuals & Backtest
     r = client.get("/api/evaluation/residuals")

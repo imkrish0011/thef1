@@ -102,7 +102,7 @@ def test_02_appsail_cryptographic_parity_sha256():
         "optimizer_optimality_benchmark.json"
     ]
     for art in artifacts:
-        root_art = MODELS_DIR / art
+        root_art = ROOT_DIR / "data" / "models" / art
         appsail_art = appsail_models_dir / art
         assert appsail_art.exists(), f"AppSail artifact {art} missing!"
         root_hash = sha256_file(root_art)

@@ -1,14 +1,30 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "domain": "Formula 1 Green-Flag Lap Time Prediction",
   "selected_champion": "HistGradientBoostingRegressor",
   "champion_artifact": "data/models/lap_time_model.joblib",
   "champion_metadata": "data/models/lap_time_model_meta.json",
+  "benchmark_artifact": "data/models/model_comparison_benchmark.json",
+  "selection_protocol": {
+    "selection_partition": "validation_2024",
+    "primary_criterion": "Lowest median absolute error on the 2024 validation partition",
+    "primary_criterion_rationale": "Median absolute error reflects typical green-flag lap fidelity and is less dominated by wet-weather and race-specific outlier tails than MAE.",
+    "tie_breakers": [
+      "Lower 2024 validation MAE",
+      "Lower measured fit time"
+    ],
+    "excluded_from_selection": [
+      "held_out_test_2025",
+      "forward_test_2026"
+    ],
+    "transparency_note": "2025 and 2026 scores are reported as held-out and forward evaluations only; they are never used to select or tune the champion."
+  },
   "supported_architectures": {
     "HistGradientBoostingRegressor": {
       "module": "sklearn.ensemble",
       "class_name": "HistGradientBoostingRegressor",
       "is_champion": true,
+      "benchmark_status": "BENCHMARKED",
       "hyperparameters": {
         "l2_regularization": 0.1,
         "learning_rate": 0.045,
@@ -17,12 +33,13 @@
         "min_samples_leaf": 15,
         "random_state": 42
       },
-      "selection_rationale": "Superior generalization on held-out 2025 races (MAE 4.618s, MedAE 1.134s) and forward 2026 races (MAE 4.805s, MedAE 1.408s) with native histogram binning robustness against wet-to-dry pace transitions."
+      "selection_rationale": "Selected on the 2024 validation partition with the lowest median absolute error (1.1374s) and a fit time of 0.76s. Its 2024 validation MAE is 4.4823s. GradientBoosting achieved a lower 2024 validation MAE (4.2538s) but a higher median absolute error (1.1812s) and a 3.67s fit time, so it lost under the declared primary criterion and tie-breakers. 2025 held-out and 2026 forward scores are reported for transparency only and were not used for selection."
     },
     "LightGBMRegressor": {
       "module": "lightgbm",
       "class_name": "LGBMRegressor",
       "is_champion": false,
+      "benchmark_status": "NOT_BENCHMARKED_IN_CURRENT_PROTOCOL",
       "hyperparameters": {
         "n_estimators": 180,
         "learning_rate": 0.045,
@@ -32,12 +49,13 @@
         "random_state": 42,
         "verbosity": -1
       },
-      "selection_rationale": "High training speed (0.58s) but slightly higher held-out MAE (4.953s) than HistGradientBoosting."
+      "selection_rationale": "Declared candidate architecture only. It is not part of the current 2024-validation benchmark run, so no performance or fit-time claim is made."
     },
     "XGBoostRegressor": {
       "module": "xgboost",
       "class_name": "XGBRegressor",
       "is_champion": false,
+      "benchmark_status": "NOT_BENCHMARKED_IN_CURRENT_PROTOCOL",
       "hyperparameters": {
         "n_estimators": 160,
         "learning_rate": 0.045,
@@ -46,26 +64,29 @@
         "colsample_bytree": 0.85,
         "random_state": 42
       },
-      "selection_rationale": "Strong validation fit (2024 MAE 3.857s) but larger memory footprint and higher test error variance."
+      "selection_rationale": "Declared candidate architecture only. It is not part of the current 2024-validation benchmark run, so no performance or memory claim is made."
     },
     "GradientBoostingRegressor": {
       "module": "sklearn.ensemble",
       "class_name": "GradientBoostingRegressor",
       "is_champion": false,
+      "benchmark_status": "BENCHMARKED",
       "hyperparameters": {
-        "n_estimators": 150,
+        "n_estimators": 100,
         "learning_rate": 0.06,
         "max_depth": 5,
+        "min_samples_leaf": 15,
         "random_state": 42
       },
-      "selection_rationale": "Slower training, lower tolerance to extreme outlier laps."
+      "selection_rationale": "Benchmarked under the same causal feature pipeline. It achieved a lower 2024 validation MAE (4.2538s) and higher R2 (0.4076) than HistGradientBoosting, but a higher 2024 validation median absolute error (1.1812s) and a 3.67s fit time; it therefore lost on the declared primary criterion and tie-breakers. It is not the deployed champion."
     },
     "HistoricalCircuitDriverBaseline": {
       "module": "ml.src.f1_strategy.models.baseline",
       "class_name": "HistoricalCircuitDriverBaseline",
       "is_champion": false,
+      "benchmark_status": "BENCHMARKED",
       "hyperparameters": {},
-      "selection_rationale": "Empirical baseline predicting circuit-driver median pace with linear tyre wear and fuel burn (2025 Test MAE: 8.213s)."
+      "selection_rationale": "Empirical non-ML baseline predicting circuit median pace with linear tyre wear and fuel burn. It scored 2024 validation MAE 6.1744s / median AE 2.8560s and 2025 held-out MAE 8.1111s, well behind the learned candidates."
     }
   },
   "feature_schema": [

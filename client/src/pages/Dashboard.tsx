@@ -82,7 +82,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
             <span>OPERATIONAL ML ARCHITECTURE</span>
           </h2>
           <span className="text-xs font-mono text-[#858B95]">
-            Chronologically Validated Partition (2019–2024)
+            Train 2021–2023 • Val 2024 • Test 2025 • Fwd 2026
           </span>
         </div>
 
@@ -119,7 +119,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
             </p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-xs font-mono">
               <span className="text-[#858B95]">Calibrated Venues:</span>
-              <span className="text-amber-400 font-bold">21 Circuits</span>
+              <span className="text-amber-400 font-bold">24 Circuits</span>
             </div>
           </div>
 
@@ -155,7 +155,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
             </p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-xs font-mono">
               <span className="text-[#858B95]">Backtest Match Rate:</span>
-              <span className="text-emerald-400 font-bold">70.0% (20 Races)</span>
+              <span className="text-emerald-400 font-bold">Exact 34.5% / Partial 48.3% (29 Races)</span>
             </div>
           </div>
         </div>
@@ -184,7 +184,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
             <h4 className="text-xs uppercase tracking-wider text-[#858B95] font-mono font-bold">Safety Car Optimization</h4>
             <p className="text-base font-display font-bold text-white uppercase italic mt-1">Cheap Pit Stop Detection</p>
             <p className="text-xs text-[#858B95] mt-1.5 leading-relaxed">
-              Simulates dynamic pit deltas saving 10-12s under full safety car deployments.
+              Simulates circuit-specific green-vs-SC/VSC pit transit deltas, with no blanket SC discounting.
             </p>
           </div>
         </div>

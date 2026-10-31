@@ -12,11 +12,11 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
     command: 'pitstrat simulate --driver=VER --circuit=bahrain --laps=57 --compounds=S,M,H',
     lines: [
       '[INIT] Loading verified chassis pace index: Oracle Red Bull Racing (RB19/20)',
-      '[PHYSICS] Evaluating fuel burn mass effect: -0.035s / lap',
+      '[PHYSICS] Evaluating fuel burn mass effect: -0.033s / lap',
       '[TYRES] Applying Empirical Bayes shrinkage across 1,723 authentic stints',
       '[OPTIMIZER] 1-Stop: S (16) -> H (41) | Total: 1:33:45.2',
       '[OPTIMIZER] 2-Stop (RECOMMENDED): S (16) -> M (22) -> H (19) | Total: 1:33:28.4',
-      '[REGULATION] Checking FIA Article 30.5: PASSED (Two dry compounds utilized - algorithmically enforced)',
+      '[REGULATION] Applying modeled FIA Article 30.5(m) rule PASSED: two distinct dry-compound specs (simulation constraint)',
       '[RESULT] Projected Delta vs Rival: -6.4s | Estimated Win Probability: 81.2%'
     ],
     status: 'valid'
@@ -36,7 +36,7 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
   tyres: {
     command: 'pitstrat deg-curve --compound=C3 --track_temp=42C --circuit=bahrain',
     lines: [
-      '[DATA] Querying 21-circuit empirical telemetry priors for C3 Medium',
+      '[DATA] Querying 24-circuit empirical telemetry priors for Medium compound',
       '[THERMAL] High track temp condition detected (42.0°C)',
       '[WEAR RATE] Linear degradation slope: 0.045s / lap (Empirical Bayes baseline)',
       '[CLIFF] Non-linear thermal degradation inflection: Lap 23.4',
@@ -47,12 +47,12 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
   fia_rules: {
     command: 'pitstrat check-rules --stints=SOFT,SOFT --weather=DRY',
     lines: [
-      '[SPORTING CODE] Evaluating compliance with FIA Sporting Regulations Article 30.5 (Independent Simulation, Not FIA Endorsed)',
+      '[SPORTING CODE] Evaluating modeled FIA Sporting Regulations Article 30.5(m) two-compound rule (Independent Simulation, Not FIA Endorsed)',
       '[RULE REQUIREMENT] During dry races, each driver must use at least two different dry compounds',
       '[SUBMITTED] Stint 1: SOFT, Stint 2: SOFT',
-      '[VIOLATION] Only one dry compound used throughout the race distance',
-      '[PENALTY EXTRAPOLATION] Disqualification from race results under FIA Sporting Code rules',
-      '[FIX RECOMMENDATION] Substitute Stint 2 with Medium or Hard compound to achieve compliance'
+      '[VIOLATION] Simulated candidate rejected: only one dry compound specification used throughout race distance',
+      '[PENALTY EXTRAPOLATION] Under actual FIA Sporting Code rules this would trigger post-race penalties',
+      '[FIX RECOMMENDATION] Replace Stint 2 with a second distinct dry compound to satisfy modeled Art. 30.5(m)'
     ],
     status: 'warning'
   }

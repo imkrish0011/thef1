@@ -163,14 +163,14 @@ export const Navigation: React.FC<NavigationProps> = ({
                   apiOnline ? 'text-emerald-400' : 'text-amber-400'
                 }`}
               >
-                {apiOnline ? 'APPSAIL AI' : 'STANDBY'}
+                {apiOnline ? 'ML READY' : 'STANDBY'}
               </span>
             </div>
 
             {/* FIA Rule Chip */}
             <div className="hidden 2xl:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-[#111318] border border-[#222630] text-[#858B95] text-xs font-mono">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-[11px]">FIA Art 30.5</span>
+              <span className="text-[11px]">FIA Art 30.5(m)</span>
             </div>
           </div>
         </div>

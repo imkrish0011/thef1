@@ -50,7 +50,7 @@ try:
 
     app = FastAPI(
         title="Formula 1 Pit Strategy AI Engine",
-        version="2.1.0",
+        version="2.2.0",
         description="High-performance F1 strategy optimization and lap time prediction on Zoho Catalyst AppSail."
     )
     app.add_middleware(
@@ -180,6 +180,30 @@ def load_evaluation_summary() -> dict:
     return {}
 
 
+def get_model_readiness(summary: dict) -> dict:
+    """Resolve readiness from actual artifacts and loaded champion state, not constants."""
+    lap_meta = summary.get("lap_time_prediction", {}) or {}
+    model_a_ready = bool(
+        is_ml_available
+        and lap_meta.get("validation_2024", {}).get("mae_s") is not None
+    )
+    model_b_ready = (CURRENT_DIR / "data" / "models" / "degradation_model.joblib").exists()
+    model_c_ready = (CURRENT_DIR / "data" / "models" / "pit_loss_model_meta.json").exists()
+    model_d_ready = bool(is_ml_available)
+    all_ready = model_a_ready and model_b_ready and model_c_ready and model_d_ready
+    return {
+        "all_ready": all_ready,
+        "model_a_ready": model_a_ready,
+        "model_b_ready": model_b_ready,
+        "model_c_ready": model_c_ready,
+        "model_d_ready": model_d_ready,
+        "model_version": lap_meta.get("model_version", "UNAVAILABLE"),
+        "model_type": lap_meta.get("model_type", "UNAVAILABLE"),
+        "clean_samples": lap_meta.get("total_clean_samples"),
+        "summary_available": bool(summary),
+    }
+
+
 class F1AppSailHandler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
         origin = self.headers.get("Origin") or self.headers.get("origin") or ""
@@ -223,17 +247,21 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             })
         elif path == "/api/health":
             summary = load_evaluation_summary()
+            readiness = get_model_readiness(summary)
+            quickml_key = os.getenv("QUICKML_ENDPOINT_KEY", "").strip()
             return self._send_json(200, {
-                "status": "healthy",
+                "status": "healthy" if readiness["all_ready"] else "degraded",
                 "service": "f1-strategy-api",
                 "api_available": True,
                 "model_loaded": is_ml_available,
-                "champion_architecture": "HistGradientBoostingRegressor",
-                "model_version": "2.1.0",
-                "dataset_available": True,
-                "clean_samples_count": summary.get("lap_time_prediction", {}).get("total_clean_samples", 53087),
-                "quickml_connected": True,
+                "champion_architecture": readiness["model_type"],
+                "model_version": readiness["model_version"],
+                "dataset_available": readiness["clean_samples"] is not None,
+                "clean_samples_count": readiness["clean_samples"],
+                "quickml_connected": bool(quickml_key),
+                "quickml_mode": "configured" if quickml_key else "local_champion_fallback",
                 "ml_init_error": ml_init_error,
+                "readiness": readiness,
                 "timestamp": time.time()
             })
         elif path == "/api/circuits":
@@ -260,59 +288,67 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             return self._send_json(200, DRIVERS)
         elif path == "/api/models/status":
             summary = load_evaluation_summary()
+            readiness = get_model_readiness(summary)
             lap_meta = summary.get("lap_time_prediction", {})
             v24 = lap_meta.get("validation_2024", {})
             t25 = lap_meta.get("held_out_test_2025", {})
             t26 = lap_meta.get("forward_test_2026", {})
+            tyre_meta = summary.get("tyre_degradation_model", {}) or {}
+            pit_meta = summary.get("pit_loss_accuracy", {}) or {}
+
+            def readiness_status(ready: bool) -> str:
+                return "ready" if ready else "unavailable"
+
             return self._send_json(200, {
-                "all_ready": True,
+                "all_ready": readiness["all_ready"],
+                "readiness": readiness,
                 "models": [
                     {
                         "id": "model_a_lap_time",
                         "name": "Model A: Lap Time Regressor",
-                        "type": "HistGradientBoostingRegressor",
-                        "status": "ready",
-                        "version": "2.2.0",
+                        "type": readiness["model_type"],
+                        "status": readiness_status(readiness["model_a_ready"]),
+                        "version": readiness["model_version"],
                         "metrics": {
-                            "mae_s": v24.get("mae_s", 5.6362),
-                            "median_ae_s": v24.get("median_ae_s", 1.1799),
-                            "held_out_2025_mae_s": t25.get("mae_s", 6.3574),
-                            "held_out_2025_median_ae_s": t25.get("median_ae_s", 2.1305),
-                            "forward_2026_mae_s": t26.get("mae_s", 6.3258),
-                            "r2_score": v24.get("r2_score", 0.4821)
+                            "mae_s": v24.get("mae_s"),
+                            "median_ae_s": v24.get("median_ae_s"),
+                            "held_out_2025_mae_s": t25.get("mae_s"),
+                            "held_out_2025_median_ae_s": t25.get("median_ae_s"),
+                            "forward_2026_mae_s": t26.get("mae_s"),
+                            "r2_score": v24.get("r2_score")
                         }
                     },
                     {
                         "id": "model_b_tyre_degradation",
                         "name": "Model B: Compound Degradation",
                         "type": "Empirical Bayes Hierarchical Shrinkage",
-                        "status": "ready",
-                        "version": "2.0.0",
+                        "status": readiness_status(readiness["model_b_ready"]),
+                        "version": tyre_meta.get("version", "UNAVAILABLE"),
                         "metrics": {
-                            "total_authentic_stints": 1723,
-                            "compounds_modeled": 5
+                            "total_authentic_stints": tyre_meta.get("total_authentic_stints"),
+                            "compounds_modeled": len(tyre_meta.get("fitted_rates_s_per_lap", {})) or None
                         }
                     },
                     {
                         "id": "model_c_pit_loss",
                         "name": "Model C: Dynamic Pit Loss",
                         "type": "Physics Baseline + Telemetry Transit Calibration",
-                        "status": "ready",
-                        "version": "2.0.0",
+                        "status": readiness_status(readiness["model_c_ready"]),
+                        "version": "UNAVAILABLE",
                         "metrics": {
-                            "pit_samples_analyzed": 1858,
-                            "median_stationary_s": 2.8
+                            "pit_samples_analyzed": pit_meta.get("samples_analyzed"),
+                            "median_stationary_s": pit_meta.get("median_stationary_s")
                         }
                     },
                     {
                         "id": "model_d_simulation_engine",
                         "name": "Model D: Dynamic Strategy Optimizer",
                         "type": "Deterministic Full Stint Combinatorial Evaluator",
-                        "status": "ready",
-                        "version": "2.1.0",
+                        "status": readiness_status(readiness["model_d_ready"]),
+                        "version": "2.2.0",
                         "metrics": {
                             "search_resolution_laps": 1.0,
-                            "regulations": "2022-2026 FIA Compliant"
+                            "regulations": "FIA Art. 30.5(m) two-compound rule modeled (Monaco excepted; wet/intermediate exemptions apply)"
                         }
                     }
                 ]

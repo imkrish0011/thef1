@@ -12,7 +12,26 @@ import {
 export const APPSAIL_API_URL = (import.meta.env.VITE_APPSAIL_API_URL as string) || 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
 
 export function isBackendConfigured(): boolean {
-  return true;
+  if (typeof window !== 'undefined') {
+    // 1. Explicit user override in LocalStorage
+    const custom = localStorage.getItem('f1_api_base_url');
+    if (custom && custom.trim().length > 0) return true;
+
+    // 2. Explicit environment variable override
+    const envUrl = import.meta.env.VITE_APPSAIL_API_URL;
+    if (envUrl && typeof envUrl === 'string' && envUrl.trim().length > 0) return true;
+
+    // 3. Local development server
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return true;
+    }
+
+    // 4. Live Zoho Catalyst deployment
+    if (window.location.hostname.includes('catalystserverless.in')) {
+      return Boolean(APPSAIL_API_URL && APPSAIL_API_URL.trim().length > 0);
+    }
+  }
+  return false;
 }
 
 export function getApiBase(): string {
@@ -48,14 +67,116 @@ export function setApiBase(url: string) {
   }
 }
 
-export async function checkBackendHealth(): Promise<boolean> {
-  if (!isBackendConfigured()) return false;
+export interface BackendStatus {
+  reachable: boolean;
+  ready: boolean;
+  modelLoaded: boolean;
+  allArtifactsLoaded?: boolean;
+  source: 'LIVE_APPSAIL_ML' | 'BACKEND_WITHOUT_MODEL' | 'UNREACHABLE';
+  detail?: string;
+  loadedModels?: string[];
+}
+
+export async function checkBackendStatus(): Promise<BackendStatus> {
+  const base = getApiBase();
+  let healthResponse: Response;
+
+  // 1. Probe reachability via /health
   try {
-    const res = await fetch(`${getApiBase()}/health`);
-    return res.ok;
+    healthResponse = await fetch(`${base}/health`);
   } catch {
-    return false;
+    return {
+      reachable: false,
+      ready: false,
+      modelLoaded: false,
+      allArtifactsLoaded: false,
+      source: 'UNREACHABLE',
+      detail: 'Network connection failed: backend endpoint is unreachable.'
+    };
   }
+
+  if (!healthResponse.ok) {
+    return {
+      reachable: false,
+      ready: false,
+      modelLoaded: false,
+      allArtifactsLoaded: false,
+      source: 'UNREACHABLE',
+      detail: `Health endpoint returned non-200 HTTP status: ${healthResponse.status}`
+    };
+  }
+
+  // 2. Probe granular ML artifact readiness via /models/status
+  // A successful /health check indicates the server is up, but does NOT guarantee ML artifacts are loaded.
+  try {
+    const modelsResponse = await fetch(`${base}/models/status`);
+    if (modelsResponse.ok) {
+      const data = await modelsResponse.json();
+      const models = Array.isArray(data?.models) ? data.models : [];
+      const lapModel = models.find((m: any) => m?.id === 'model_a_lap_time' || m?.id === 'model_a');
+      const degModel = models.find((m: any) => m?.id === 'model_b_degradation' || m?.id === 'model_b');
+      const pitModel = models.find((m: any) => m?.id === 'model_c_pit_loss' || m?.id === 'model_c');
+
+      const lapReady = lapModel?.status === 'ready';
+      const degReady = degModel?.status === 'ready';
+      const pitReady = pitModel?.status === 'ready';
+      const allArtifactsLoaded = Boolean(data?.all_ready === true && lapReady && degReady && pitReady);
+
+      const loadedList: string[] = [];
+      if (lapReady) loadedList.push('Model A (Lap Time)');
+      if (degReady) loadedList.push('Model B (Degradation)');
+      if (pitReady) loadedList.push('Model C (Pit Loss)');
+
+      return {
+        reachable: true,
+        ready: allArtifactsLoaded,
+        modelLoaded: Boolean(lapReady),
+        allArtifactsLoaded,
+        source: allArtifactsLoaded ? 'LIVE_APPSAIL_ML' : 'BACKEND_WITHOUT_MODEL',
+        loadedModels: loadedList,
+        detail: allArtifactsLoaded
+          ? 'Backend is reachable and all ML artifacts are verified loaded.'
+          : `Backend is reachable, but model artifacts are incomplete: ${loadedList.length}/3 ready.`
+      };
+    }
+  } catch {
+    // Fall through to /ready if /models/status fails
+  }
+
+  // 3. Fallback readiness check via /ready
+  try {
+    const readyResponse = await fetch(`${base}/ready`);
+    if (readyResponse.ok) {
+      const data = await readyResponse.json();
+      const ready = data?.status === 'ready';
+      return {
+        reachable: true,
+        ready,
+        modelLoaded: ready,
+        allArtifactsLoaded: ready,
+        source: ready ? 'LIVE_APPSAIL_ML' : 'BACKEND_WITHOUT_MODEL',
+        detail: ready
+          ? 'Backend reported ready status.'
+          : 'Backend health check succeeded, but readiness check reported unready.'
+      };
+    }
+  } catch {
+    // Both model-status checks failed
+  }
+
+  return {
+    reachable: true,
+    ready: false,
+    modelLoaded: false,
+    allArtifactsLoaded: false,
+    source: 'BACKEND_WITHOUT_MODEL',
+    detail: 'Backend server is reachable, but model readiness could not be verified.'
+  };
+}
+
+export async function checkBackendHealth(): Promise<boolean> {
+  const status = await checkBackendStatus();
+  return status.ready;
 }
 
 
@@ -338,17 +459,21 @@ export async function fetchEvaluationMetrics(): Promise<any> {
   return {
     status: 'UNAVAILABLE',
     validation_strategy: 'Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025 Held-Out, Forward: 2026)',
-    future_data_leakage_prevented: true,
-    target_leakage_audit: 'PASSED (Strict causal shift(1); zero target lap_time_s in inputs; no bfill)',
+    future_data_leakage_prevented: null,
+    target_leakage_audit: 'UNAVAILABLE',
     metric_definitions: {
       relative_lap_accuracy_pct: 'Defined as (1.0 - MAE / Session Mean Lap Time) * 100%. Represents regression fidelity within typical lap window, NOT binary classification precision.',
-      median_absolute_error_s: 'Robust central error metric impervious to pit in/out laps, traffic deltas, and wet-dry transition outliers.'
+      median_absolute_error_s: 'Robust central error metric reported alongside MAE. Pit-in/pit-out laps are excluded by the cleaner.'
     },
     lap_time_prediction: null,
     tyre_degradation_model: null,
     pit_loss_accuracy: null,
     strategy_backtest_alignment: null,
-    performance_by_compound: []
+    generalization_analysis: null,
+    mae_vs_median_investigation: '',
+    model_selection: null,
+    performance_by_compound: [],
+    performance_by_circuit: []
   };
 }
 

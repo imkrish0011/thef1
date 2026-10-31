@@ -149,8 +149,8 @@ export const DataCentre: React.FC = () => {
 
           <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
             <span className="text-[#858B95] text-[10px] font-mono block uppercase">SEASONS COVERED</span>
-            <span className="text-base font-bold text-white font-mono mt-1 block">2019 – 2024</span>
-            <span className="text-[#858B95] text-xs block mt-1">Last 6 completed championships</span>
+            <span className="text-base font-bold text-white font-mono mt-1 block">2021 – 2026</span>
+            <span className="text-[#858B95] text-xs block mt-1">Train 2021–2023; evaluate 2024–2026</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
