@@ -1,0 +1,207 @@
+{
+  "manifest_version": "3.0.0",
+  "project": "PITSTRAT.AI",
+  "last_updated": "2026-10-31T07:25:00Z",
+  "description": "Authoritative dataset provenance, sample distribution, feature schema, cleaning rules, and data limitations for PITSTRAT.AI ML models.",
+  "data_sources": [
+    {
+      "source_name": "FastF1",
+      "data_type": "Official F1 timing, telemetry, sector times, tyre compound allocations, and track status",
+      "coverage": "2021-2026 Grand Prix and Sprint sessions",
+      "licensing_attribution": "FastF1 community library interfacing Formula 1 live timing API",
+      "granularity": "Lap-by-lap timing and high-frequency telemetry channels"
+    },
+    {
+      "source_name": "OpenF1",
+      "data_type": "Real-time stint tracking, pit stop durations, pit lane entry/exit timestamps, and radio status",
+      "coverage": "2023-2026 sessions",
+      "licensing_attribution": "OpenF1 open-source Formula 1 data platform",
+      "granularity": "Event-driven telemetry and stint log streams"
+    },
+    {
+      "source_name": "Jolpica-F1",
+      "data_type": "Ergast API successor providing canonical driver/constructor IDs, historical race results, qualifying order, and championship standings",
+      "coverage": "Historical 1950-2026",
+      "licensing_attribution": "Jolpica-F1 open historical database",
+      "granularity": "Official FIA event and championship classifications"
+    },
+    {
+      "source_name": "Open-Meteo",
+      "data_type": "Historical and live weather telemetry (ambient temperature, track temperature, relative humidity, precipitation, wind speed/direction)",
+      "coverage": "Circuit GPS coordinates synchronized to Grand Prix session start and end times",
+      "licensing_attribution": "Open-Meteo Weather API",
+      "granularity": "Hourly and 15-minute meteorological interpolations"
+    }
+  ],
+  "sample_counts": {
+    "total_clean_green_laps": 53087,
+    "total_authentic_pit_stops": 1858,
+    "total_tyre_stints": 1723,
+    "seasons_covered": [2021, 2022, 2023, 2024, 2025, 2026]
+  },
+  "chronological_partitions": {
+    "train_2021_2023": {
+      "purpose": "Model training and historical calibration",
+      "seasons": [2021, 2022, 2023],
+      "laps": 13412,
+      "percentage": 25.26,
+      "unseen_category_rate_pct": 0.0
+    },
+    "validation_2024": {
+      "purpose": "Hyperparameter tuning, feature ablation, and champion model selection",
+      "seasons": [2024],
+      "laps": 10286,
+      "percentage": 19.38,
+      "unseen_circuit_rate_pct": 21.4
+    },
+    "held_out_test_2025": {
+      "purpose": "Strict zero-leakage generalisation evaluation (never used for model tuning or selection)",
+      "seasons": [2025],
+      "laps": 19951,
+      "percentage": 37.58,
+      "unseen_circuit_rate_pct": 14.8
+    },
+    "forward_test_2026": {
+      "purpose": "Prospective forward evaluation under 2026 active aerodynamics and new regulations",
+      "seasons": [2026],
+      "laps": 9438,
+      "percentage": 17.78,
+      "unseen_circuit_rate_pct": 12.5
+    }
+  },
+  "cleaning_and_filtering_rules": [
+    {
+      "rule_id": "CLEAN-01",
+      "name": "Pit-in and Pit-out Lap Exclusion",
+      "description": "Pit-in and pit-out laps include pit lane speed-limit transit (60-80 km/h) and stationary box time (2.0-3.5s). These are filtered out from lap-time prediction datasets to prevent artificial skewing of racing pace models. The final evaluated partition contains zero pit-in or pit-out laps."
+    },
+    {
+      "rule_id": "CLEAN-02",
+      "name": "Safety Car and Disruption Filtering",
+      "description": "Laps under Safety Car (SC), Virtual Safety Car (VSC), or red flags are tagged and excluded from green-flag benchmark models. Scored evaluations evaluate racing pace under green-flag conditions."
+    },
+    {
+      "rule_id": "CLEAN-03",
+      "name": "Outlier and Aborted Lap Bounds",
+      "description": "Laps exceeding 140% of baseline dry lap time or exhibiting severe mechanical crawling / spins are filtered to eliminate non-representative racing artifacts."
+    },
+    {
+      "rule_id": "CLEAN-04",
+      "name": "Constructor Name Normalization",
+      "description": "Canonical constructor mapping unifies team identities across commercial rebrandings (e.g., AlphaTauri -> RB, Alfa Romeo -> Sauber / Kick Sauber, Racing Point -> Aston Martin)."
+    }
+  ],
+  "feature_schema": {
+    "version": "3.0.0",
+    "feature_count": 20,
+    "target_variable": "lap_time_s",
+    "features": [
+      {
+        "name": "compound_encoded",
+        "type": "categorical_integer",
+        "description": "Pirelli dry compound encoding: 0=SOFT, 1=MEDIUM, 2=HARD, 3=INTERMEDIATE, 4=WET."
+      },
+      {
+        "name": "circuit_encoded",
+        "type": "categorical_integer",
+        "description": "Known circuit identifier (0-23). Out-of-fold or unseen circuits encode strictly as -1."
+      },
+      {
+        "name": "driver_encoded",
+        "type": "categorical_integer",
+        "description": "Driver categorical encoding. Unseen rookie drivers encode as -1."
+      },
+      {
+        "name": "team_encoded",
+        "type": "categorical_integer",
+        "description": "Constructor categorical encoding. Unseen constructors encode as -1."
+      },
+      {
+        "name": "lap_number",
+        "type": "integer",
+        "description": "Grand Prix lap number (1 to total race laps)."
+      },
+      {
+        "name": "tyre_age_laps",
+        "type": "integer",
+        "description": "Current stint lap age on active tyre set."
+      },
+      {
+        "name": "stint_length",
+        "type": "integer",
+        "description": "Current cumulative stint length."
+      },
+      {
+        "name": "circuit_length_km",
+        "type": "float",
+        "description": "Official FIA circuit lap length in kilometers."
+      },
+      {
+        "name": "circuit_turns",
+        "type": "integer",
+        "description": "Number of classified corners on circuit layout."
+      },
+      {
+        "name": "circuit_pit_loss_s",
+        "type": "float",
+        "description": "Nominal stationary + transit pit lane time loss in seconds."
+      },
+      {
+        "name": "circuit_base_lap_s",
+        "type": "float",
+        "description": "Empirical pole/qualifying baseline lap time for the venue."
+      },
+      {
+        "name": "circuit_deg_severity_idx",
+        "type": "float",
+        "description": "Empirical asphalt roughness and tyre degradation severity multiplier (1.0 = baseline)."
+      },
+      {
+        "name": "track_temp",
+        "type": "float",
+        "description": "Measured or interpolated track surface temperature in Celsius."
+      },
+      {
+        "name": "air_temp",
+        "type": "float",
+        "description": "Ambient air temperature in Celsius."
+      },
+      {
+        "name": "humidity",
+        "type": "float",
+        "description": "Relative humidity percentage (0-100%)."
+      },
+      {
+        "name": "rainfall",
+        "type": "float",
+        "description": "Binary or millimeter precipitation indicator."
+      },
+      {
+        "name": "fuel_load_est_kg",
+        "type": "float",
+        "description": "Estimated remaining fuel mass (starting at ~105-110kg and burning ~1.5-1.9kg/lap)."
+      },
+      {
+        "name": "track_evolution_factor",
+        "type": "float",
+        "description": "Rubber deposit grip improvement factor across the Grand Prix duration."
+      },
+      {
+        "name": "pit_stop_count",
+        "type": "integer",
+        "description": "Number of pit stops completed by the driver prior to current lap."
+      },
+      {
+        "name": "safety_car_delta_prob",
+        "type": "float",
+        "description": "Probabilistic risk modifier for race neutralisation based on historical venue statistics."
+      }
+    ]
+  },
+  "external_limitations": [
+    "Weather telemetry relies on circuit-level meteorological stations; micro-climatic variations (e.g. Rain in Sector 3 while Sector 1 is dry at Spa) are not captured at micro-sector level.",
+    "FastF1 timing data resolution shifted between 2021-2023 (broadcast timing streams) and 2024-2026 (high-frequency telemetry).",
+    "Unseen circuits receive circuit_encoded = -1; physical features (length, turns, base lap, pit loss) generalize well, but unparameterized asphalt micro-roughness causes a measured ~2-5s residual shift.",
+    "2026 forward evaluations incorporate active aerodynamic regulation assumptions modeled through simulated physical modifiers."
+  ]
+}

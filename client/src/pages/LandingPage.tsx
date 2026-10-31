@@ -134,7 +134,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#111318]/90 border border-[#222630] mb-8 shadow-inner">
           <span className="w-2 h-2 rounded-full bg-[#E10600] animate-pulse" />
           <span className="text-[11px] font-mono tracking-widest text-[#858B95] uppercase">
-            FORMULA 1 RACE STRATEGY AI · 2026 CALIBRATED
+            FORMULA 1 · MACHINE LEARNING · DATA SCIENCE RESEARCH PLATFORM
           </span>
           <span className="text-[#222630]">•</span>
           <span className="text-[11px] font-mono text-emerald-400 font-bold">ZERO TARGET LEAKAGE</span>
@@ -150,8 +150,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
         </h1>
 
         {/* Supporting Copy */}
-        <p className="mt-8 text-base sm:text-xl text-[#858B95] max-w-2xl font-normal leading-relaxed">
-          An intelligent race strategy engine built to simulate tyre degradation, evaluate pit windows, and explore the decisions that shape a race.
+        <p className="mt-8 text-base sm:text-xl text-[#858B95] max-w-3xl font-normal leading-relaxed">
+          A scientific machine learning and race strategy simulation platform designed to study tyre degradation mechanics, evaluate dynamic pit windows, and benchmark predictive models across 53,087 clean Formula 1 racing laps.
         </p>
 
         {/* Action Buttons */}
@@ -210,6 +210,78 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               <span className="text-[#C4C9D4] hover:text-white transition-colors">{item}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 3.5: WHAT THE PLATFORM PREDICTS & CORE RESEARCH CAPABILITIES
+          ========================================================================= */}
+      <section className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#181B21] border border-[#222630] text-[11px] font-mono text-[#E10600] mb-4">
+            <Activity className="w-3.5 h-3.5" />
+            <span>RESEARCH SCOPE</span>
+          </div>
+          <h2 className="font-display font-black text-3xl sm:text-5xl text-white uppercase italic tracking-tight">
+            WHAT THE PLATFORM PREDICTS.
+          </h2>
+          <p className="mt-4 text-xs sm:text-sm text-[#858B95] leading-relaxed">
+            PITSTRAT.AI combines machine learning regression with physics-calibrated mechanics to model four interconnected dimensions of Formula 1 race strategy.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] hover:border-red-500/40 transition-all space-y-3">
+            <span className="text-[10px] font-mono font-bold text-red-400 px-2 py-0.5 rounded bg-red-950/30 border border-red-800/30">
+              01 // PACE REGRESSION
+            </span>
+            <h3 className="font-display font-bold text-white text-lg uppercase italic">Green-Flag Lap Times</h3>
+            <p className="text-xs text-[#858B95] leading-relaxed">
+              Predicts instantaneous lap times (s) using 20 features: tyre age, compound wear, fuel burn (~1.7kg/lap), track evolution, and physical circuit geometry.
+            </p>
+            <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-emerald-400">
+              Model A · HistGradientBoosting
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] hover:border-amber-500/40 transition-all space-y-3">
+            <span className="text-[10px] font-mono font-bold text-amber-400 px-2 py-0.5 rounded bg-amber-950/30 border border-amber-800/30">
+              02 // THERMAL WEAR
+            </span>
+            <h3 className="font-display font-bold text-white text-lg uppercase italic">Tyre Degradation Curves</h3>
+            <p className="text-xs text-[#858B95] leading-relaxed">
+              Isolates tyre grip decay from fuel burn using Empirical Bayes shrinkage across 1,723 authentic stints, estimating linear slope and non-linear cliff thresholds.
+            </p>
+            <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-amber-400">
+              Model B · Empirical Bayes C1–C5
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] hover:border-purple-500/40 transition-all space-y-3">
+            <span className="text-[10px] font-mono font-bold text-purple-400 px-2 py-0.5 rounded bg-purple-950/30 border border-purple-800/30">
+              03 // PIT LOSS PHYSICS
+            </span>
+            <h3 className="font-display font-bold text-white text-lg uppercase italic">Pit Transit & SC Advantage</h3>
+            <p className="text-xs text-[#858B95] leading-relaxed">
+              Calculates venue-specific pit loss by decomposing pit lane speed limit transit (60/80 km/h) and stationary box time (2.80s median) under green and SC/VSC speed limits.
+            </p>
+            <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-purple-400">
+              Model C · 1,858 Authentic Stops
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] hover:border-blue-500/40 transition-all space-y-3">
+            <span className="text-[10px] font-mono font-bold text-blue-400 px-2 py-0.5 rounded bg-blue-950/30 border border-blue-800/30">
+              04 // STRATEGY OPTIMIZER
+            </span>
+            <h3 className="font-display font-bold text-white text-lg uppercase italic">Multi-Stop Permutations</h3>
+            <p className="text-xs text-[#858B95] leading-relaxed">
+              Ranks 1, 2, and 3-stop permutations, calculates crossover laps, and evaluates total expected race duration under FIA Article 30.5(m) sporting constraints.
+            </p>
+            <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-blue-400">
+              Model D · Combinatorial Optimizer
+            </div>
+          </div>
         </div>
       </section>
 
@@ -334,13 +406,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-[#181B21] text-[#858B95] border border-[#222630] uppercase">
                   MODULE 02 // 2D CIRCUIT SPECS
                 </span>
-                <span className="text-xs font-mono text-[#858B95]">6 CALIBRATED CIRCUITS</span>
+                <span className="text-xs font-mono text-[#858B95]">6 SCHEMATIC TRACK MAPS</span>
               </div>
               <h3 className="font-display font-black text-2xl sm:text-3xl text-white uppercase italic">
                 Official 2D Track Telemetry
               </h3>
               <p className="text-xs text-[#858B95] leading-relaxed">
-                Authentic 2D track layout diagrams from official FIA survey maps with turn counts, DRS zones, and pit loss benchmarks.
+                2D schematic track layout diagrams with turn counts, DRS zones, and pit loss benchmarks.
               </p>
             </div>
 
@@ -444,7 +516,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             <div className="p-4 rounded-2xl bg-[#08090B] border border-[#1A1E26] space-y-3 font-mono">
               <div className="flex justify-between items-center text-xs">
                 <span className="text-[#858B95]">DEGRADATION SLOPE COMPARISON:</span>
-                <span className="text-emerald-400 text-[11px]">24 FIA VENUES CALIBRATED</span>
+                <span className="text-emerald-400 text-[11px]">24 VENUES INDEXED · 6 SCHEMATIC TRACK MAPS</span>
               </div>
 
               <div className="space-y-2 text-xs">
@@ -491,6 +563,111 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
                 <span>INSPECT DEGRADATION CURVES</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 4.5: END-TO-END PIPELINE ARCHITECTURE
+          ========================================================================= */}
+      <section className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full border-t border-[#1C212A]">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#181B21] border border-[#222630] text-[11px] font-mono text-emerald-400 mb-4">
+            <Workflow className="w-3.5 h-3.5" />
+            <span>FULL SYSTEM LIFECYCLE</span>
+          </div>
+          <h2 className="font-display font-black text-3xl sm:text-5xl text-white uppercase italic tracking-tight">
+            END-TO-END PIPELINE ARCHITECTURE.
+          </h2>
+          <p className="mt-4 text-xs sm:text-sm text-[#858B95] leading-relaxed">
+            From raw FIA telemetry streams and meteorological stations to live browser strategy simulation.
+          </p>
+        </div>
+
+        {/* Pipeline Diagram Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
+          {/* Step 1 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-red-400 font-bold block">01 // INGESTION</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">Data Sources</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                FastF1 timing, OpenF1 stints & pits, Jolpica results, Open-Meteo weather.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-[#5E646E]">
+              53k Laps · 1.8k Stops
+            </div>
+          </div>
+
+          {/* Step 2 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-amber-400 font-bold block">02 // CLEANING</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">Quality Gates</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                Pit-in/out exclusion, green-flag validation, constructor canonicalization.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-emerald-400">
+              Zero In-Lap Skew
+            </div>
+          </div>
+
+          {/* Step 3 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-blue-400 font-bold block">03 // FEATURES</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">20-Feature Schema</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                Track geometry, compound code, shift(1) lag pace, dynamic fuel mass.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-blue-400">
+              v3.0.0 · Causal Lags
+            </div>
+          </div>
+
+          {/* Step 4 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-purple-400 font-bold block">04 // ML CORE</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">Models A, B, C</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                HistGradientBoosting, Empirical Bayes wear, empirical pit transit loss.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-purple-400">
+              2024 Val MedAE 1.14s
+            </div>
+          </div>
+
+          {/* Step 5 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-emerald-400 font-bold block">05 // OPTIMIZER</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">Model D Strategy</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                Permutation search, FIA Art 30.5(m) rules, undercut & SC windows.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-emerald-400">
+              1, 2, 3-Stop Search
+            </div>
+          </div>
+
+          {/* Step 6 */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-col justify-between space-y-3 relative group hover:border-[#384050] transition-colors">
+            <div className="space-y-2">
+              <span className="text-[10px] text-cyan-400 font-bold block">06 // SERVING</span>
+              <h4 className="font-display font-bold text-white uppercase italic text-sm">FastAPI & React</h4>
+              <p className="text-[11px] text-[#858B95] leading-normal font-sans">
+                Serverless AppSail backend with sub-50ms latency & rich React 19 UI.
+              </p>
+            </div>
+            <div className="pt-2 border-t border-[#1C212A] text-[10px] text-cyan-400">
+              Catalyst Serverless
             </div>
           </div>
         </div>
@@ -640,6 +817,66 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             </div>
             <p className="text-[10px] text-[#858B95] font-mono italic">
               Note: Simulated time savings are counterfactual comparisons against naive fixed baselines under identical simulated conditions, not real-world proven savings.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 6.5: SCIENTIFIC DISCLOSURES & ENGINEERING LIMITATIONS
+          ========================================================================= */}
+      <section className="relative py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full border-t border-[#1C212A]">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#181B21] border border-[#222630] text-[11px] font-mono text-cyan-400 mb-4">
+            <Shield className="w-3.5 h-3.5" />
+            <span>HONEST SCIENTIFIC DISCLOSURES</span>
+          </div>
+          <h2 className="font-display font-black text-3xl sm:text-5xl text-white uppercase italic tracking-tight">
+            ENGINEERING LIMITATIONS.
+          </h2>
+          <p className="mt-4 text-xs sm:text-sm text-[#858B95] leading-relaxed">
+            Transparently delineating measured empirical facts from modeled hypotheses and simulation boundaries.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 font-mono text-xs">
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-3">
+            <div className="flex items-center space-x-2 text-amber-400 font-bold">
+              <span>⚠️</span>
+              <span>UNSEEN CIRCUIT GENERALIZATION</span>
+            </div>
+            <p className="text-[11px] text-[#858B95] leading-relaxed font-sans">
+              Physical circuit features (length, turns, base lap, pit loss) are populated for all circuits. When evaluating unseen venues, categorical identity maps to -1, producing an empirical signed residual shift (-2.2s to -5.1s). This gap is hypothesized to stem from unparameterized asphalt macro-roughness and kerb geometries.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-3">
+            <div className="flex items-center space-x-2 text-cyan-400 font-bold">
+              <span>🌦️</span>
+              <span>METEOROLOGICAL RESOLUTION</span>
+            </div>
+            <p className="text-[11px] text-[#858B95] leading-relaxed font-sans">
+              Weather telemetry is sourced from circuit-level weather stations and Open-Meteo GPS interpolations. Micro-climatic fluctuations (such as localized rain across Turn 14 while the main straight is dry at Spa) are treated as venue-wide values.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-3">
+            <div className="flex items-center space-x-2 text-blue-400 font-bold">
+              <span>💨</span>
+              <span>AERODYNAMIC WAKE & TRAFFIC</span>
+            </div>
+            <p className="text-[11px] text-[#858B95] leading-relaxed font-sans">
+              Dirty air turbulence, DRS trains, and slipstreaming are modeled through parameterized pace penalty multipliers based on traffic density, rather than real-time computational fluid dynamics (CFD) wake simulations.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-3">
+            <div className="flex items-center space-x-2 text-purple-400 font-bold">
+              <span>📊</span>
+              <span>COUNTERFACTUAL SIMULATION SCOPE</span>
+            </div>
+            <p className="text-[11px] text-[#858B95] leading-relaxed font-sans">
+              Predicted time savings and strategy rankings are counterfactual comparisons against naive fixed-window baselines under identical simulated conditions. They represent decision-support insights rather than guaranteed real-world race outcomes.
             </p>
           </div>
         </div>

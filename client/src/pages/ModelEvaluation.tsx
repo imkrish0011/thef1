@@ -293,6 +293,109 @@ export const ModelEvaluation: React.FC = () => {
         </div>
       )}
 
+      {/* Models A–D Architecture & Mechanics Research Overview */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between pb-1 border-b border-[#1C212A]">
+          <h2 className="font-display font-black text-lg text-white uppercase italic tracking-wide flex items-center space-x-2">
+            <Cpu className="w-4 h-4 text-[#E10600]" />
+            <span>Four-Model ML Architecture Overview</span>
+          </h2>
+          <span className="text-xs font-mono text-[#858B95]">
+            Strict Causality · Zero Target Leakage
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Model A */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-950/40 text-blue-400 border border-blue-800/40">
+                MODEL A
+              </span>
+              <span className="text-[10px] font-mono text-emerald-400">CHAMPION</span>
+            </div>
+            <h3 className="font-display font-bold text-white text-sm uppercase italic">
+              Lap-Time Regressor
+            </h3>
+            <div className="text-[11px] text-[#858B95] space-y-1 font-mono">
+              <div><strong className="text-zinc-300">Class:</strong> HistGradientBoosting</div>
+              <div><strong className="text-zinc-300">Inputs:</strong> 20 Features (Track, Fuel, Weather)</div>
+              <div><strong className="text-zinc-300">Target:</strong> Clean Lap Time (seconds)</div>
+              <div><strong className="text-zinc-300">Key Metric:</strong> 2024 Val MedAE 1.137s</div>
+            </div>
+            <p className="text-[10px] text-[#717680] leading-normal pt-1 border-t border-[#1C212A]">
+              Binned histogram splits with strict shift(1) lag pace; out-of-fold circuits encode as -1 with physical features populated.
+            </p>
+          </div>
+
+          {/* Model B */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950/40 text-amber-400 border border-amber-800/40">
+                MODEL B
+              </span>
+              <span className="text-[10px] font-mono text-amber-400">BAYESIAN</span>
+            </div>
+            <h3 className="font-display font-bold text-white text-sm uppercase italic">
+              Tyre Degradation Engine
+            </h3>
+            <div className="text-[11px] text-[#858B95] space-y-1 font-mono">
+              <div><strong className="text-zinc-300">Class:</strong> Empirical Bayes Shrinkage</div>
+              <div><strong className="text-zinc-300">Inputs:</strong> Compound C1–C5, Age, Track Temp</div>
+              <div><strong className="text-zinc-300">Dataset:</strong> 1,723 Authentic Stints</div>
+              <div><strong className="text-zinc-300">Fuel Burn:</strong> -0.033s/lap Isolated</div>
+            </div>
+            <p className="text-[10px] text-[#717680] leading-normal pt-1 border-t border-[#1C212A]">
+              Regularizes sparse wet/intermediate compounds while modeling non-linear thermal cliff thresholds.
+            </p>
+          </div>
+
+          {/* Model C */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-purple-950/40 text-purple-400 border border-purple-800/40">
+                MODEL C
+              </span>
+              <span className="text-[10px] font-mono text-purple-400">PHYSICS</span>
+            </div>
+            <h3 className="font-display font-bold text-white text-sm uppercase italic">
+              Pit Transit & Loss Model
+            </h3>
+            <div className="text-[11px] text-[#858B95] space-y-1 font-mono">
+              <div><strong className="text-zinc-300">Class:</strong> Dual Geometry + Box Time</div>
+              <div><strong className="text-zinc-300">Inputs:</strong> Circuit Speed Limit, SC State</div>
+              <div><strong className="text-zinc-300">Dataset:</strong> 1,858 Authentic Stops</div>
+              <div><strong className="text-zinc-300">Stationary:</strong> 2.80s Median Box Time</div>
+            </div>
+            <p className="text-[10px] text-[#717680] leading-normal pt-1 border-t border-[#1C212A]">
+              Separates speed limiter delta from service duration; models ~11s SC/VSC pit delta advantage.
+            </p>
+          </div>
+
+          {/* Model D */}
+          <div className="p-4 rounded-2xl bg-[#0D0F14] border border-[#222630] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/40">
+                MODEL D
+              </span>
+              <span className="text-[10px] font-mono text-emerald-400">CONSTRAINED</span>
+            </div>
+            <h3 className="font-display font-bold text-white text-sm uppercase italic">
+              Strategy Optimization Engine
+            </h3>
+            <div className="text-[11px] text-[#858B95] space-y-1 font-mono">
+              <div><strong className="text-zinc-300">Class:</strong> Combinatorial Race Simulator</div>
+              <div><strong className="text-zinc-300">Search:</strong> 1-Stop, 2-Stop, 3-Stop Laps</div>
+              <div><strong className="text-zinc-300">Regulation:</strong> FIA Art. 30.5(m) Modeled</div>
+              <div><strong className="text-zinc-300">Backtest:</strong> 58.6% Stop Count Match</div>
+            </div>
+            <p className="text-[10px] text-[#717680] leading-normal pt-1 border-t border-[#1C212A]">
+              Exhaustively evaluates stint combinations under mandatory compound rules and SC arrival risks.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {(Object.keys(partitions) as PartitionKey[]).map((key) => {
           const p = partitions[key];

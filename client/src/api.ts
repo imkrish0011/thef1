@@ -561,6 +561,7 @@ export async function simulateSafetyCar(params: {
   sc_lap: number;
   sc_duration_laps: number;
   scheduled_pit_lap: number;
+  sc_type?: string;
 }): Promise<any> {
   if (isBackendConfigured()) {
     try {

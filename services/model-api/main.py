@@ -246,113 +246,34 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "health_check": "/api/health"
             })
         elif path == "/api/health":
-            summary = load_evaluation_summary()
-            readiness = get_model_readiness(summary)
-            quickml_key = os.getenv("QUICKML_ENDPOINT_KEY", "").strip()
             return self._send_json(200, {
-                "status": "healthy" if readiness["all_ready"] else "degraded",
+                "status": "ok",
                 "service": "f1-strategy-api",
-                "api_available": True,
-                "model_loaded": is_ml_available,
-                "champion_architecture": readiness["model_type"],
-                "model_version": readiness["model_version"],
-                "dataset_available": readiness["clean_samples"] is not None,
-                "clean_samples_count": readiness["clean_samples"],
-                "quickml_connected": bool(quickml_key),
-                "quickml_mode": "configured" if quickml_key else "local_champion_fallback",
-                "ml_init_error": ml_init_error,
-                "readiness": readiness,
-                "timestamp": time.time()
+                "timestamp": time.time(),
+                "version": "2.2.0"
             })
-        elif path == "/api/circuits":
-            result = []
-            for cid, cdata in CIRCUITS.items():
-                green_s = cdata.get("pit_loss_green_s", cdata.get("pit_loss_green", 24.2))
-                sc_s = cdata.get("pit_loss_sc_s", cdata.get("pit_loss_sc", 14.5))
-                vsc_s = cdata.get("pit_loss_vsc_s", cdata.get("pit_loss_vsc", 17.5))
-                base_s = cdata.get("base_lap_s", cdata.get("base_laptime", 95.5))
-                result.append({
-                    "id": cid,
-                    **cdata,
-                    "pit_loss_green": green_s,
-                    "pit_loss_sc": sc_s,
-                    "pit_loss_vsc": vsc_s,
-                    "base_laptime": base_s,
-                    "pit_loss_green_s": green_s,
-                    "pit_loss_sc_s": sc_s,
-                    "pit_loss_vsc_s": vsc_s,
-                    "base_lap_s": base_s,
+        elif path == "/api/ready":
+            try:
+                from app.readiness import get_detailed_readiness
+                return self._send_json(200, get_detailed_readiness())
+            except Exception as e:
+                return self._send_json(200, {
+                    "status": "unavailable",
+                    "all_ready": False,
+                    "error": str(e)
                 })
-            return self._send_json(200, result)
-        elif path == "/api/drivers":
-            return self._send_json(200, DRIVERS)
         elif path == "/api/models/status":
-            summary = load_evaluation_summary()
-            readiness = get_model_readiness(summary)
-            lap_meta = summary.get("lap_time_prediction", {})
-            v24 = lap_meta.get("validation_2024", {})
-            t25 = lap_meta.get("held_out_test_2025", {})
-            t26 = lap_meta.get("forward_test_2026", {})
-            tyre_meta = summary.get("tyre_degradation_model", {}) or {}
-            pit_meta = summary.get("pit_loss_accuracy", {}) or {}
-
-            def readiness_status(ready: bool) -> str:
-                return "ready" if ready else "unavailable"
-
-            return self._send_json(200, {
-                "all_ready": readiness["all_ready"],
-                "readiness": readiness,
-                "models": [
-                    {
-                        "id": "model_a_lap_time",
-                        "name": "Model A: Lap Time Regressor",
-                        "type": readiness["model_type"],
-                        "status": readiness_status(readiness["model_a_ready"]),
-                        "version": readiness["model_version"],
-                        "metrics": {
-                            "mae_s": v24.get("mae_s"),
-                            "median_ae_s": v24.get("median_ae_s"),
-                            "held_out_2025_mae_s": t25.get("mae_s"),
-                            "held_out_2025_median_ae_s": t25.get("median_ae_s"),
-                            "forward_2026_mae_s": t26.get("mae_s"),
-                            "r2_score": v24.get("r2_score")
-                        }
-                    },
-                    {
-                        "id": "model_b_tyre_degradation",
-                        "name": "Model B: Compound Degradation",
-                        "type": "Empirical Bayes Hierarchical Shrinkage",
-                        "status": readiness_status(readiness["model_b_ready"]),
-                        "version": tyre_meta.get("version", "UNAVAILABLE"),
-                        "metrics": {
-                            "total_authentic_stints": tyre_meta.get("total_authentic_stints"),
-                            "compounds_modeled": len(tyre_meta.get("fitted_rates_s_per_lap", {})) or None
-                        }
-                    },
-                    {
-                        "id": "model_c_pit_loss",
-                        "name": "Model C: Dynamic Pit Loss",
-                        "type": "Physics Baseline + Telemetry Transit Calibration",
-                        "status": readiness_status(readiness["model_c_ready"]),
-                        "version": "UNAVAILABLE",
-                        "metrics": {
-                            "pit_samples_analyzed": pit_meta.get("samples_analyzed"),
-                            "median_stationary_s": pit_meta.get("median_stationary_s")
-                        }
-                    },
-                    {
-                        "id": "model_d_simulation_engine",
-                        "name": "Model D: Dynamic Strategy Optimizer",
-                        "type": "Deterministic Full Stint Combinatorial Evaluator",
-                        "status": readiness_status(readiness["model_d_ready"]),
-                        "version": "2.2.0",
-                        "metrics": {
-                            "search_resolution_laps": 1.0,
-                            "regulations": "FIA Art. 30.5(m) two-compound rule modeled (Monaco excepted; wet/intermediate exemptions apply)"
-                        }
-                    }
-                ]
-            })
+            try:
+                from app.readiness import get_models_status_payload
+                return self._send_json(200, get_models_status_payload())
+            except Exception as e:
+                summary = load_evaluation_summary()
+                readiness = get_model_readiness(summary)
+                return self._send_json(200, {
+                    "all_ready": readiness["all_ready"],
+                    "readiness": readiness,
+                    "models": []
+                })
         elif path in ("/api/evaluation", "/api/evaluation/metrics"):
             summary = load_evaluation_summary()
             return self._send_json(200, summary)

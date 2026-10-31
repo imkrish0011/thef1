@@ -30,112 +30,14 @@ lap_model = LapTimeModel()
 deg_model = TyreDegradationModel()
 pit_model = PitLossModel()
 
+from app.readiness import get_models_status_payload
+
 @router.get("/models/status")
 def get_models_status():
     """Retrieve operational status, versioning, and validation metrics for all 4 models.
-    Strictly verifies artifact presence, model fitting, and feature mapping validity.
+    Strictly verifies artifact presence on disk, in-memory loading, and live inference.
     """
-    lap_artifact = MODELS_DIR / "lap_time_model.joblib"
-    lap_meta_file = MODELS_DIR / "lap_time_model_meta.json"
-    deg_artifact = MODELS_DIR / "degradation_model.joblib"
-    deg_meta_file = MODELS_DIR / "degradation_model_meta.json"
-    pit_meta_file = MODELS_DIR / "pit_loss_model_meta.json"
-
-    lap_meta = {}
-    if lap_meta_file.exists():
-        try:
-            with open(lap_meta_file, "r", encoding="utf-8") as f:
-                lap_meta = json.load(f)
-        except Exception as e:
-            logger.warning(f"Failed to read lap_meta: {e}")
-
-    deg_meta = {}
-    if deg_meta_file.exists():
-        try:
-            with open(deg_meta_file, "r", encoding="utf-8") as f:
-                deg_meta = json.load(f)
-        except Exception as e:
-            logger.warning(f"Failed to read deg_meta: {e}")
-
-    pit_meta = {}
-    if pit_meta_file.exists():
-        try:
-            with open(pit_meta_file, "r", encoding="utf-8") as f:
-                pit_meta = json.load(f)
-        except Exception as e:
-            logger.warning(f"Failed to read pit_meta: {e}")
-
-    # Operational readiness verification
-    mappings_valid = bool(lap_model.feature_builder and lap_model.feature_builder.is_valid)
-    lap_ready = bool(lap_artifact.exists() and lap_model.is_fitted and mappings_valid)
-    deg_ready = bool(deg_artifact.exists() and len(deg_model.compound_params) > 0)
-    pit_ready = bool(pit_meta_file.exists() and len(pit_model.empirical_circuit_loss) > 0)
-    all_ready = bool(lap_ready and deg_ready and pit_ready)
-
-    val_metrics = lap_meta.get("validation_2024_metrics", {})
-    test_metrics = lap_meta.get("held_out_test_2025_metrics", {})
-
-    return {
-        "models": [
-            {
-                "id": "model_a_lap_time",
-                "name": "Model A: Green-Flag Lap Time Predictor",
-                "type": lap_meta.get("model_type", "HistGradientBoostingRegressor"),
-                "status": "ready" if lap_ready else "unavailable",
-                "version": lap_meta.get("version", "2.2.0"),
-                "metrics": {
-                    "mae_s": val_metrics.get("mae_s"),
-                    "median_ae_s": val_metrics.get("median_ae_s"),
-                    "rmse_s": val_metrics.get("rmse_s"),
-                    "r2": val_metrics.get("r2_score"),
-                    "held_out_2025_mae_s": test_metrics.get("mae_s"),
-                    "held_out_2025_median_ae_s": test_metrics.get("median_ae_s")
-                } if (val_metrics or test_metrics) else None
-            },
-            {
-                "id": "model_b_degradation",
-                "name": "Model B: Compound Wear & Thermal Cliff Estimator",
-                "type": "Empirical Bayes Hierarchical Shrinkage",
-                "status": "ready" if deg_ready else "unavailable",
-                "version": deg_meta.get("version", "2.0.0"),
-                "metrics": {
-                    "compounds_supported": ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE", "WET"],
-                    "authentic_stints_analyzed": deg_meta.get("total_authentic_stints", 1723),
-                    "thermal_sensitivity": "+1.5% / °C above 30°C"
-                }
-            },
-            {
-                "id": "model_c_pit_loss",
-                "name": "Model C: Pit Lane Transit & Service Loss Estimator",
-                "type": "Empirical Geometry & Stationary Distribution",
-                "status": "ready" if pit_ready else "unavailable",
-                "version": pit_meta.get("version", "2.0.0"),
-                "metrics": {
-                    "circuits_calibrated": len(CIRCUIT_DATABASE),
-                    "benchmark_stationary_s": pit_model.benchmark_stationary
-                }
-            },
-            {
-                "id": "model_d_strategy_engine",
-                "name": "Model D: Multi-Stop Strategy Optimization Engine",
-                "type": "Constrained Combinatorial Race Simulator",
-                "status": "ready" if all_ready else "degraded_physics_fallback",
-                "version": "2.2.0",
-                "metrics": {
-                    "regulations_enforced": "FIA Minimum 2 Dry Slick Compounds",
-                    "sc_vsc_advantage_modeled": True,
-                    "fine_grained_search": True
-                }
-            }
-        ],
-        "all_ready": all_ready,
-        "artifact_verification": {
-            "lap_time_model_joblib": lap_artifact.exists(),
-            "degradation_model_joblib": deg_artifact.exists(),
-            "pit_loss_model_meta": pit_meta_file.exists(),
-            "categorical_mappings_valid": mappings_valid
-        }
-    }
+    return get_models_status_payload()
 
 @router.get("/models/degradation-curve")
 def get_degradation_curve(

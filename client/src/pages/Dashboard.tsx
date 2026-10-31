@@ -118,8 +118,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
               Empirical Bayes shrinkage across 1,723 authentic stints + Pirelli compound priors.
             </p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-xs font-mono">
-              <span className="text-[#858B95]">Calibrated Venues:</span>
-              <span className="text-amber-400 font-bold">24 Circuits</span>
+              <span className="text-[#858B95]">Indexed Venues:</span>
+              <span className="text-amber-400 font-bold">24 Circuits (6 Schematic Track Maps)</span>
             </div>
           </div>
 
