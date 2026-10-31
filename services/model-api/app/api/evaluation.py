@@ -51,7 +51,11 @@ def get_evaluation_metrics():
         "tyre_degradation_model": summary.get("tyre_degradation_model", {}),
         "pit_loss_accuracy": summary.get("pit_loss_accuracy", {}),
         "strategy_backtest_alignment": summary.get("strategy_backtest_alignment", {}),
-        "performance_by_compound": summary.get("performance_by_compound", [])
+        "performance_by_compound": summary.get("performance_by_compound", []),
+        "performance_by_circuit": summary.get("performance_by_circuit", []),
+        "performance_by_driver": summary.get("performance_by_driver", []),
+        "generalization_analysis": summary.get("generalization_analysis", {}),
+        "mae_vs_median_investigation": summary.get("mae_vs_median_investigation", "")
     }
 
 @router.get("/evaluation/benchmark")

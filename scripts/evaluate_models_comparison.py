@@ -19,9 +19,7 @@ import pandas as pd
 import joblib
 
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score, median_absolute_error
-from sklearn.ensemble import HistGradientBoostingRegressor
-import lightgbm as lgb
-import xgboost as xgb
+from sklearn.ensemble import HistGradientBoostingRegressor, GradientBoostingRegressor
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
@@ -122,11 +120,8 @@ def run_benchmark():
         "HistGradientBoosting": HistGradientBoostingRegressor(
             max_iter=200, learning_rate=0.045, max_depth=7, min_samples_leaf=15, l2_regularization=0.1, random_state=42
         ),
-        "LightGBM": lgb.LGBMRegressor(
-            n_estimators=200, learning_rate=0.045, max_depth=7, num_leaves=31, subsample=0.85, colsample_bytree=0.85, random_state=42, verbose=-1
-        ),
-        "XGBoost": xgb.XGBRegressor(
-            n_estimators=200, learning_rate=0.045, max_depth=6, subsample=0.85, colsample_bytree=0.85, random_state=42, verbosity=0
+        "GradientBoosting": GradientBoostingRegressor(
+            n_estimators=100, learning_rate=0.06, max_depth=5, min_samples_leaf=15, random_state=42
         )
     }
 

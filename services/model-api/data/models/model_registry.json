@@ -81,7 +81,14 @@
     "fuel_penalty_s",
     "air_temp",
     "track_temp",
-    "rainfall"
+    "rainfall",
+    "circuit_length_km",
+    "circuit_turns",
+    "circuit_pit_loss_s",
+    "circuit_base_lap_s",
+    "circuit_deg_severity_idx",
+    "tyre_age_squared",
+    "compound_temp_interaction"
   ],
   "target": "lap_time_s",
   "validation_protocol": {

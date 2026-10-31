@@ -2,7 +2,7 @@
   "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Forward: 2026)",
   "future_data_leakage_prevented": true,
   "target_leakage_audit": "PASSED (Prior lap shift(1) strictly causal; zero target lap_time_s in inputs; no bfill)",
-  "mae_vs_median_investigation": "ROOT CAUSE ANALYSIS OF MAE VS MEDIAN AE: Across all held-out evaluation sets (2024 Val: Median AE 1.1799s vs MAE 5.6362s; 2025 Test: Median AE 2.1305s vs MAE 6.3574s), median absolute error is approximately 1.1-2.1s, demonstrating high regression fidelity on standard green-flag racing laps. The higher mean absolute error is driven by extreme positive residual outliers caused by: (1) In-lap and out-lap deceleration before pit sensors trigger, (2) Wet-to-dry transition laps, and (3) Unseen circuits where encoding as -1 shifts baseline predictions by ~8-11s.",
+  "mae_vs_median_investigation": "ROOT CAUSE ANALYSIS OF MAE VS MEDIAN AE: Across all held-out evaluation sets (2024 Val: Median AE 1.1374s vs MAE 4.4823s; 2025 Test: Median AE 2.0807s vs MAE 5.4716s), median absolute error is approximately 1.1-2.1s, demonstrating high regression fidelity on standard green-flag racing laps. The higher mean absolute error is driven by extreme positive residual outliers caused by: (1) In-lap and out-lap deceleration before pit sensors trigger, (2) Wet-to-dry transition laps, and (3) Unseen circuits where encoding as -1 shifts baseline predictions by ~8-11s.",
   "weather_coverage": {
     "total_evaluated_events": 29,
     "events_with_authentic_weather_file": 29,
@@ -55,28 +55,28 @@
       "2024": {
         "known_circuits": {
           "samples": 7387,
-          "mae_s": 3.267,
-          "median_ae_s": 0.797
+          "mae_s": 3.355,
+          "median_ae_s": 0.73
         },
         "unseen_circuits": {
           "samples": 2899,
-          "mae_s": 11.673,
-          "median_ae_s": 11.848
+          "mae_s": 7.355,
+          "median_ae_s": 5.244
         },
         "known_drivers": {
           "samples": 10239,
-          "mae_s": 5.638,
-          "median_ae_s": 1.19
+          "mae_s": 4.481,
+          "median_ae_s": 1.138
         },
         "unseen_drivers": {
           "samples": 47,
-          "mae_s": 5.168,
-          "median_ae_s": 0.386
+          "mae_s": 4.748,
+          "median_ae_s": 1.017
         },
         "known_teams": {
           "samples": 10286,
-          "mae_s": 5.636,
-          "median_ae_s": 1.18
+          "mae_s": 4.482,
+          "median_ae_s": 1.137
         },
         "unseen_teams": {
           "samples": 0,
@@ -87,28 +87,28 @@
       "2025": {
         "known_circuits": {
           "samples": 9374,
-          "mae_s": 4.71,
-          "median_ae_s": 0.998
+          "mae_s": 5.167,
+          "median_ae_s": 1.112
         },
         "unseen_circuits": {
           "samples": 10577,
-          "mae_s": 7.817,
-          "median_ae_s": 5.243
+          "mae_s": 5.741,
+          "median_ae_s": 4.149
         },
         "known_drivers": {
           "samples": 14037,
-          "mae_s": 6.368,
-          "median_ae_s": 2.108
+          "mae_s": 5.62,
+          "median_ae_s": 2.137
         },
         "unseen_drivers": {
           "samples": 5914,
-          "mae_s": 6.332,
-          "median_ae_s": 2.177
+          "mae_s": 5.12,
+          "median_ae_s": 1.979
         },
         "known_teams": {
           "samples": 19951,
-          "mae_s": 6.357,
-          "median_ae_s": 2.13
+          "mae_s": 5.472,
+          "median_ae_s": 2.081
         },
         "unseen_teams": {
           "samples": 0,
@@ -119,33 +119,33 @@
       "2026": {
         "known_circuits": {
           "samples": 5618,
-          "mae_s": 3.92,
-          "median_ae_s": 0.821
+          "mae_s": 4.168,
+          "median_ae_s": 1.064
         },
         "unseen_circuits": {
           "samples": 3820,
-          "mae_s": 9.864,
-          "median_ae_s": 7.723
+          "mae_s": 6.842,
+          "median_ae_s": 4.627
         },
         "known_drivers": {
           "samples": 6212,
-          "mae_s": 6.333,
-          "median_ae_s": 1.858
+          "mae_s": 5.25,
+          "median_ae_s": 1.738
         },
         "unseen_drivers": {
           "samples": 3226,
-          "mae_s": 6.313,
-          "median_ae_s": 1.945
+          "mae_s": 5.251,
+          "median_ae_s": 1.698
         },
         "known_teams": {
           "samples": 7913,
-          "mae_s": 6.186,
-          "median_ae_s": 1.736
+          "mae_s": 5.184,
+          "median_ae_s": 1.642
         },
         "unseen_teams": {
           "samples": 1525,
-          "mae_s": 7.049,
-          "median_ae_s": 2.863
+          "mae_s": 5.595,
+          "median_ae_s": 2.202
         }
       }
     },
@@ -582,46 +582,46 @@
   },
   "lap_time_prediction": {
     "model_type": "HistGradientBoostingRegressor (Champion)",
-    "mae_s": 6.112,
-    "median_ae_s": 1.7641,
-    "rmse_s": 11.0828,
-    "r2_score": 0.3797,
+    "mae_s": 5.1351,
+    "median_ae_s": 1.7377,
+    "rmse_s": 9.9506,
+    "r2_score": 0.5,
     "headline_out_of_sample": {
       "samples": 30237,
-      "mae_s": 6.112,
-      "median_ae_s": 1.7641,
-      "rmse_s": 11.0828,
-      "r2_score": 0.3797
+      "mae_s": 5.1351,
+      "median_ae_s": 1.7377,
+      "rmse_s": 9.9506,
+      "r2_score": 0.5
     },
     "validation_2024": {
       "samples": 10286,
-      "mae_s": 5.6362,
-      "median_ae_s": 1.1799,
-      "rmse_s": 11.0883,
-      "r2_score": 0.1035,
-      "relative_accuracy_pct": 93.75,
+      "mae_s": 4.4823,
+      "median_ae_s": 1.1374,
+      "rmse_s": 9.4742,
+      "r2_score": 0.3455,
+      "relative_accuracy_pct": 95.03,
       "baseline_dummy_mae_s": 8.8117,
-      "error_reduction_vs_baseline_pct": 36.0
+      "error_reduction_vs_baseline_pct": 49.1
     },
     "held_out_test_2025": {
       "samples": 19951,
-      "mae_s": 6.3574,
-      "median_ae_s": 2.1305,
-      "rmse_s": 11.0799,
-      "r2_score": 0.4647,
-      "relative_accuracy_pct": 92.99,
+      "mae_s": 5.4716,
+      "median_ae_s": 2.0807,
+      "rmse_s": 10.1875,
+      "r2_score": 0.5475,
+      "relative_accuracy_pct": 93.97,
       "baseline_dummy_mae_s": 11.4933,
-      "error_reduction_vs_baseline_pct": 44.7
+      "error_reduction_vs_baseline_pct": 52.4
     },
     "forward_test_2026": {
       "samples": 9438,
-      "mae_s": 6.3258,
-      "median_ae_s": 1.8776,
-      "rmse_s": 11.6199,
-      "r2_score": 0.4813,
-      "relative_accuracy_pct": 93.04,
+      "mae_s": 5.2504,
+      "median_ae_s": 1.7237,
+      "rmse_s": 10.6676,
+      "r2_score": 0.5628,
+      "relative_accuracy_pct": 94.22,
       "baseline_dummy_mae_s": 12.1447,
-      "error_reduction_vs_baseline_pct": 47.9
+      "error_reduction_vs_baseline_pct": 56.8
     },
     "training_samples": 13412,
     "total_clean_samples": 53087
@@ -655,83 +655,56 @@
       }
     },
     "HistGradientBoosting": {
-      "fit_time_s": 5.09,
+      "fit_time_s": 0.76,
       "validation_2024": {
-        "mae_s": 5.6362,
-        "rmse_s": 11.0883,
-        "r2_score": 0.1035,
-        "median_ae_s": 1.1799,
-        "relative_accuracy_pct": 93.75,
+        "mae_s": 4.4823,
+        "rmse_s": 9.4742,
+        "r2_score": 0.3455,
+        "median_ae_s": 1.1374,
+        "relative_accuracy_pct": 95.03,
         "samples": 10286
       },
       "held_out_test_2025": {
-        "mae_s": 6.3574,
-        "rmse_s": 11.0799,
-        "r2_score": 0.4647,
-        "median_ae_s": 2.1305,
-        "relative_accuracy_pct": 92.99,
+        "mae_s": 5.4716,
+        "rmse_s": 10.1875,
+        "r2_score": 0.5475,
+        "median_ae_s": 2.0807,
+        "relative_accuracy_pct": 93.97,
         "samples": 19951
       },
       "forward_test_2026": {
-        "mae_s": 6.3258,
-        "rmse_s": 11.6199,
-        "r2_score": 0.4813,
-        "median_ae_s": 1.8776,
-        "relative_accuracy_pct": 93.04,
+        "mae_s": 5.2504,
+        "rmse_s": 10.6676,
+        "r2_score": 0.5628,
+        "median_ae_s": 1.7237,
+        "relative_accuracy_pct": 94.22,
         "samples": 9438
       }
     },
-    "LightGBM": {
-      "fit_time_s": 0.3,
+    "GradientBoosting": {
+      "fit_time_s": 3.67,
       "validation_2024": {
-        "mae_s": 5.6514,
-        "rmse_s": 10.6134,
-        "r2_score": 0.1787,
-        "median_ae_s": 1.7257,
-        "relative_accuracy_pct": 93.74,
+        "mae_s": 4.2538,
+        "rmse_s": 9.0138,
+        "r2_score": 0.4076,
+        "median_ae_s": 1.1812,
+        "relative_accuracy_pct": 95.29,
         "samples": 10286
       },
       "held_out_test_2025": {
-        "mae_s": 6.3119,
-        "rmse_s": 11.0255,
-        "r2_score": 0.4699,
-        "median_ae_s": 2.0669,
-        "relative_accuracy_pct": 93.04,
+        "mae_s": 5.5163,
+        "rmse_s": 10.0611,
+        "r2_score": 0.5586,
+        "median_ae_s": 2.0458,
+        "relative_accuracy_pct": 93.92,
         "samples": 19951
       },
       "forward_test_2026": {
-        "mae_s": 6.5679,
-        "rmse_s": 11.9405,
-        "r2_score": 0.4522,
-        "median_ae_s": 1.8844,
-        "relative_accuracy_pct": 92.77,
-        "samples": 9438
-      }
-    },
-    "XGBoost": {
-      "fit_time_s": 1.25,
-      "validation_2024": {
-        "mae_s": 5.3409,
-        "rmse_s": 10.5039,
-        "r2_score": 0.1956,
-        "median_ae_s": 1.299,
-        "relative_accuracy_pct": 94.08,
-        "samples": 10286
-      },
-      "held_out_test_2025": {
-        "mae_s": 6.402,
-        "rmse_s": 10.9121,
-        "r2_score": 0.4808,
-        "median_ae_s": 2.4574,
-        "relative_accuracy_pct": 92.94,
-        "samples": 19951
-      },
-      "forward_test_2026": {
-        "mae_s": 6.5946,
-        "rmse_s": 11.8549,
-        "r2_score": 0.4601,
-        "median_ae_s": 2.2946,
-        "relative_accuracy_pct": 92.74,
+        "mae_s": 4.9811,
+        "rmse_s": 9.836,
+        "r2_score": 0.6283,
+        "median_ae_s": 1.5613,
+        "relative_accuracy_pct": 94.52,
         "samples": 9438
       }
     }
@@ -761,7 +734,7 @@
       "INTERMEDIATE",
       "WET"
     ],
-    "calibrated_circuits_count": 22,
+    "calibrated_circuits_count": 24,
     "calibrated_drivers_count": 27
   },
   "pit_loss_accuracy": {
@@ -775,28 +748,28 @@
   "strategy_backtest_alignment": {
     "total_evaluated_races": 29,
     "total_available_races": 30,
-    "exact_strategy_match_rate": "24.1%",
-    "exact_strategy_matches": "7 / 29",
-    "partial_strategy_match_rate": "62.1%",
-    "partial_strategy_matches": "18 / 29",
-    "stop_count_accuracy": "55.2%",
-    "stop_count_matches": "16 / 29",
-    "pole_sitter_strategy_match_rate": "62.1%",
-    "winning_strategy_match_rate": "62.1%",
+    "exact_strategy_match_rate": "34.5%",
+    "exact_strategy_matches": "10 / 29",
+    "partial_strategy_match_rate": "48.3%",
+    "partial_strategy_matches": "14 / 29",
+    "stop_count_accuracy": "58.6%",
+    "stop_count_matches": "17 / 29",
+    "pole_sitter_strategy_match_rate": "48.3%",
+    "winning_strategy_match_rate": "48.3%",
     "pit_window_hit_rate": "24.5%",
     "pit_window_hits": "13 / 53",
     "optimal_pit_window_accuracy": "24.5% within \u00b13 laps (13/53)",
-    "pit_window_mae_laps": 8.76,
-    "pit_window_matched_mae_laps": 8.76,
-    "pit_window_bipartite_penalized_mae_laps": 12.95,
+    "pit_window_mae_laps": 7.95,
+    "pit_window_matched_mae_laps": 7.95,
+    "pit_window_bipartite_penalized_mae_laps": 12.13,
     "evaluated_races_count": 29,
-    "average_time_saved_vs_fixed_baseline_s": 25.86,
-    "median_time_saved_vs_fixed_baseline_s": 10.09,
-    "average_simulated_improvement_over_fixed_baseline_s": 25.86,
-    "median_simulated_improvement_over_fixed_baseline_s": 10.09,
-    "average_simulated_delta_to_actual_strategy_s": 50.9,
-    "median_simulated_delta_to_actual_strategy_s": 27.87,
-    "negative_savings_count": 0,
+    "average_time_saved_vs_fixed_baseline_s": 33.45,
+    "median_time_saved_vs_fixed_baseline_s": 6.6,
+    "average_simulated_improvement_over_fixed_baseline_s": 33.45,
+    "median_simulated_improvement_over_fixed_baseline_s": 6.6,
+    "average_simulated_delta_to_actual_strategy_s": 65.24,
+    "median_simulated_delta_to_actual_strategy_s": 29.26,
+    "negative_savings_count": 1,
     "failed_optimizations_count": 0,
     "selection_rule": "Strictly causal pre-race starting grid pole position (grid_position == 1). Zero lookahead into race finish.",
     "counterfactual_method": "Identical-condition in-silico simulation of naive fixed baseline and observed authentic strategy. Not real-world time savings.",
@@ -842,306 +815,306 @@
   "performance_by_compound": [
     {
       "compound": "HARD",
-      "mae_s": 5.212,
-      "median_ae_s": 1.383,
-      "rmse_s": 9.473,
+      "mae_s": 4.699,
+      "median_ae_s": 1.7,
+      "rmse_s": 8.856,
       "samples": 8539
     },
     {
       "compound": "INTERMEDIATE",
-      "mae_s": 10.626,
-      "median_ae_s": 3.873,
-      "rmse_s": 17.758,
+      "mae_s": 12.706,
+      "median_ae_s": 9.673,
+      "rmse_s": 17.019,
       "samples": 1115
     },
     {
       "compound": "MEDIUM",
-      "mae_s": 6.798,
-      "median_ae_s": 2.923,
-      "rmse_s": 11.498,
+      "mae_s": 5.457,
+      "median_ae_s": 1.971,
+      "rmse_s": 10.636,
       "samples": 7602
     },
     {
       "compound": "SOFT",
-      "mae_s": 6.978,
-      "median_ae_s": 2.578,
-      "rmse_s": 11.004,
+      "mae_s": 4.967,
+      "median_ae_s": 2.096,
+      "rmse_s": 8.991,
       "samples": 2695
     }
   ],
   "performance_by_circuit": [
     {
       "event_name": "Monaco Grand Prix",
-      "mae_s": 2.875,
-      "median_ae_s": 0.82,
+      "mae_s": 3.338,
+      "median_ae_s": 1.48,
       "samples": 1327
     },
     {
       "event_name": "Hungarian Grand Prix",
-      "mae_s": 2.665,
-      "median_ae_s": 1.337,
+      "mae_s": 2.145,
+      "median_ae_s": 0.925,
       "samples": 1290
     },
     {
       "event_name": "Dutch Grand Prix",
-      "mae_s": 7.142,
-      "median_ae_s": 2.122,
+      "mae_s": 8.17,
+      "median_ae_s": 5.003,
       "samples": 1263
     },
     {
       "event_name": "Canadian Grand Prix",
-      "mae_s": 3.276,
-      "median_ae_s": 0.647,
+      "mae_s": 5.048,
+      "median_ae_s": 1.332,
       "samples": 1198
     },
     {
       "event_name": "Mexico City Grand Prix",
-      "mae_s": 2.991,
-      "median_ae_s": 1.654,
+      "mae_s": 2.484,
+      "median_ae_s": 0.921,
       "samples": 1188
     },
     {
       "event_name": "Singapore Grand Prix",
-      "mae_s": 12.217,
-      "median_ae_s": 12.531,
+      "mae_s": 6.49,
+      "median_ae_s": 6.793,
       "samples": 1163
     },
     {
       "event_name": "Emilia Romagna Grand Prix",
-      "mae_s": 6.91,
-      "median_ae_s": 2.325,
+      "mae_s": 5.848,
+      "median_ae_s": 1.532,
       "samples": 1112
     },
     {
       "event_name": "Spanish Grand Prix",
-      "mae_s": 2.81,
-      "median_ae_s": 0.536,
+      "mae_s": 2.715,
+      "median_ae_s": 0.652,
       "samples": 1075
     },
     {
       "event_name": "Austrian Grand Prix",
-      "mae_s": 2.829,
-      "median_ae_s": 0.475,
+      "mae_s": 2.711,
+      "median_ae_s": 0.419,
       "samples": 1043
     },
     {
       "event_name": "United States Grand Prix",
-      "mae_s": 16.69,
-      "median_ae_s": 16.525,
+      "mae_s": 9.564,
+      "median_ae_s": 8.7,
       "samples": 1004
     },
     {
       "event_name": "Japanese Grand Prix",
-      "mae_s": 5.384,
-      "median_ae_s": 4.898,
+      "mae_s": 4.099,
+      "median_ae_s": 1.679,
       "samples": 997
     },
     {
       "event_name": "Bahrain Grand Prix",
-      "mae_s": 3.54,
-      "median_ae_s": 1.835,
+      "mae_s": 2.751,
+      "median_ae_s": 0.874,
       "samples": 972
     },
     {
       "event_name": "Italian Grand Prix",
-      "mae_s": 4.183,
-      "median_ae_s": 1.467,
+      "mae_s": 6.041,
+      "median_ae_s": 6.317,
       "samples": 917
     },
     {
       "event_name": "Azerbaijan Grand Prix",
-      "mae_s": 4.347,
-      "median_ae_s": 0.929,
+      "mae_s": 5.134,
+      "median_ae_s": 1.045,
       "samples": 897
     },
     {
       "event_name": "Saudi Arabian Grand Prix",
-      "mae_s": 4.669,
-      "median_ae_s": 0.519,
+      "mae_s": 4.662,
+      "median_ae_s": 0.73,
       "samples": 843
     },
     {
       "event_name": "Chinese Grand Prix",
-      "mae_s": 12.754,
-      "median_ae_s": 12.868,
+      "mae_s": 6.786,
+      "median_ae_s": 6.873,
       "samples": 839
     },
     {
       "event_name": "Belgian Grand Prix",
-      "mae_s": 10.096,
-      "median_ae_s": 7.918,
+      "mae_s": 7.109,
+      "median_ae_s": 1.243,
       "samples": 804
     },
     {
       "event_name": "Australian Grand Prix",
-      "mae_s": 12.529,
-      "median_ae_s": 4.171,
+      "mae_s": 12.774,
+      "median_ae_s": 5.255,
       "samples": 774
     },
     {
       "event_name": "British Grand Prix",
-      "mae_s": 10.305,
-      "median_ae_s": 4.485,
+      "mae_s": 13.342,
+      "median_ae_s": 12.354,
       "samples": 734
     },
     {
       "event_name": "Miami Grand Prix",
-      "mae_s": 3.725,
-      "median_ae_s": 0.939,
+      "mae_s": 2.592,
+      "median_ae_s": 0.427,
       "samples": 511
     }
   ],
   "performance_by_driver": [
     {
-      "driver": "SAI",
-      "mae_s": 5.646,
-      "median_ae_s": 2.077,
-      "samples": 901
-    },
-    {
-      "driver": "LEC",
-      "mae_s": 5.742,
-      "median_ae_s": 1.535,
-      "samples": 1020
-    },
-    {
-      "driver": "HAM",
-      "mae_s": 5.858,
-      "median_ae_s": 1.831,
-      "samples": 992
-    },
-    {
-      "driver": "COL",
-      "mae_s": 5.887,
-      "median_ae_s": 1.638,
-      "samples": 755
-    },
-    {
       "driver": "HAD",
-      "mae_s": 5.988,
-      "median_ae_s": 1.91,
+      "mae_s": 4.897,
+      "median_ae_s": 1.9,
       "samples": 1008
     },
     {
-      "driver": "NOR",
-      "mae_s": 6.198,
-      "median_ae_s": 1.913,
-      "samples": 1086
+      "driver": "BOR",
+      "mae_s": 4.932,
+      "median_ae_s": 1.946,
+      "samples": 1005
     },
     {
-      "driver": "RUS",
-      "mae_s": 6.25,
-      "median_ae_s": 1.925,
-      "samples": 1087
+      "driver": "COL",
+      "mae_s": 5.016,
+      "median_ae_s": 1.856,
+      "samples": 755
+    },
+    {
+      "driver": "SAI",
+      "mae_s": 5.031,
+      "median_ae_s": 2.22,
+      "samples": 901
+    },
+    {
+      "driver": "LAW",
+      "mae_s": 5.071,
+      "median_ae_s": 1.936,
+      "samples": 940
     },
     {
       "driver": "ALO",
-      "mae_s": 6.317,
-      "median_ae_s": 2.128,
+      "mae_s": 5.261,
+      "median_ae_s": 1.598,
       "samples": 916
     },
     {
+      "driver": "HAM",
+      "mae_s": 5.35,
+      "median_ae_s": 1.637,
+      "samples": 992
+    },
+    {
+      "driver": "TSU",
+      "mae_s": 5.409,
+      "median_ae_s": 2.187,
+      "samples": 1034
+    },
+    {
       "driver": "OCO",
-      "mae_s": 6.362,
-      "median_ae_s": 2.33,
+      "mae_s": 5.415,
+      "median_ae_s": 2.055,
       "samples": 1067
     },
     {
       "driver": "ANT",
-      "mae_s": 6.366,
-      "median_ae_s": 2.427,
+      "mae_s": 5.434,
+      "median_ae_s": 2.147,
       "samples": 960
     },
     {
-      "driver": "PIA",
-      "mae_s": 6.394,
-      "median_ae_s": 1.949,
-      "samples": 1043
-    },
-    {
-      "driver": "LAW",
-      "mae_s": 6.433,
-      "median_ae_s": 2.11,
-      "samples": 940
-    },
-    {
-      "driver": "VER",
-      "mae_s": 6.438,
-      "median_ae_s": 2.006,
-      "samples": 1026
-    },
-    {
-      "driver": "BOR",
-      "mae_s": 6.456,
-      "median_ae_s": 2.13,
-      "samples": 1005
-    },
-    {
-      "driver": "TSU",
-      "mae_s": 6.504,
-      "median_ae_s": 2.573,
-      "samples": 1034
-    },
-    {
       "driver": "BEA",
-      "mae_s": 6.608,
-      "median_ae_s": 2.609,
+      "mae_s": 5.533,
+      "median_ae_s": 2.15,
       "samples": 1046
     },
     {
-      "driver": "GAS",
-      "mae_s": 6.629,
-      "median_ae_s": 2.168,
-      "samples": 923
+      "driver": "LEC",
+      "mae_s": 5.537,
+      "median_ae_s": 2.022,
+      "samples": 1020
     },
     {
       "driver": "STR",
-      "mae_s": 6.864,
-      "median_ae_s": 2.393,
+      "mae_s": 5.634,
+      "median_ae_s": 2.034,
       "samples": 1024
     },
     {
-      "driver": "ALB",
-      "mae_s": 6.935,
-      "median_ae_s": 2.674,
-      "samples": 978
+      "driver": "RUS",
+      "mae_s": 5.665,
+      "median_ae_s": 2.169,
+      "samples": 1087
+    },
+    {
+      "driver": "GAS",
+      "mae_s": 5.721,
+      "median_ae_s": 1.943,
+      "samples": 923
     },
     {
       "driver": "HUL",
-      "mae_s": 7.023,
-      "median_ae_s": 2.492,
+      "mae_s": 5.773,
+      "median_ae_s": 2.192,
       "samples": 940
+    },
+    {
+      "driver": "NOR",
+      "mae_s": 5.87,
+      "median_ae_s": 2.459,
+      "samples": 1086
+    },
+    {
+      "driver": "ALB",
+      "mae_s": 5.896,
+      "median_ae_s": 2.743,
+      "samples": 978
+    },
+    {
+      "driver": "PIA",
+      "mae_s": 5.981,
+      "median_ae_s": 2.479,
+      "samples": 1043
+    },
+    {
+      "driver": "VER",
+      "mae_s": 6.035,
+      "median_ae_s": 2.593,
+      "samples": 1026
     }
   ],
   "residual_distribution": [
     {
       "error_bin": "< -3.0s",
-      "count": 7848,
+      "count": 7150,
       "label": "Underprediction (> 3s)"
     },
     {
       "error_bin": "-3.0s to -1.5s",
-      "count": 1737,
+      "count": 1209,
       "label": "Underprediction (Moderate)"
     },
     {
       "error_bin": "-1.5s to 0.0s",
-      "count": 6838,
+      "count": 6508,
       "label": "Close Under (-1.5s to 0s)"
     },
     {
       "error_bin": "0.0s to +1.5s",
-      "count": 7274,
+      "count": 7722,
       "label": "Close Over (0s to +1.5s)"
     },
     {
       "error_bin": "+1.5s to +3.0s",
-      "count": 2139,
+      "count": 2691,
       "label": "Overprediction (Moderate)"
     },
     {
       "error_bin": "> +3.0s",
-      "count": 4401,
+      "count": 4957,
       "label": "Overprediction (> 3s)"
     }
   ],
@@ -1179,32 +1152,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
+      "predicted_optimal": "2-Stop: Soft -> Medium -> Medium",
       "predicted_compounds": [
         "SOFT",
-        "HARD",
-        "HARD"
+        "MEDIUM",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        11,
-        34
+        13,
+        35
       ],
       "predicted_stops": 2,
       "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
       "stop_count_match": true,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 4.5,
-      "pit_window_bipartite_loss": 4.5,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 3.0,
       "pit_stops_hit_within_3_laps": "1 / 2",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 7.18,
-      "simulated_delta_to_actual_strategy_s": 20.2,
-      "time_saved_vs_fixed_baseline_s": 7.18,
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 21.81,
+      "simulated_delta_to_actual_strategy_s": 29.26,
+      "time_saved_vs_fixed_baseline_s": 21.81,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6501.1,
-      "observed_strategy_simulated_time_s": 6521.3
+      "expected_race_time_s": 6083.2,
+      "observed_strategy_simulated_time_s": 6112.5
     },
     {
       "season": 2024,
@@ -1243,7 +1216,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        21
+        27
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -1251,16 +1224,16 @@
       "partial_match": true,
       "stop_count_match": true,
       "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 14.0,
-      "pit_window_bipartite_loss": 14.0,
+      "pit_window_mae_laps": 20.0,
+      "pit_window_bipartite_loss": 20.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "EXACT SEQUENCE (WINDOW DRIFT)",
-      "simulated_improvement_over_fixed_baseline_s": 0.64,
-      "simulated_delta_to_actual_strategy_s": 6.58,
-      "time_saved_vs_fixed_baseline_s": 0.64,
+      "simulated_improvement_over_fixed_baseline_s": 0.12,
+      "simulated_delta_to_actual_strategy_s": 13.73,
+      "time_saved_vs_fixed_baseline_s": 0.12,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4733.7,
-      "observed_strategy_simulated_time_s": 4740.3
+      "expected_race_time_s": 4872.0,
+      "observed_strategy_simulated_time_s": 4885.7
     },
     {
       "season": 2024,
@@ -1297,32 +1270,30 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "HARD"
       ],
       "predicted_pit_laps": [
-        22,
-        31
+        24
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 1,
       "actual_stops": 3,
       "exact_match": false,
       "partial_match": false,
       "stop_count_match": false,
       "sequence_similarity": 0.5,
-      "pit_window_mae_laps": 4.5,
-      "pit_window_bipartite_loss": 8.0,
-      "pit_stops_hit_within_3_laps": "1 / 3",
+      "pit_window_mae_laps": 8.0,
+      "pit_window_bipartite_loss": 12.67,
+      "pit_stops_hit_within_3_laps": "0 / 3",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 21.89,
-      "simulated_delta_to_actual_strategy_s": 29.04,
-      "time_saved_vs_fixed_baseline_s": 21.89,
+      "simulated_improvement_over_fixed_baseline_s": 0.57,
+      "simulated_delta_to_actual_strategy_s": 33.34,
+      "time_saved_vs_fixed_baseline_s": 0.57,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6657.6,
-      "observed_strategy_simulated_time_s": 6686.7
+      "expected_race_time_s": 5129.9,
+      "observed_strategy_simulated_time_s": 5163.3
     },
     {
       "season": 2024,
@@ -1375,12 +1346,12 @@
       "pit_window_bipartite_loss": 9.0,
       "pit_stops_hit_within_3_laps": "1 / 2",
       "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 0.43,
-      "simulated_delta_to_actual_strategy_s": 21.17,
-      "time_saved_vs_fixed_baseline_s": 0.43,
+      "simulated_improvement_over_fixed_baseline_s": 0.55,
+      "simulated_delta_to_actual_strategy_s": 20.4,
+      "time_saved_vs_fixed_baseline_s": 0.55,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6613.9,
-      "observed_strategy_simulated_time_s": 6635.1
+      "expected_race_time_s": 5447.5,
+      "observed_strategy_simulated_time_s": 5467.9
     },
     {
       "season": 2024,
@@ -1419,7 +1390,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        26
+        21
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -1427,16 +1398,16 @@
       "partial_match": true,
       "stop_count_match": true,
       "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 3.0,
-      "pit_window_bipartite_loss": 3.0,
+      "pit_window_mae_laps": 2.0,
+      "pit_window_bipartite_loss": 2.0,
       "pit_stops_hit_within_3_laps": "1 / 1",
       "status": "EXACT MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 0.08,
-      "simulated_delta_to_actual_strategy_s": 0.23,
-      "time_saved_vs_fixed_baseline_s": 0.08,
+      "simulated_improvement_over_fixed_baseline_s": 1.07,
+      "simulated_delta_to_actual_strategy_s": 0.07,
+      "time_saved_vs_fixed_baseline_s": 1.07,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5642.3,
-      "observed_strategy_simulated_time_s": 5642.6
+      "expected_race_time_s": 5629.2,
+      "observed_strategy_simulated_time_s": 5629.3
     },
     {
       "season": 2024,
@@ -1469,32 +1440,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "2-Stop: Medium -> Soft -> Soft",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "SOFT",
+        "SOFT"
       ],
       "predicted_pit_laps": [
-        30,
-        34
+        15,
+        39
       ],
       "predicted_stops": 2,
       "actual_stops": 1,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
       "stop_count_match": false,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 6.0,
-      "pit_window_bipartite_loss": 21.0,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 9.0,
+      "pit_window_bipartite_loss": 24.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 46.3,
-      "simulated_delta_to_actual_strategy_s": 27.16,
-      "time_saved_vs_fixed_baseline_s": 46.3,
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 48.4,
+      "simulated_delta_to_actual_strategy_s": 35.03,
+      "time_saved_vs_fixed_baseline_s": 48.4,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5826.9,
-      "observed_strategy_simulated_time_s": 5854.1
+      "expected_race_time_s": 6432.1,
+      "observed_strategy_simulated_time_s": 6467.1
     },
     {
       "season": 2024,
@@ -1526,30 +1497,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "1-Stop: Hard -> Medium",
+      "predicted_optimal": "2-Stop: Hard -> Medium -> Hard",
       "predicted_compounds": [
         "HARD",
-        "MEDIUM"
+        "MEDIUM",
+        "HARD"
       ],
       "predicted_pit_laps": [
-        45
+        37,
+        41
       ],
-      "predicted_stops": 1,
+      "predicted_stops": 2,
       "actual_stops": 1,
       "exact_match": false,
       "partial_match": false,
-      "stop_count_match": true,
-      "sequence_similarity": 0.5,
-      "pit_window_mae_laps": 44.0,
-      "pit_window_bipartite_loss": 44.0,
+      "stop_count_match": false,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 36.0,
+      "pit_window_bipartite_loss": 51.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 1.18,
-      "simulated_delta_to_actual_strategy_s": 78.57,
-      "time_saved_vs_fixed_baseline_s": 1.18,
+      "simulated_improvement_over_fixed_baseline_s": 42.86,
+      "simulated_delta_to_actual_strategy_s": 57.6,
+      "time_saved_vs_fixed_baseline_s": 42.86,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5715.6,
-      "observed_strategy_simulated_time_s": 5794.2
+      "expected_race_time_s": 6425.9,
+      "observed_strategy_simulated_time_s": 6483.5
     },
     {
       "season": 2024,
@@ -1586,34 +1559,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "3-Stop: Intermediate -> Soft -> Hard -> Soft",
+      "predicted_optimal": "2-Stop: Intermediate -> Medium -> Hard",
       "predicted_compounds": [
         "INTERMEDIATE",
-        "SOFT",
-        "HARD",
-        "SOFT"
+        "MEDIUM",
+        "HARD"
       ],
       "predicted_pit_laps": [
         4,
-        27,
-        47
+        30
       ],
-      "predicted_stops": 3,
+      "predicted_stops": 2,
       "actual_stops": 3,
       "exact_match": false,
       "partial_match": false,
-      "stop_count_match": true,
+      "stop_count_match": false,
       "sequence_similarity": 0.5,
-      "pit_window_mae_laps": 15.33,
-      "pit_window_bipartite_loss": 15.33,
+      "pit_window_mae_laps": 18.0,
+      "pit_window_bipartite_loss": 17.0,
       "pit_stops_hit_within_3_laps": "0 / 3",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 65.56,
-      "simulated_delta_to_actual_strategy_s": 134.1,
-      "time_saved_vs_fixed_baseline_s": 65.56,
+      "simulated_improvement_over_fixed_baseline_s": 240.98,
+      "simulated_delta_to_actual_strategy_s": 568.45,
+      "time_saved_vs_fixed_baseline_s": 240.98,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5289.6,
-      "observed_strategy_simulated_time_s": 5423.6
+      "expected_race_time_s": 5677.7,
+      "observed_strategy_simulated_time_s": 6246.1
     },
     {
       "season": 2024,
@@ -1648,32 +1619,34 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
+      "predicted_optimal": "3-Stop: Soft -> Hard -> Soft -> Soft",
       "predicted_compounds": [
         "SOFT",
         "HARD",
-        "HARD"
+        "SOFT",
+        "SOFT"
       ],
       "predicted_pit_laps": [
-        12,
-        39
+        19,
+        28,
+        47
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 3,
       "actual_stops": 2,
       "exact_match": false,
       "partial_match": false,
-      "stop_count_match": true,
-      "sequence_similarity": 0.333,
-      "pit_window_mae_laps": 9.5,
+      "stop_count_match": false,
+      "sequence_similarity": 0.5,
+      "pit_window_mae_laps": 2.0,
       "pit_window_bipartite_loss": 9.5,
-      "pit_stops_hit_within_3_laps": "0 / 2",
+      "pit_stops_hit_within_3_laps": "1 / 2",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 10.09,
-      "simulated_delta_to_actual_strategy_s": 64.13,
-      "time_saved_vs_fixed_baseline_s": 10.09,
+      "simulated_improvement_over_fixed_baseline_s": 62.8,
+      "simulated_delta_to_actual_strategy_s": 35.89,
+      "time_saved_vs_fixed_baseline_s": 62.8,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5073.4,
-      "observed_strategy_simulated_time_s": 5137.5
+      "expected_race_time_s": 5604.1,
+      "observed_strategy_simulated_time_s": 5640.0
     },
     {
       "season": 2025,
@@ -1714,32 +1687,34 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Intermediate -> Medium -> Hard",
+      "predicted_optimal": "3-Stop: Intermediate -> Soft -> Hard -> Soft",
       "predicted_compounds": [
         "INTERMEDIATE",
-        "MEDIUM",
-        "HARD"
+        "SOFT",
+        "HARD",
+        "SOFT"
       ],
       "predicted_pit_laps": [
         4,
-        27
+        24,
+        38
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 3,
       "actual_stops": 5,
       "exact_match": false,
       "partial_match": false,
       "stop_count_match": false,
       "sequence_similarity": 0.333,
-      "pit_window_mae_laps": 3.5,
-      "pit_window_bipartite_loss": 10.4,
+      "pit_window_mae_laps": 5.33,
+      "pit_window_bipartite_loss": 9.2,
       "pit_stops_hit_within_3_laps": "1 / 5",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 57.53,
-      "simulated_delta_to_actual_strategy_s": 253.82,
-      "time_saved_vs_fixed_baseline_s": 57.53,
+      "simulated_improvement_over_fixed_baseline_s": 77.32,
+      "simulated_delta_to_actual_strategy_s": 314.77,
+      "time_saved_vs_fixed_baseline_s": 77.32,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5489.9,
-      "observed_strategy_simulated_time_s": 5743.7
+      "expected_race_time_s": 7256.5,
+      "observed_strategy_simulated_time_s": 7571.3
     },
     {
       "season": 2025,
@@ -1790,12 +1765,12 @@
       "pit_window_bipartite_loss": 12.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "EXACT SEQUENCE (WINDOW DRIFT)",
-      "simulated_improvement_over_fixed_baseline_s": 0.31,
-      "simulated_delta_to_actual_strategy_s": 18.02,
-      "time_saved_vs_fixed_baseline_s": 0.31,
+      "simulated_improvement_over_fixed_baseline_s": 0.65,
+      "simulated_delta_to_actual_strategy_s": 15.97,
+      "time_saved_vs_fixed_baseline_s": 0.65,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6608.4,
-      "observed_strategy_simulated_time_s": 6626.4
+      "expected_race_time_s": 5420.5,
+      "observed_strategy_simulated_time_s": 5436.4
     },
     {
       "season": 2025,
@@ -1828,32 +1803,30 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "HARD"
       ],
       "predicted_pit_laps": [
-        22,
-        31
+        24
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 1,
       "actual_stops": 1,
-      "exact_match": false,
+      "exact_match": true,
       "partial_match": true,
-      "stop_count_match": false,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 1.0,
-      "pit_window_bipartite_loss": 16.0,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 3.0,
       "pit_stops_hit_within_3_laps": "1 / 1",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 21.89,
-      "simulated_delta_to_actual_strategy_s": 8.71,
-      "time_saved_vs_fixed_baseline_s": 21.89,
+      "status": "EXACT MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 0.57,
+      "simulated_delta_to_actual_strategy_s": 0.74,
+      "time_saved_vs_fixed_baseline_s": 0.57,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6657.6,
-      "observed_strategy_simulated_time_s": 6666.4
+      "expected_race_time_s": 5129.9,
+      "observed_strategy_simulated_time_s": 5130.7
     },
     {
       "season": 2025,
@@ -1888,32 +1861,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
+      "predicted_optimal": "2-Stop: Soft -> Medium -> Medium",
       "predicted_compounds": [
         "SOFT",
-        "HARD",
-        "HARD"
+        "MEDIUM",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        12,
-        34
+        13,
+        35
       ],
       "predicted_stops": 2,
       "actual_stops": 2,
-      "exact_match": false,
-      "partial_match": false,
+      "exact_match": true,
+      "partial_match": true,
       "stop_count_match": true,
-      "sequence_similarity": 0.333,
+      "sequence_similarity": 1.0,
       "pit_window_mae_laps": 2.0,
       "pit_window_bipartite_loss": 2.0,
       "pit_stops_hit_within_3_laps": "2 / 2",
-      "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 6.21,
-      "simulated_delta_to_actual_strategy_s": 8.07,
-      "time_saved_vs_fixed_baseline_s": 6.21,
+      "status": "EXACT MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 23.49,
+      "simulated_delta_to_actual_strategy_s": 2.25,
+      "time_saved_vs_fixed_baseline_s": 23.49,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6502.7,
-      "observed_strategy_simulated_time_s": 6510.8
+      "expected_race_time_s": 6057.9,
+      "observed_strategy_simulated_time_s": 6060.1
     },
     {
       "season": 2025,
@@ -1952,7 +1925,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        21
+        27
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -1960,16 +1933,16 @@
       "partial_match": true,
       "stop_count_match": true,
       "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 0.0,
-      "pit_window_bipartite_loss": 0.0,
-      "pit_stops_hit_within_3_laps": "1 / 1",
-      "status": "EXACT MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 0.64,
-      "simulated_delta_to_actual_strategy_s": 0.0,
-      "time_saved_vs_fixed_baseline_s": 0.64,
+      "pit_window_mae_laps": 6.0,
+      "pit_window_bipartite_loss": 6.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 0.12,
+      "simulated_delta_to_actual_strategy_s": 1.19,
+      "time_saved_vs_fixed_baseline_s": 0.12,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4733.7,
-      "observed_strategy_simulated_time_s": 4733.7
+      "expected_race_time_s": 4872.0,
+      "observed_strategy_simulated_time_s": 4873.2
     },
     {
       "season": 2025,
@@ -2008,7 +1981,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        26
+        21
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -2016,16 +1989,16 @@
       "partial_match": true,
       "stop_count_match": true,
       "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 0.0,
-      "pit_window_bipartite_loss": 0.0,
-      "pit_stops_hit_within_3_laps": "1 / 1",
-      "status": "EXACT MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 0.08,
-      "simulated_delta_to_actual_strategy_s": 0.0,
-      "time_saved_vs_fixed_baseline_s": 0.08,
+      "pit_window_mae_laps": 5.0,
+      "pit_window_bipartite_loss": 5.0,
+      "pit_stops_hit_within_3_laps": "0 / 1",
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 1.07,
+      "simulated_delta_to_actual_strategy_s": 0.52,
+      "time_saved_vs_fixed_baseline_s": 1.07,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5642.3,
-      "observed_strategy_simulated_time_s": 5642.3
+      "expected_race_time_s": 5629.2,
+      "observed_strategy_simulated_time_s": 5629.8
     },
     {
       "season": 2025,
@@ -2060,32 +2033,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "2-Stop: Medium -> Soft -> Soft",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "SOFT",
+        "SOFT"
       ],
       "predicted_pit_laps": [
-        30,
-        34
+        13,
+        38
       ],
       "predicted_stops": 2,
       "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
       "stop_count_match": true,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 10.5,
-      "pit_window_bipartite_loss": 10.5,
-      "pit_stops_hit_within_3_laps": "0 / 2",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 49.61,
-      "simulated_delta_to_actual_strategy_s": 65.52,
-      "time_saved_vs_fixed_baseline_s": 49.61,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 4.0,
+      "pit_window_bipartite_loss": 4.0,
+      "pit_stops_hit_within_3_laps": "1 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 54.26,
+      "simulated_delta_to_actual_strategy_s": 53.87,
+      "time_saved_vs_fixed_baseline_s": 54.26,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5829.1,
-      "observed_strategy_simulated_time_s": 5894.6
+      "expected_race_time_s": 6514.5,
+      "observed_strategy_simulated_time_s": 6568.4
     },
     {
       "season": 2025,
@@ -2126,7 +2099,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        37
+        38
       ],
       "predicted_stops": 1,
       "actual_stops": 2,
@@ -2134,16 +2107,16 @@
       "partial_match": true,
       "stop_count_match": false,
       "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 13.0,
-      "pit_window_bipartite_loss": 14.0,
+      "pit_window_mae_laps": 12.0,
+      "pit_window_bipartite_loss": 13.5,
       "pit_stops_hit_within_3_laps": "0 / 2",
       "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 0.3,
-      "simulated_delta_to_actual_strategy_s": 16.08,
-      "time_saved_vs_fixed_baseline_s": 0.3,
+      "simulated_improvement_over_fixed_baseline_s": -0.06,
+      "simulated_delta_to_actual_strategy_s": 21.16,
+      "time_saved_vs_fixed_baseline_s": -0.06,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5766.5,
-      "observed_strategy_simulated_time_s": 5782.6
+      "expected_race_time_s": 6409.7,
+      "observed_strategy_simulated_time_s": 6430.8
     },
     {
       "season": 2025,
@@ -2180,32 +2153,34 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
+      "predicted_optimal": "3-Stop: Soft -> Soft -> Soft -> Hard",
       "predicted_compounds": [
         "SOFT",
-        "HARD",
+        "SOFT",
+        "SOFT",
         "HARD"
       ],
       "predicted_pit_laps": [
-        12,
-        39
+        20,
+        40,
+        60
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 3,
       "actual_stops": 3,
       "exact_match": false,
       "partial_match": false,
-      "stop_count_match": false,
-      "sequence_similarity": 0.25,
-      "pit_window_mae_laps": 10.0,
-      "pit_window_bipartite_loss": 11.67,
-      "pit_stops_hit_within_3_laps": "0 / 3",
+      "stop_count_match": true,
+      "sequence_similarity": 0.5,
+      "pit_window_mae_laps": 5.33,
+      "pit_window_bipartite_loss": 5.33,
+      "pit_stops_hit_within_3_laps": "1 / 3",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 9.02,
-      "simulated_delta_to_actual_strategy_s": 78.49,
-      "time_saved_vs_fixed_baseline_s": 9.02,
+      "simulated_improvement_over_fixed_baseline_s": 68.38,
+      "simulated_delta_to_actual_strategy_s": 58.47,
+      "time_saved_vs_fixed_baseline_s": 68.38,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5052.5,
-      "observed_strategy_simulated_time_s": 5131.0
+      "expected_race_time_s": 5533.1,
+      "observed_strategy_simulated_time_s": 5591.6
     },
     {
       "season": 2025,
@@ -2246,30 +2221,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "1-Stop: Medium -> Hard",
+      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD"
+        "HARD",
+        "MEDIUM"
       ],
       "predicted_pit_laps": [
-        31
+        28,
+        42
       ],
-      "predicted_stops": 1,
+      "predicted_stops": 2,
       "actual_stops": 5,
       "exact_match": false,
       "partial_match": false,
       "stop_count_match": false,
       "sequence_similarity": 0.333,
-      "pit_window_mae_laps": 11.0,
-      "pit_window_bipartite_loss": 14.2,
-      "pit_stops_hit_within_3_laps": "0 / 5",
+      "pit_window_mae_laps": 7.5,
+      "pit_window_bipartite_loss": 12.0,
+      "pit_stops_hit_within_3_laps": "1 / 5",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 1.42,
-      "simulated_delta_to_actual_strategy_s": 84.88,
-      "time_saved_vs_fixed_baseline_s": 1.42,
+      "simulated_improvement_over_fixed_baseline_s": 18.22,
+      "simulated_delta_to_actual_strategy_s": 99.85,
+      "time_saved_vs_fixed_baseline_s": 18.22,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5201.3,
-      "observed_strategy_simulated_time_s": 5286.1
+      "expected_race_time_s": 5585.1,
+      "observed_strategy_simulated_time_s": 5684.9
     },
     {
       "season": 2025,
@@ -2304,32 +2281,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "2-Stop: Medium -> Soft -> Soft",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "SOFT",
+        "SOFT"
       ],
       "predicted_pit_laps": [
-        32,
-        38
+        26,
+        48
       ],
       "predicted_stops": 2,
       "actual_stops": 2,
-      "exact_match": true,
-      "partial_match": true,
+      "exact_match": false,
+      "partial_match": false,
       "stop_count_match": true,
-      "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 13.0,
-      "pit_window_bipartite_loss": 13.0,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 5.0,
+      "pit_window_bipartite_loss": 5.0,
       "pit_stops_hit_within_3_laps": "0 / 2",
-      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
-      "simulated_improvement_over_fixed_baseline_s": 49.09,
-      "simulated_delta_to_actual_strategy_s": 27.87,
-      "time_saved_vs_fixed_baseline_s": 49.09,
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 63.32,
+      "simulated_delta_to_actual_strategy_s": 49.71,
+      "time_saved_vs_fixed_baseline_s": 63.32,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5306.4,
-      "observed_strategy_simulated_time_s": 5334.3
+      "expected_race_time_s": 5768.8,
+      "observed_strategy_simulated_time_s": 5818.5
     },
     {
       "season": 2025,
@@ -2384,12 +2361,12 @@
       "pit_window_bipartite_loss": 11.5,
       "pit_stops_hit_within_3_laps": "0 / 2",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 85.76,
-      "simulated_delta_to_actual_strategy_s": 297.44,
-      "time_saved_vs_fixed_baseline_s": 85.76,
+      "simulated_improvement_over_fixed_baseline_s": 65.24,
+      "simulated_delta_to_actual_strategy_s": 241.49,
+      "time_saved_vs_fixed_baseline_s": 65.24,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5084.7,
-      "observed_strategy_simulated_time_s": 5382.1
+      "expected_race_time_s": 4932.6,
+      "observed_strategy_simulated_time_s": 5174.1
     },
     {
       "season": 2025,
@@ -2431,7 +2408,7 @@
       ],
       "predicted_pit_laps": [
         4,
-        20
+        27
       ],
       "predicted_stops": 2,
       "actual_stops": 1,
@@ -2439,16 +2416,16 @@
       "partial_match": true,
       "stop_count_match": false,
       "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 7.0,
-      "pit_window_bipartite_loss": 22.0,
+      "pit_window_mae_laps": 9.0,
+      "pit_window_bipartite_loss": 24.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 45.2,
-      "simulated_delta_to_actual_strategy_s": 31.41,
-      "time_saved_vs_fixed_baseline_s": 45.2,
+      "simulated_improvement_over_fixed_baseline_s": 77.62,
+      "simulated_delta_to_actual_strategy_s": 63.63,
+      "time_saved_vs_fixed_baseline_s": 77.62,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4689.1,
-      "observed_strategy_simulated_time_s": 4720.5
+      "expected_race_time_s": 4789.8,
+      "observed_strategy_simulated_time_s": 4853.4
     },
     {
       "season": 2025,
@@ -2483,32 +2460,34 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "3-Stop: Medium -> Soft -> Soft -> Soft",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "SOFT",
+        "SOFT",
+        "SOFT"
       ],
       "predicted_pit_laps": [
-        33,
-        37
+        4,
+        26,
+        48
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 3,
       "actual_stops": 2,
       "exact_match": false,
-      "partial_match": true,
-      "stop_count_match": true,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 8.5,
-      "pit_window_bipartite_loss": 8.5,
-      "pit_stops_hit_within_3_laps": "1 / 2",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 54.68,
-      "simulated_delta_to_actual_strategy_s": 62.25,
-      "time_saved_vs_fixed_baseline_s": 54.68,
+      "partial_match": false,
+      "stop_count_match": false,
+      "sequence_similarity": 0.25,
+      "pit_window_mae_laps": 7.5,
+      "pit_window_bipartite_loss": 15.0,
+      "pit_stops_hit_within_3_laps": "0 / 2",
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 77.5,
+      "simulated_delta_to_actual_strategy_s": 65.51,
+      "time_saved_vs_fixed_baseline_s": 77.5,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6024.3,
-      "observed_strategy_simulated_time_s": 6086.6
+      "expected_race_time_s": 7071.8,
+      "observed_strategy_simulated_time_s": 7137.3
     },
     {
       "season": 2025,
@@ -2543,34 +2522,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "3-Stop: Medium -> Medium -> Medium -> Hard",
+      "predicted_optimal": "2-Stop: Medium -> Medium -> Hard",
       "predicted_compounds": [
-        "MEDIUM",
         "MEDIUM",
         "MEDIUM",
         "HARD"
       ],
       "predicted_pit_laps": [
-        23,
-        45,
-        68
+        24,
+        48
       ],
-      "predicted_stops": 3,
+      "predicted_stops": 2,
       "actual_stops": 2,
       "exact_match": false,
-      "partial_match": false,
-      "stop_count_match": false,
-      "sequence_similarity": 0.5,
-      "pit_window_mae_laps": 4.0,
-      "pit_window_bipartite_loss": 11.5,
+      "partial_match": true,
+      "stop_count_match": true,
+      "sequence_similarity": 0.667,
+      "pit_window_mae_laps": 3.0,
+      "pit_window_bipartite_loss": 3.0,
       "pit_stops_hit_within_3_laps": "1 / 2",
-      "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 74.86,
-      "simulated_delta_to_actual_strategy_s": 59.44,
-      "time_saved_vs_fixed_baseline_s": 74.86,
+      "status": "PARTIAL MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 6.6,
+      "simulated_delta_to_actual_strategy_s": 8.07,
+      "time_saved_vs_fixed_baseline_s": 6.6,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 5779.9,
-      "observed_strategy_simulated_time_s": 5839.3
+      "expected_race_time_s": 7334.9,
+      "observed_strategy_simulated_time_s": 7343.0
     },
     {
       "season": 2025,
@@ -2603,32 +2580,30 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "HARD"
       ],
       "predicted_pit_laps": [
-        24,
-        28
+        23
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 1,
       "actual_stops": 1,
-      "exact_match": false,
+      "exact_match": true,
       "partial_match": true,
-      "stop_count_match": false,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 9.0,
-      "pit_window_bipartite_loss": 24.0,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 14.0,
+      "pit_window_bipartite_loss": 14.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 64.56,
-      "simulated_delta_to_actual_strategy_s": 8.26,
-      "time_saved_vs_fixed_baseline_s": 64.56,
+      "status": "EXACT SEQUENCE (WINDOW DRIFT)",
+      "simulated_improvement_over_fixed_baseline_s": 0.24,
+      "simulated_delta_to_actual_strategy_s": 6.57,
+      "time_saved_vs_fixed_baseline_s": 0.24,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4932.5,
-      "observed_strategy_simulated_time_s": 4940.8
+      "expected_race_time_s": 4420.3,
+      "observed_strategy_simulated_time_s": 4426.9
     },
     {
       "season": 2025,
@@ -2667,7 +2642,7 @@
         "MEDIUM"
       ],
       "predicted_pit_laps": [
-        28
+        13
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -2675,16 +2650,16 @@
       "partial_match": true,
       "stop_count_match": true,
       "sequence_similarity": 1.0,
-      "pit_window_mae_laps": 12.0,
-      "pit_window_bipartite_loss": 12.0,
+      "pit_window_mae_laps": 27.0,
+      "pit_window_bipartite_loss": 27.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "EXACT SEQUENCE (WINDOW DRIFT)",
-      "simulated_improvement_over_fixed_baseline_s": 0.41,
-      "simulated_delta_to_actual_strategy_s": 4.63,
-      "time_saved_vs_fixed_baseline_s": 0.41,
+      "simulated_improvement_over_fixed_baseline_s": 6.16,
+      "simulated_delta_to_actual_strategy_s": 28.18,
+      "time_saved_vs_fixed_baseline_s": 6.16,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 4920.7,
-      "observed_strategy_simulated_time_s": 4925.4
+      "expected_race_time_s": 5623.6,
+      "observed_strategy_simulated_time_s": 5651.8
     },
     {
       "season": 2025,
@@ -2717,32 +2692,30 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Medium -> Hard -> Medium",
+      "predicted_optimal": "1-Stop: Medium -> Hard",
       "predicted_compounds": [
         "MEDIUM",
-        "HARD",
-        "MEDIUM"
+        "HARD"
       ],
       "predicted_pit_laps": [
-        22,
-        39
+        27
       ],
-      "predicted_stops": 2,
+      "predicted_stops": 1,
       "actual_stops": 1,
-      "exact_match": false,
+      "exact_match": true,
       "partial_match": true,
-      "stop_count_match": false,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 3.0,
-      "pit_window_bipartite_loss": 18.0,
+      "stop_count_match": true,
+      "sequence_similarity": 1.0,
+      "pit_window_mae_laps": 2.0,
+      "pit_window_bipartite_loss": 2.0,
       "pit_stops_hit_within_3_laps": "1 / 1",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 10.29,
-      "simulated_delta_to_actual_strategy_s": 2.1,
-      "time_saved_vs_fixed_baseline_s": 10.29,
+      "status": "EXACT MATCH",
+      "simulated_improvement_over_fixed_baseline_s": 3.02,
+      "simulated_delta_to_actual_strategy_s": 0.61,
+      "time_saved_vs_fixed_baseline_s": 3.02,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 7128.8,
-      "observed_strategy_simulated_time_s": 7130.9
+      "expected_race_time_s": 6118.1,
+      "observed_strategy_simulated_time_s": 6118.7
     },
     {
       "season": 2025,
@@ -2781,7 +2754,7 @@
         "HARD"
       ],
       "predicted_pit_laps": [
-        23
+        26
       ],
       "predicted_stops": 1,
       "actual_stops": 1,
@@ -2789,16 +2762,16 @@
       "partial_match": false,
       "stop_count_match": true,
       "sequence_similarity": 0.5,
-      "pit_window_mae_laps": 10.0,
-      "pit_window_bipartite_loss": 10.0,
+      "pit_window_mae_laps": 7.0,
+      "pit_window_bipartite_loss": 7.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
       "status": "DIVERGENT",
-      "simulated_improvement_over_fixed_baseline_s": 2.91,
-      "simulated_delta_to_actual_strategy_s": 37.99,
-      "time_saved_vs_fixed_baseline_s": 2.91,
+      "simulated_improvement_over_fixed_baseline_s": 0.68,
+      "simulated_delta_to_actual_strategy_s": 14.31,
+      "time_saved_vs_fixed_baseline_s": 0.68,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6588.0,
-      "observed_strategy_simulated_time_s": 6626.0
+      "expected_race_time_s": 5447.7,
+      "observed_strategy_simulated_time_s": 5462.0
     },
     {
       "season": 2025,
@@ -2831,32 +2804,32 @@
         "timestamp_s": 0,
         "missing_fields": []
       },
-      "predicted_optimal": "2-Stop: Soft -> Medium -> Medium",
+      "predicted_optimal": "2-Stop: Soft -> Hard -> Hard",
       "predicted_compounds": [
         "SOFT",
-        "MEDIUM",
-        "MEDIUM"
+        "HARD",
+        "HARD"
       ],
       "predicted_pit_laps": [
-        20,
-        45
+        13,
+        42
       ],
       "predicted_stops": 2,
       "actual_stops": 1,
       "exact_match": false,
-      "partial_match": true,
+      "partial_match": false,
       "stop_count_match": false,
-      "sequence_similarity": 0.667,
-      "pit_window_mae_laps": 11.0,
-      "pit_window_bipartite_loss": 26.0,
+      "sequence_similarity": 0.333,
+      "pit_window_mae_laps": 8.0,
+      "pit_window_bipartite_loss": 23.0,
       "pit_stops_hit_within_3_laps": "0 / 1",
-      "status": "PARTIAL MATCH",
-      "simulated_improvement_over_fixed_baseline_s": 61.78,
-      "simulated_delta_to_actual_strategy_s": 30.04,
-      "time_saved_vs_fixed_baseline_s": 61.78,
+      "status": "DIVERGENT",
+      "simulated_improvement_over_fixed_baseline_s": 6.39,
+      "simulated_delta_to_actual_strategy_s": 51.29,
+      "time_saved_vs_fixed_baseline_s": 6.39,
       "simulation_failure_reason": null,
-      "expected_race_time_s": 6207.7,
-      "observed_strategy_simulated_time_s": 6237.7
+      "expected_race_time_s": 7607.0,
+      "observed_strategy_simulated_time_s": 7658.3
     }
   ]
 }

@@ -242,6 +242,20 @@
       "prior_multiplier": 1.0,
       "empirical_multiplier": 1.0,
       "note": "Calibrated from category prior due to sample size"
+    },
+    "las_vegas": {
+      "stints": 0,
+      "prior_category": "low",
+      "prior_multiplier": 0.72,
+      "empirical_multiplier": 0.72,
+      "note": "Calibrated from category prior due to sample size"
+    },
+    "lusail": {
+      "stints": 0,
+      "prior_category": "high",
+      "prior_multiplier": 1.35,
+      "empirical_multiplier": 1.35,
+      "note": "Calibrated from category prior due to sample size"
     }
   },
   "driver_preservation_factors": {

@@ -30,7 +30,10 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E10600]" />
           </span>
           <span className="font-display font-black tracking-wider text-white uppercase italic text-sm">
-            ORACLE RED BULL RACING // TELEMETRY STREAM #1 VERSTAPPEN
+            ORACLE RED BULL RACING // SIMULATION BENCHMARK #1 VERSTAPPEN
+          </span>
+          <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[9px] font-mono bg-[#141720] text-zinc-400 border border-[#222630]">
+            ILLUSTRATIVE TELEMETRY DISPLAY
           </span>
         </div>
 

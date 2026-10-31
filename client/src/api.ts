@@ -8,8 +8,8 @@ import {
   LapTiming
 } from './types';
 
-// Dynamic API Base URL with live Zoho Catalyst AppSail backend support
-export const APPSAIL_API_URL = 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
+// Dynamic API Base URL with live Zoho Catalyst AppSail backend support and environment variable override
+export const APPSAIL_API_URL = (import.meta.env.VITE_APPSAIL_API_URL as string) || 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
 
 export function isBackendConfigured(): boolean {
   return true;
@@ -20,6 +20,11 @@ export function getApiBase(): string {
     const custom = localStorage.getItem('f1_api_base_url');
     if (custom) return custom.replace(/\/+$/, '');
 
+    const envUrl = import.meta.env.VITE_APPSAIL_API_URL;
+    if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
+      return envUrl.trim().replace(/\/+$/, '');
+    }
+
     // In local development, use Vite proxy
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       return '/api';
@@ -27,8 +32,7 @@ export function getApiBase(): string {
 
     // When deployed on Zoho Catalyst Web Client Hosting
     if (window.location.hostname.includes('catalystserverless.in')) {
-      // Check if relative AppSail route or direct AppSail domain is used
-      return 'https://f1-strategy-api-50047281216.development.catalystappsail.in/api';
+      return APPSAIL_API_URL;
     }
   }
   return APPSAIL_API_URL;

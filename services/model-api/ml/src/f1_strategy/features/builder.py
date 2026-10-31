@@ -14,9 +14,16 @@ from typing import Dict, Any, List, Optional, Tuple, Set
 import pandas as pd
 import numpy as np
 
-from ml.src.f1_strategy.config import PROCESSED_DIR, FEATURES_DIR, CIRCUIT_DATABASE
+from ml.src.f1_strategy.config import PROCESSED_DIR, FEATURES_DIR, CIRCUIT_DATABASE, get_circuit_data
 
 logger = logging.getLogger(__name__)
+
+DEG_SEVERITY_MAP: Dict[str, int] = {
+    "very_low": 0,
+    "low": 1,
+    "medium": 2,
+    "high": 3
+}
 
 FEATURE_COLUMNS: List[str] = [
     "circuit_encoded",
@@ -31,7 +38,14 @@ FEATURE_COLUMNS: List[str] = [
     "fuel_penalty_s",
     "air_temp",
     "track_temp",
-    "rainfall"
+    "rainfall",
+    "circuit_length_km",
+    "circuit_turns",
+    "circuit_pit_loss_s",
+    "circuit_base_lap_s",
+    "circuit_deg_severity_idx",
+    "tyre_age_squared",
+    "compound_temp_interaction"
 ]
 
 REQUIRED_INFERENCE_COLUMNS: Set[str] = {
@@ -374,22 +388,31 @@ class FeatureBuilder:
         else:
             data["reg_era_encoded"] = 1
 
-        # 4. Physical Fuel Penalty: Cars burn ~1.75kg/lap fuel (0.035s pace penalty per lap).
+        # 4. Circuit Physical Telemetry Features
+        circ_info_series = data[circuit_col].astype(str).map(get_circuit_data)
+        data["circuit_length_km"] = circ_info_series.map(lambda d: float(d.get("circuit_length_km", 5.300))).astype(float)
+        data["circuit_turns"] = circ_info_series.map(lambda d: int(d.get("circuit_turns", 16))).astype(int)
+        data["circuit_pit_loss_s"] = circ_info_series.map(lambda d: float(d.get("pit_loss_green", 22.0))).astype(float)
+        data["circuit_base_lap_s"] = circ_info_series.map(lambda d: float(d.get("base_laptime", 90.0))).astype(float)
+        data["circuit_deg_severity_idx"] = circ_info_series.map(
+            lambda d: DEG_SEVERITY_MAP.get(str(d.get("degradation_severity", "medium")).lower(), 2)
+        ).fillna(2).astype(int)
+
+        # 5. Physical Fuel Penalty: Cars burn ~1.75kg/lap fuel (0.035s pace penalty per lap).
         # Ensures training and inference calculate the exact same feature using explicit race distance.
         if "total_laps" in data.columns and not data["total_laps"].isna().all():
             total_laps = pd.to_numeric(data["total_laps"], errors="coerce").fillna(55)
         elif "season" in data.columns and "round" in data.columns and len(data) > 1:
             total_laps = data.groupby(["season", "round"])["lap_number"].transform("max")
         else:
-            # Single-row or un-grouped: lookup from circuit database
-            circ_id_cand = str(data[circuit_col].iloc[0]).lower() if circuit_col and not data.empty else "bahrain"
-            circ_info = CIRCUIT_DATABASE.get(circ_id_cand, {})
+            circ_id_cand = str(data[circuit_col].iloc[0]) if circuit_col and not data.empty else "bahrain"
+            circ_info = get_circuit_data(circ_id_cand)
             total_laps = circ_info.get("total_laps", 55)
 
         lap_nums = pd.to_numeric(data["lap_number"], errors="coerce").fillna(1)
         data["fuel_penalty_s"] = np.maximum(0.0, (total_laps - lap_nums) * 0.035)
 
-        # 5. Weather Features with Physical Ambient Defaults
+        # 6. Weather Features with Physical Ambient Defaults
         if "air_temp" not in data.columns or data["air_temp"].isna().all():
             data["air_temp"] = 25.0
         else:
@@ -405,17 +428,17 @@ class FeatureBuilder:
         else:
             data["rainfall"] = pd.to_numeric(data["rainfall"], errors="coerce").fillna(0).astype(int)
 
-        # 6. Clean Pace Rolling: strictly causal; fallback to circuit baseline prior
-        circ_key = data[circuit_col].astype(str).str.lower()
-        circuit_baseline = circ_key.map(lambda c: CIRCUIT_DATABASE.get(c, {}).get("base_laptime", 90.0)).fillna(90.0)
+        # 7. Clean Pace Rolling: strictly causal; fallback to circuit baseline prior
         if "clean_pace_rolling" not in data.columns:
-            data["clean_pace_rolling"] = circuit_baseline
+            data["clean_pace_rolling"] = data["circuit_base_lap_s"]
         else:
-            data["clean_pace_rolling"] = data["clean_pace_rolling"].fillna(circuit_baseline)
+            data["clean_pace_rolling"] = data["clean_pace_rolling"].fillna(data["circuit_base_lap_s"])
 
-        # 7. Tyre life and stint
+        # 8. Tyre life, stint, non-linear wear and compound-temp interaction
         data["tyre_life"] = pd.to_numeric(data["tyre_life"], errors="coerce").fillna(1).astype(int)
         data["stint"] = pd.to_numeric(data["stint"], errors="coerce").fillna(1).astype(int)
+        data["tyre_age_squared"] = (data["tyre_life"].astype(float) ** 2).astype(float)
+        data["compound_temp_interaction"] = (data["compound_encoded"].astype(float) * data["track_temp"].astype(float)).astype(float)
 
         return data
 

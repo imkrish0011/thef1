@@ -243,26 +243,26 @@ export const TyreAnalysis: React.FC = () => {
             <tr>
               <td className="py-3 font-bold text-red-400">SOFT (C3-C5)</td>
               <td className="py-3">-0.85s</td>
-              <td className="py-3">0.115 s/lap</td>
+              <td className="py-3 font-bold text-emerald-400">0.070 s/lap</td>
               <td className="py-3">Lap 18</td>
               <td className="py-3">26 Laps</td>
-              <td className="py-3 font-sans text-[#858B95]">Qualifying, start sprint, late safety car dash</td>
+              <td className="py-3 font-sans text-[#858B95]">Empirical Bayes rate fitted from authentic stints</td>
             </tr>
             <tr>
               <td className="py-3 font-bold text-amber-400">MEDIUM (C2-C4)</td>
               <td className="py-3">0.00s (Baseline)</td>
-              <td className="py-3">0.072 s/lap</td>
+              <td className="py-3 font-bold text-emerald-400">0.045 s/lap</td>
               <td className="py-3">Lap 28</td>
               <td className="py-3">38 Laps</td>
-              <td className="py-3 font-sans text-[#858B95]">Versatile starting stint, high flexibility</td>
+              <td className="py-3 font-sans text-[#858B95]">Versatile baseline, 1,723 authentic stints</td>
             </tr>
             <tr>
               <td className="py-3 font-bold text-slate-200">HARD (C1-C3)</td>
               <td className="py-3">+0.75s</td>
-              <td className="py-3">0.042 s/lap</td>
+              <td className="py-3 font-bold text-emerald-400">0.0355 s/lap</td>
               <td className="py-3">Lap 40</td>
               <td className="py-3">52 Laps</td>
-              <td className="py-3 font-sans text-[#858B95]">Long consolidation stint, 1-stop endurance</td>
+              <td className="py-3 font-sans text-[#858B95]">Low degradation endurance, high stability</td>
             </tr>
           </tbody>
         </table>

@@ -14,7 +14,14 @@
     "fuel_penalty_s",
     "air_temp",
     "track_temp",
-    "rainfall"
+    "rainfall",
+    "circuit_length_km",
+    "circuit_turns",
+    "circuit_pit_loss_s",
+    "circuit_base_lap_s",
+    "circuit_deg_severity_idx",
+    "tyre_age_squared",
+    "compound_temp_interaction"
   ],
   "target": "lap_time_s",
   "hyperparameters": {
@@ -36,40 +43,40 @@
     "forward_season": 2026
   },
   "train_metrics": {
-    "mae_s": 1.1712,
-    "median_ae_s": 0.4464,
-    "rmse_s": 3.1029,
-    "r2_score": 0.9523,
+    "mae_s": 1.0823,
+    "median_ae_s": 0.4225,
+    "rmse_s": 2.895,
+    "r2_score": 0.9585,
     "samples": 13412,
-    "p95_error_s": 4.3172,
-    "p99_error_s": 14.8655
+    "p95_error_s": 3.7509,
+    "p99_error_s": 13.7978
   },
   "validation_2024_metrics": {
-    "mae_s": 5.6362,
-    "median_ae_s": 1.1799,
-    "rmse_s": 11.0883,
-    "r2_score": 0.1035,
+    "mae_s": 4.4823,
+    "median_ae_s": 1.1374,
+    "rmse_s": 9.4742,
+    "r2_score": 0.3455,
     "samples": 10286,
-    "p95_error_s": 21.4452,
-    "p99_error_s": 50.3037
+    "p95_error_s": 18.4584,
+    "p99_error_s": 44.9757
   },
   "held_out_test_2025_metrics": {
-    "mae_s": 6.3574,
-    "median_ae_s": 2.1305,
-    "rmse_s": 11.0799,
-    "r2_score": 0.4647,
+    "mae_s": 5.4716,
+    "median_ae_s": 2.0807,
+    "rmse_s": 10.1875,
+    "r2_score": 0.5475,
     "samples": 19951,
-    "p95_error_s": 22.9002,
-    "p99_error_s": 44.1952
+    "p95_error_s": 23.5925,
+    "p99_error_s": 44.1099
   },
   "forward_test_2026_metrics": {
-    "mae_s": 6.3258,
-    "median_ae_s": 1.8776,
-    "rmse_s": 11.6199,
-    "r2_score": 0.4813,
+    "mae_s": 5.2504,
+    "median_ae_s": 1.7237,
+    "rmse_s": 10.6676,
+    "r2_score": 0.5628,
     "samples": 9438,
-    "p95_error_s": 26.3759,
-    "p99_error_s": 50.5666
+    "p95_error_s": 26.2971,
+    "p99_error_s": 46.229
   },
   "baseline_train_mae_s": 10.9741,
   "mae_vs_median_investigation": "Formula 1 race laps contain long positive residual tails due to wet-to-dry crossovers, traffic hold-ups in DRS trains, and out-lap tyre scrubbing. The median absolute error (~1.0 - 1.4s) faithfully represents typical green-flag predictive accuracy, while the MAE (~4.2 - 4.6s) reflects occasional 20-30s outlier pace variations in transition laps.",

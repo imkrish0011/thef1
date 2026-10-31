@@ -56,6 +56,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Sakhir",
         "country": "Bahrain",
         "total_laps": 57,
+        "circuit_length_km": 5.412,
+        "circuit_turns": 15,
         "pit_loss_green": 24.2,
         "pit_loss_sc": 14.5,
         "pit_loss_vsc": 17.8,
@@ -71,6 +73,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Jeddah",
         "country": "Saudi Arabia",
         "total_laps": 50,
+        "circuit_length_km": 6.174,
+        "circuit_turns": 27,
         "pit_loss_green": 21.0,
         "pit_loss_sc": 12.5,
         "pit_loss_vsc": 15.2,
@@ -86,6 +90,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Melbourne",
         "country": "Australia",
         "total_laps": 58,
+        "circuit_length_km": 5.278,
+        "circuit_turns": 14,
         "pit_loss_green": 20.8,
         "pit_loss_sc": 12.8,
         "pit_loss_vsc": 15.5,
@@ -101,6 +107,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Suzuka",
         "country": "Japan",
         "total_laps": 53,
+        "circuit_length_km": 5.807,
+        "circuit_turns": 18,
         "pit_loss_green": 23.5,
         "pit_loss_sc": 13.8,
         "pit_loss_vsc": 17.0,
@@ -116,6 +124,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Shanghai",
         "country": "China",
         "total_laps": 56,
+        "circuit_length_km": 5.451,
+        "circuit_turns": 16,
         "pit_loss_green": 23.0,
         "pit_loss_sc": 14.0,
         "pit_loss_vsc": 16.8,
@@ -131,6 +141,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Miami",
         "country": "USA",
         "total_laps": 57,
+        "circuit_length_km": 5.412,
+        "circuit_turns": 19,
         "pit_loss_green": 21.5,
         "pit_loss_sc": 13.0,
         "pit_loss_vsc": 15.8,
@@ -146,6 +158,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Imola",
         "country": "Italy",
         "total_laps": 63,
+        "circuit_length_km": 4.909,
+        "circuit_turns": 19,
         "pit_loss_green": 28.5,
         "pit_loss_sc": 17.0,
         "pit_loss_vsc": 21.0,
@@ -161,6 +175,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Monte Carlo",
         "country": "Monaco",
         "total_laps": 78,
+        "circuit_length_km": 3.337,
+        "circuit_turns": 19,
         "pit_loss_green": 22.0,
         "pit_loss_sc": 13.5,
         "pit_loss_vsc": 16.2,
@@ -176,6 +192,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Montmeló",
         "country": "Spain",
         "total_laps": 66,
+        "circuit_length_km": 4.657,
+        "circuit_turns": 14,
         "pit_loss_green": 23.2,
         "pit_loss_sc": 14.1,
         "pit_loss_vsc": 17.2,
@@ -191,6 +209,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Montreal",
         "country": "Canada",
         "total_laps": 70,
+        "circuit_length_km": 4.361,
+        "circuit_turns": 14,
         "pit_loss_green": 19.5,
         "pit_loss_sc": 11.5,
         "pit_loss_vsc": 14.2,
@@ -206,6 +226,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Spielberg",
         "country": "Austria",
         "total_laps": 71,
+        "circuit_length_km": 4.318,
+        "circuit_turns": 10,
         "pit_loss_green": 20.2,
         "pit_loss_sc": 12.0,
         "pit_loss_vsc": 14.8,
@@ -221,6 +243,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Silverstone",
         "country": "UK",
         "total_laps": 52,
+        "circuit_length_km": 5.891,
+        "circuit_turns": 18,
         "pit_loss_green": 21.8,
         "pit_loss_sc": 13.0,
         "pit_loss_vsc": 16.0,
@@ -236,6 +260,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Budapest",
         "country": "Hungary",
         "total_laps": 70,
+        "circuit_length_km": 4.381,
+        "circuit_turns": 14,
         "pit_loss_green": 22.5,
         "pit_loss_sc": 13.2,
         "pit_loss_vsc": 16.4,
@@ -251,6 +277,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Stavelot",
         "country": "Belgium",
         "total_laps": 44,
+        "circuit_length_km": 7.004,
+        "circuit_turns": 19,
         "pit_loss_green": 23.5,
         "pit_loss_sc": 14.0,
         "pit_loss_vsc": 17.5,
@@ -266,6 +294,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Zandvoort",
         "country": "Netherlands",
         "total_laps": 72,
+        "circuit_length_km": 4.259,
+        "circuit_turns": 14,
         "pit_loss_green": 21.5,
         "pit_loss_sc": 12.8,
         "pit_loss_vsc": 15.6,
@@ -281,6 +311,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Monza",
         "country": "Italy",
         "total_laps": 53,
+        "circuit_length_km": 5.793,
+        "circuit_turns": 11,
         "pit_loss_green": 24.5,
         "pit_loss_sc": 14.5,
         "pit_loss_vsc": 18.0,
@@ -296,6 +328,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Baku",
         "country": "Azerbaijan",
         "total_laps": 51,
+        "circuit_length_km": 6.003,
+        "circuit_turns": 20,
         "pit_loss_green": 21.0,
         "pit_loss_sc": 12.0,
         "pit_loss_vsc": 15.5,
@@ -311,6 +345,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Singapore",
         "country": "Singapore",
         "total_laps": 62,
+        "circuit_length_km": 4.940,
+        "circuit_turns": 19,
         "pit_loss_green": 27.5,
         "pit_loss_sc": 16.5,
         "pit_loss_vsc": 20.5,
@@ -326,6 +362,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Austin",
         "country": "USA",
         "total_laps": 56,
+        "circuit_length_km": 5.513,
+        "circuit_turns": 20,
         "pit_loss_green": 22.0,
         "pit_loss_sc": 13.2,
         "pit_loss_vsc": 16.2,
@@ -341,6 +379,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Mexico City",
         "country": "Mexico",
         "total_laps": 71,
+        "circuit_length_km": 4.304,
+        "circuit_turns": 17,
         "pit_loss_green": 23.0,
         "pit_loss_sc": 13.8,
         "pit_loss_vsc": 17.0,
@@ -356,6 +396,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "São Paulo",
         "country": "Brazil",
         "total_laps": 71,
+        "circuit_length_km": 4.309,
+        "circuit_turns": 15,
         "pit_loss_green": 21.0,
         "pit_loss_sc": 12.5,
         "pit_loss_vsc": 15.5,
@@ -371,6 +413,8 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "location": "Abu Dhabi",
         "country": "UAE",
         "total_laps": 58,
+        "circuit_length_km": 5.281,
+        "circuit_turns": 16,
         "pit_loss_green": 22.2,
         "pit_loss_sc": 13.2,
         "pit_loss_vsc": 16.2,
@@ -379,6 +423,40 @@ CIRCUIT_DATABASE: Dict[str, Dict[str, Any]] = {
         "degradation_severity": "medium",
         "latitude": 24.4672,
         "longitude": 54.6031
+    },
+    "las_vegas": {
+        "name": "Las Vegas Strip Circuit",
+        "event_name": "Las Vegas Grand Prix",
+        "location": "Las Vegas",
+        "country": "USA",
+        "total_laps": 50,
+        "circuit_length_km": 6.201,
+        "circuit_turns": 17,
+        "pit_loss_green": 20.5,
+        "pit_loss_sc": 12.0,
+        "pit_loss_vsc": 15.0,
+        "base_laptime": 95.0,
+        "overtake_difficulty": "easy",
+        "degradation_severity": "low",
+        "latitude": 36.1147,
+        "longitude": -115.1728
+    },
+    "lusail": {
+        "name": "Lusail International Circuit",
+        "event_name": "Qatar Grand Prix",
+        "location": "Lusail",
+        "country": "Qatar",
+        "total_laps": 57,
+        "circuit_length_km": 5.419,
+        "circuit_turns": 16,
+        "pit_loss_green": 24.0,
+        "pit_loss_sc": 14.5,
+        "pit_loss_vsc": 17.5,
+        "base_laptime": 84.0,
+        "overtake_difficulty": "medium",
+        "degradation_severity": "high",
+        "latitude": 25.4900,
+        "longitude": 51.4542
     }
 }
 
@@ -390,6 +468,8 @@ CIRCUIT_ALIASES: Dict[str, str] = {
     "china": "shanghai",
     "spain": "catalunya",
     "barcelona": "catalunya",
+    "barcelona grand prix": "catalunya",
+    "spanish grand prix": "catalunya",
     "canada": "villeneuve",
     "montreal": "villeneuve",
     "austria": "red_bull_ring",
@@ -410,27 +490,48 @@ CIRCUIT_ALIASES: Dict[str, str] = {
     "brazil": "interlagos",
     "sao_paulo": "interlagos",
     "abu_dhabi": "yas_marina",
-    "emilia_romagna": "imola"
+    "emilia_romagna": "imola",
+    "qatar": "lusail",
+    "las vegas": "las_vegas",
+    "las_vegas": "las_vegas"
 }
 
 def get_circuit_data(circuit_id: str) -> Dict[str, Any]:
-    """Retrieve circuit data resolving aliases and guaranteeing event_name."""
-    cid = circuit_id.lower().replace("-", "_").strip()
+    """Retrieve circuit data resolving aliases, event names, and guaranteeing complete physical specifications."""
+    cid = str(circuit_id).lower().replace("-", "_").strip()
     canonical_id = CIRCUIT_ALIASES.get(cid, cid)
     data = CIRCUIT_DATABASE.get(canonical_id)
     if not data:
-        # Fallback default
+        # Try event name matching or loose match
+        for k, v in CIRCUIT_DATABASE.items():
+            if cid == v.get("event_name", "").lower() or cid == v.get("name", "").lower():
+                data = v
+                break
+            clean_ev = v.get("event_name", "").lower().replace("grand prix", "").strip()
+            if clean_ev and (clean_ev in cid or cid in clean_ev):
+                data = v
+                break
+
+    if not data:
         return {
             "name": circuit_id.replace("_", " ").title(),
             "event_name": f"{circuit_id.replace('_', ' ').title()} Grand Prix",
             "total_laps": 55,
+            "circuit_length_km": 5.300,
+            "circuit_turns": 16,
             "pit_loss_green": 22.0,
             "pit_loss_sc": 13.0,
             "pit_loss_vsc": 16.0,
             "base_laptime": 90.0,
-            "degradation_severity": "medium"
+            "degradation_severity": "medium",
+            "overtake_difficulty": "medium"
         }
-    return dict(data)
+    res = dict(data)
+    if "circuit_length_km" not in res:
+        res["circuit_length_km"] = 5.300
+    if "circuit_turns" not in res:
+        res["circuit_turns"] = 16
+    return res
 
 
 # FIA Tyre Rules:

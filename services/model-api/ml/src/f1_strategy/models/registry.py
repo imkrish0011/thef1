@@ -10,27 +10,13 @@ from typing import Dict, Any, List, Optional
 import joblib
 
 from ml.src.f1_strategy.config import MODELS_DIR
+from ml.src.f1_strategy.features.builder import FEATURE_COLUMNS, TARGET_COLUMN
 
 logger = logging.getLogger(__name__)
 
 # Feature schema required by the lap time models
-LAP_TIME_FEATURE_SCHEMA: List[str] = [
-    "circuit_encoded",
-    "driver_encoded",
-    "team_encoded",
-    "compound_encoded",
-    "reg_era_encoded",
-    "lap_number",
-    "tyre_life",
-    "stint",
-    "clean_pace_rolling",
-    "fuel_penalty_s",
-    "air_temp",
-    "track_temp",
-    "rainfall"
-]
-
-TARGET_VARIABLE = "lap_time_s"
+LAP_TIME_FEATURE_SCHEMA: List[str] = FEATURE_COLUMNS
+TARGET_VARIABLE: str = TARGET_COLUMN
 
 # Authoritative Model Registry
 REGISTRY_SPEC = {

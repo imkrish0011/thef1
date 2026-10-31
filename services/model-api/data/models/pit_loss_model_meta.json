@@ -27,7 +27,9 @@
     "americas",
     "rodriguez",
     "interlagos",
-    "yas_marina"
+    "yas_marina",
+    "las_vegas",
+    "lusail"
   ],
   "empirical_circuit_pit_loss": {
     "albert_park": 19.14,

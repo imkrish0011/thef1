@@ -100,8 +100,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
               Gradient boosted green-flag pace model conditioned on fuel load and track temperature.
             </p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-xs font-mono">
-              <span className="text-[#858B95]">Median Lap AE:</span>
-              <span className="text-emerald-400 font-bold">1.091s (95.2% Acc)</span>
+              <span className="text-[#858B95]">2024 Val / 2025 Test MedAE:</span>
+              <span className="text-emerald-400 font-bold">1.14s / 2.08s</span>
             </div>
           </div>
 
@@ -136,8 +136,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, modelsReady: _
               Isolates stationary service time from circuit pit-lane speed delta under Green and SC.
             </p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-xs font-mono">
-              <span className="text-[#858B95]">Recorded Stops:</span>
-              <span className="text-purple-400 font-bold">1,895 Stops</span>
+              <span className="text-[#858B95]">Analyzed Stops:</span>
+              <span className="text-purple-400 font-bold">1,858 Stops</span>
             </div>
           </div>
 

@@ -37,7 +37,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
   // Marquee telemetry ticker items
   const marqueeItems = [
     'ORACLE RED BULL RACING RB19/RB20',
-    'HISTGRADIENTBOOSTING REGRESSOR (MAE 1.091s)',
+    'HISTGRADIENTBOOSTING REGRESSOR (2024 VAL MEDAE 1.14s)',
     'HIERARCHICAL EMPIRICAL BAYES DEGRADATION',
     'PIRELLI P-ZERO C1–C5 PRIORS',
     'BAHRAIN SAKHIR 5.412 KM (15 TURNS)',
@@ -581,8 +581,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Standard random k-fold cross-validation leaks intra-session telemetry. We restructured the entire training pipeline to chronological event-split partitions (2021–2023 train, 2024 validation, held-out 2025 out-of-sample) with strictly shifted lag features ($t-1$).
             </p>
             <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
-              <span>Result MAE:</span>
-              <span className="text-white font-bold">1.091s (Honest Out-of-Sample)</span>
+              <span>Validation / Held-Out Test MedAE:</span>
+              <span className="text-white font-bold">1.14s (2024 Val) / 2.08s (2025 Test)</span>
             </div>
           </div>
 
@@ -596,7 +596,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Hierarchical Empirical Bayes Shrinkage
             </h3>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Linear regression failed to separate fuel burn from tyre degradation. We isolated the -0.033s/lap fuel effect and applied Empirical Bayes shrinkage across 1,723 authentic stints to regularize sparse wet and intermediate compounds.
+              Linear regression failed to separate fuel burn from tyre degradation. We isolated the -0.035s/lap fuel effect and applied Empirical Bayes shrinkage across 1,723 authentic stints to regularize sparse wet and intermediate compounds.
             </p>
             <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
               <span>Calibrated Stints:</span>
@@ -614,11 +614,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Separated Pit Transit & Stationary Loss
             </h3>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Standard simulators assume a flat pit loss time. We separated stationary wheel-change duration (2.4s median) from circuit pit lane speed limit deltas (60 or 80 km/h) under both green-flag and Safety Car speed reductions.
+              Standard simulators assume a flat pit loss time. We separated stationary wheel-change duration (2.8s median) from circuit pit lane speed limit deltas across 1,858 clean stops under both green-flag and Safety Car speed reductions.
             </p>
             <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
               <span>SC Discount:</span>
-              <span className="text-cyan-400 font-bold">~11.5s Delta Advantage</span>
+              <span className="text-cyan-400 font-bold">~9.0s Delta Advantage</span>
             </div>
           </div>
 
@@ -632,11 +632,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               FIA Article 30.5 Sporting Code Validator
             </h3>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Unconstrained optimizers frequently recommend single-compound strategies that result in post-race disqualification. We baked combinatorial regulation checking directly into every candidate permutation.
+              Unconstrained optimizers frequently recommend single-compound strategies that violate sporting regulations. We baked combinatorial regulation checking directly into every candidate permutation (Algorithmically modeled rule, independent simulation).
             </p>
             <div className="pt-2 border-t border-[#181B22] font-mono text-[11px] text-[#858B95] flex justify-between">
-              <span>Backtest Real Match:</span>
-              <span className="text-purple-400 font-bold">70.0% FIA Real Alignment</span>
+              <span>Authentic Backtest Alignment:</span>
+              <span className="text-purple-400 font-bold">58.6% Stop Count / 48.3% Strategy</span>
             </div>
           </div>
         </div>
@@ -665,10 +665,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             <span className="text-xs font-mono font-bold text-blue-400">MODEL A</span>
             <h4 className="font-bold text-white text-base">HistGradientBoosting Regressor</h4>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Trained on chronological event-split partitions with shift(1) telemetry features to eliminate target leakage.
+              Trained on chronological event-split partitions with physical track features and shift(1) telemetry to eliminate target leakage.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-emerald-400">
-              MAE: 1.091s on out-of-sample
+              2024 Val MedAE: 1.14s | 2025 Test MedAE: 2.08s
             </div>
           </div>
 
@@ -680,7 +680,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Decouples fuel mass acceleration from tyre rubber wear across 1,723 authentic race stints.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-amber-400">
-              Priors: 21 FIA Grand Prix Venues
+              Degradation: C4 Soft 0.070s | C3 Med 0.045s/lap
             </div>
           </div>
 
@@ -689,10 +689,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
             <span className="text-xs font-mono font-bold text-purple-400">MODEL C</span>
             <h4 className="font-bold text-white text-base">Dual Pit Transit Loss Physics</h4>
             <p className="text-xs text-[#858B95] leading-relaxed">
-              Separates 2.4s wheel changes from speed limiter delta under both green-flag and SC conditions.
+              Separates 2.8s wheel changes from speed limiter delta under both green-flag and SC conditions.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-purple-400">
-              Recorded Stops: 1,895 Stops
+              Analyzed Stops: 1,858 Clean Stops (21 Venues)
             </div>
           </div>
 
@@ -704,7 +704,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
               Evaluates complete race permutations across 1, 2, and 3 stops, enforcing FIA Art 30.5 compliance.
             </p>
             <div className="pt-2 border-t border-[#1C212A] text-[11px] font-mono text-red-400">
-              Match Rate: 70.0% Real Alignment
+              Alignment: 58.6% Stops / 34.5% Exact Strategy
             </div>
           </div>
 

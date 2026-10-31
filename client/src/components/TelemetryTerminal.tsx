@@ -12,11 +12,11 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
     command: 'pitstrat simulate --driver=VER --circuit=bahrain --laps=57 --compounds=S,M,H',
     lines: [
       '[INIT] Loading verified chassis pace index: Oracle Red Bull Racing (RB19/20)',
-      '[PHYSICS] Evaluating fuel burn mass effect: -0.033s / lap',
-      '[TYRES] Applying Empirical Bayes shrinkage across 1,723 stints',
+      '[PHYSICS] Evaluating fuel burn mass effect: -0.035s / lap',
+      '[TYRES] Applying Empirical Bayes shrinkage across 1,723 authentic stints',
       '[OPTIMIZER] 1-Stop: S (16) -> H (41) | Total: 1:33:45.2',
       '[OPTIMIZER] 2-Stop (RECOMMENDED): S (16) -> M (22) -> H (19) | Total: 1:33:28.4',
-      '[REGULATION] Checking FIA Article 30.5: PASSED (Two dry compounds utilized)',
+      '[REGULATION] Checking FIA Article 30.5: PASSED (Two dry compounds utilized - algorithmically enforced)',
       '[RESULT] Projected Delta vs Rival: -6.4s | Estimated Win Probability: 81.2%'
     ],
     status: 'valid'
@@ -27,7 +27,7 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
       '[PARAM] Deficit to leader: 1.824s',
       '[BOX CALL] Box command issued on Lap 18',
       '[OUTLAP] Fresh C2 Hard compound tyre warm-up: Sector 1 (+0.4s), Sector 2 (-1.6s)',
-      '[NET GAIN] Pit transit + stationary wheel change duration: 24.2s',
+      '[NET GAIN] Pit transit + stationary wheel change duration: 24.2s (2.8s stationary benchmark)',
       '[VERDICT] Rival stays out: Out-lap delta overcomes 1.8s gap by Lap 20 Turn 1',
       '[STATUS] UNDERCUT SUCCESSFUL: Net Track Position Gained (+0.9s margin)'
     ],
@@ -38,7 +38,7 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
     lines: [
       '[DATA] Querying 21-circuit empirical telemetry priors for C3 Medium',
       '[THERMAL] High track temp condition detected (42.0°C)',
-      '[WEAR RATE] Linear degradation slope: 0.082s / lap',
+      '[WEAR RATE] Linear degradation slope: 0.045s / lap (Empirical Bayes baseline)',
       '[CLIFF] Non-linear thermal degradation inflection: Lap 23.4',
       '[WINDOW] Maximum stint recommendation before pace drop-off: 21 Laps'
     ],
@@ -47,11 +47,11 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
   fia_rules: {
     command: 'pitstrat check-rules --stints=SOFT,SOFT --weather=DRY',
     lines: [
-      '[SPORTING CODE] Evaluating compliance with FIA Sporting Regulations Article 30.5',
+      '[SPORTING CODE] Evaluating compliance with FIA Sporting Regulations Article 30.5 (Independent Simulation, Not FIA Endorsed)',
       '[RULE REQUIREMENT] During dry races, each driver must use at least two different dry compounds',
       '[SUBMITTED] Stint 1: SOFT, Stint 2: SOFT',
       '[VIOLATION] Only one dry compound used throughout the race distance',
-      '[PENALTY EXTRAPOLATION] Disqualification from race results under FIA Sporting Code',
+      '[PENALTY EXTRAPOLATION] Disqualification from race results under FIA Sporting Code rules',
       '[FIX RECOMMENDATION] Substitute Stint 2 with Medium or Hard compound to achieve compliance'
     ],
     status: 'warning'
@@ -83,9 +83,11 @@ export const TelemetryTerminal: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex items-center space-x-1.5 text-[10px] text-[#858B95]">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>FASTF1 ENGINE RUNNING</span>
+        <div className="flex items-center space-x-2 text-[10px] text-[#858B95]">
+          <span className="px-2 py-0.5 rounded bg-[#141720] text-zinc-400 border border-[#222630]">
+            ILLUSTRATIVE SIMULATION CONSOLE
+          </span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
         </div>
       </div>
 
