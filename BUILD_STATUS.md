@@ -2,7 +2,7 @@
 
 **Status**: ALL PASSING (GREEN)  
 **Date**: November 2026  
-**Target Environment**: Zoho Catalyst AppSail (Python 3.11 Serverless, 512MB RAM) & Catalyst Web Client Hosting (React 19 + TypeScript + Vite)
+**Target Environment**: Zoho Catalyst AppSail (Python 3.11 Serverless, 1GB RAM) & Catalyst Web Client Hosting (React 19 + TypeScript + Vite)
 
 ---
 
@@ -80,5 +80,5 @@
 
 - **Packaging Sync Script**: `scripts/sync_appsail_package.py`
 - **Artifact Parity**: SHA-256 verification confirms identical artifacts in `ml/` and `services/model-api/ml/`
-- **Memory Footprint**: < 220MB RSS during peak inference (well within the 512MB AppSail limit)
+- **Memory Footprint**: < 220MB RSS during peak inference (well within the 1024MB / 1GB AppSail limit)
 - **Cold Boot Time**: < 1.2s container initialization

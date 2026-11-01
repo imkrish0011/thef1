@@ -2,7 +2,7 @@
   "command": "python3 -u main.py",
   "build_path": "./",
   "stack": "python_3_11",
-  "memory": 512,
+  "memory": 1024,
   "env_variables": {
     "F1_STAGE": "production"
   }

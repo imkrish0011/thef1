@@ -42,7 +42,7 @@ PITSTRAT.AI decomposes the Formula 1 race strategy problem into four modular, ca
 ┌──────────────────┐      ┌──────────────────┐
 │  Python FastAPI  │      │     React 19     │
 │ Serverless API   │◄────►│ Single Page App  │
-│ (AppSail 512MB)  │      │  (Tailwind v4)   │
+│ (AppSail 1GB)    │      │  (Tailwind v4)   │
 └──────────────────┘      └──────────────────┘
 ```
 
@@ -345,7 +345,7 @@ python services/model-api/main.py
 
 - **Frontend Client**: Hosted on Zoho Catalyst Web Client Hosting at:
   `https://thef1-60090914147.development.catalystserverless.in/app/index.html`
-- **Backend AppSail**: Python 3.11 serverless container (512MB RAM bound) at:
+- **Backend AppSail**: Python 3.11 serverless container (1GB RAM bound) at:
   `https://f1-60090914147.development.catalystserverless.in/api/`
 
 ---

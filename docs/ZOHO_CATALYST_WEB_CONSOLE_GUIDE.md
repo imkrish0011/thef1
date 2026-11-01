@@ -79,7 +79,7 @@ AppSail runs dedicated containers for full-stack and microservice backends.
 3. Set properties:
    - **App Name**: `f1-strategy-api`
    - **Runtime**: `Python 3.11`
-   - **Memory**: `512 MB` (optimized for credit conservation, ~$12/month)
+   - **Memory**: `1024 MB (1 GB)` (enhanced inference headroom)
 4. Upload Source:
    - Drag and drop the ready-to-deploy archive: `services/model-api-deploy.zip` (`C:\Users\kumar\OneDrive\Desktop\F1_Engine\services\model-api-deploy.zip`).
 5. In **Environment Variables**, add:
@@ -121,6 +121,6 @@ This executes:
    - Enter your email address to receive immediate notifications.
 3. Resource breakdown:
    - **QuickML Training**: Pennies per training run.
-   - **AppSail 512MB**: ~$12–$15 per month.
+   - **AppSail 1GB**: ~$20–$25 per month.
    - **Web Client Hosting**: Effectively free under standard traffic.
    - Your $250 credits will comfortably run this application for over **12+ months** without additional expenses.

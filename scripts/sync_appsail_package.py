@@ -8,7 +8,7 @@ Steps:
 4. Copies verified data/features/ to services/model-api/data/features/.
 5. Copies verified data/models/ artifacts to services/model-api/data/models/.
 6. Validates SHA-256 checksum parity between root and AppSail artifacts.
-7. Validates packaging footprint against Catalyst 512MB RAM constraints.
+7. Validates packaging footprint against Catalyst 1GB RAM constraints.
 """
 import sys
 import shutil
@@ -192,7 +192,7 @@ def main():
     if total_mb > 50.0:
         logger.warning("Package footprint exceeds 50MB; consider pruning unneeded files.")
     else:
-        logger.info("Package footprint is well within Catalyst resource bounds (< 50MB, 512MB RAM).")
+        logger.info("Package footprint is well within Catalyst resource bounds (< 50MB, 1GB RAM).")
 
     logger.info(f"AppSail packaging sync completed successfully! All {len(verified_files)} artifacts cryptographically identical.")
 

@@ -8,7 +8,7 @@ This guide walks you step-by-step through deploying the **Formula 1 Pit Strategy
 
 | Component | Catalyst Service | Description | Memory / Scale |
 | :--- | :--- | :--- | :--- |
-| **Inference API** | **AppSail** (`f1-strategy-api`) | Python 3.11 FastAPI backend serving predictions and simulations | 512 MB - 1 GB (Min: 1, Max: 2) |
+| **Inference API** | **AppSail** (`f1-strategy-api`) | Python 3.11 FastAPI backend serving predictions and simulations | 1 GB (Min: 1, Max: 2) |
 | **Fast Function** | **Functions** (`strategy-calculator`) | AdvancedIO Serverless Python Function for lightweight pit calculations | 256 MB (On-demand) |
 | **Frontend UI** | **Web Client Hosting** | Production Vite + React single-page static build (`client/dist`) | Edge CDN |
 | **Data & Models** | **File Store / Data Store** | Stores pre-trained `.joblib` models and `.parquet` historical datasets | Catalyst Cloud Storage |
@@ -75,7 +75,7 @@ catalyst deploy --only appsail
 ## 4. Cost & Credit Optimization ($250 Budget)
 
 With approximately $250 in Catalyst credits:
-- **AppSail 512MB Instance**: ~$12-15/month under continuous moderate load.
+- **AppSail 1GB Instance**: ~$20-25/month under continuous moderate load.
 - **Serverless Functions**: 125,000 invocations free per month; negligible cost thereafter.
 - **Data Store / File Store**: Free tier covers up to 1GB; minimal storage usage for parquet files (~10MB total).
 - **Tip**: Set an Alert in Catalyst Console under **Usage & Billing ➔ Budgets & Alerts** at $50, $100, and $200.

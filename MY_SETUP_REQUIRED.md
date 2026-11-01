@@ -50,7 +50,7 @@ We generated a clean, high-volume dataset specifically formatted for Zoho QuickM
    - Click **Publish**.
 2. **Backend API (AppSail)**:
    - In Catalyst Web Console, open **`theF1`** ➔ **Compute ➔ AppSail**.
-   - Click **Create AppSail** (Name: `f1-strategy-api`, Runtime: Python 3.11, Memory: 512 MB).
+   - Click **Create AppSail** (Name: `f1-strategy-api`, Runtime: Python 3.11, Memory: 1024 MB / 1 GB).
    - Drag and drop the ready-to-deploy archive: `services/model-api-deploy.zip`!
    - Under **Environment Variables**, add:
      - `ENVIRONMENT`: `production`
