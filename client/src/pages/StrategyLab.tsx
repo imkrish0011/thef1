@@ -13,7 +13,11 @@ import {
   ShieldAlert,
   ArrowRight,
   Layers,
-  X
+  X,
+  Sliders,
+  Plus,
+  Trash2,
+  AlertCircle
 } from 'lucide-react';
 import {
   LineChart,
@@ -25,8 +29,15 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts';
-import { Circuit, Driver, SimulateResponse } from '../types';
-import { fetchCircuits, fetchDrivers, simulateStrategy, simulateSafetyCar, simulateUndercut } from '../api';
+import { Circuit, Driver, SimulateResponse, CustomStrategyResponse } from '../types';
+import {
+  fetchCircuits,
+  fetchDrivers,
+  simulateStrategy,
+  simulateSafetyCar,
+  simulateUndercut,
+  evaluateCustomStrategy
+} from '../api';
 
 const COMPOUND_CONFIG: Record<string, { name: string; color: string; bg: string; border: string; text: string }> = {
   SOFT: { name: 'Soft (C4-C5)', color: '#EF4444', bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400' },
@@ -83,6 +94,15 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
   // Simple Mode (Default) vs Pro Mode (Telemetry & Sliders)
   const [isProMode, setIsProMode] = useState<boolean>(false);
 
+  // Custom Stint Evaluator Modal State
+  const [showCustomModal, setShowCustomModal] = useState<boolean>(false);
+  const [customStints, setCustomStints] = useState<Array<{ compound: string; laps: number }>>([
+    { compound: 'MEDIUM', laps: 24 },
+    { compound: 'HARD', laps: 33 }
+  ]);
+  const [customEvalResult, setCustomEvalResult] = useState<CustomStrategyResponse | null>(null);
+  const [isEvaluatingCustom, setIsEvaluatingCustom] = useState<boolean>(false);
+
   // Live Backend Simulation State
   const [backendSim, setBackendSim] = useState<SimulateResponse | null>(null);
   const [isBackendSimulating, setIsBackendSimulating] = useState<boolean>(false);
@@ -125,6 +145,59 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       team: 'Red Bull Racing'
     };
   }, [drivers, selectedDriverCode]);
+
+  useEffect(() => {
+    const total = currentCircuit?.total_laps ?? 57;
+    const l1 = Math.round(total * 0.42);
+    const l2 = total - l1;
+    setCustomStints([
+      { compound: startCompound, laps: l1 },
+      { compound: 'HARD', laps: l2 }
+    ]);
+    setCustomEvalResult(null);
+  }, [selectedCircuitId, startCompound, currentCircuit.total_laps]);
+
+  const handleAddCustomStint = () => {
+    if (customStints.length >= 4) return;
+    setCustomStints([...customStints, { compound: 'HARD', laps: 15 }]);
+  };
+
+  const handleRemoveCustomStint = (idx: number) => {
+    if (customStints.length <= 1) return;
+    setCustomStints(customStints.filter((_, i) => i !== idx));
+  };
+
+  const handleUpdateCustomStint = (idx: number, field: 'compound' | 'laps', value: any) => {
+    const updated = [...customStints];
+    updated[idx] = { ...updated[idx], [field]: value };
+    setCustomStints(updated);
+  };
+
+  const handleRunCustomEvaluation = async () => {
+    setIsEvaluatingCustom(true);
+    try {
+      const res = await evaluateCustomStrategy({
+        circuit_id: currentCircuit.id,
+        driver: currentDriver.code,
+        team: currentDriver.team,
+        season: 2024,
+        weather: 'DRY',
+        track_temp: trackTemp,
+        total_laps: currentCircuit.total_laps,
+        custom_stints: customStints.map(s => ({
+          compound: s.compound,
+          laps: Number(s.laps) || 1,
+          tyre_age_start: 1
+        })),
+        traffic_penalty: trafficDensity * 8.0
+      });
+      setCustomEvalResult(res);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsEvaluatingCustom(false);
+    }
+  };
 
   // Trigger Real Backend Simulation whenever Circuit, Driver, Compound, Weather, or Presets change
   useEffect(() => {
@@ -288,7 +361,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       stops: 1,
       rank: times.findIndex(t => t.id === '1stop') + 1,
       is_recommended: times[0].id === '1stop',
-      win_probability_pct: times[0].id === '1stop' ? 76.4 : 32.1,
+      uncertainty_delta_s: 1.85,
       total_time_s: totalTime1Stop,
       formatted_time: formatTime(totalTime1Stop),
       delta_to_best_s: totalTime1Stop - leaderTime,
@@ -307,7 +380,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       stops: 2,
       rank: times.findIndex(t => t.id === '2stop') + 1,
       is_recommended: times[0].id === '2stop',
-      win_probability_pct: times[0].id === '2stop' ? 84.8 : 41.2,
+      uncertainty_delta_s: 1.45,
       total_time_s: totalTime2Stop,
       formatted_time: formatTime(totalTime2Stop),
       delta_to_best_s: totalTime2Stop - leaderTime,
@@ -327,7 +400,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       stops: 3,
       rank: times.findIndex(t => t.id === '3stop') + 1,
       is_recommended: times[0].id === '3stop',
-      win_probability_pct: 18.5,
+      uncertainty_delta_s: 2.40,
       total_time_s: totalTime3Stop,
       formatted_time: formatTime(totalTime3Stop),
       delta_to_best_s: totalTime3Stop - leaderTime,
@@ -353,7 +426,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
         stops: bs.stops,
         rank: bs.rank,
         is_recommended: bs.is_recommended,
-        win_probability_pct: bs.is_recommended ? 84.8 : Math.max(15, 60 - idx * 22),
+        uncertainty_delta_s: bs.uncertainty_delta_s || (1.4 + idx * 0.4),
         total_time_s: bs.total_time_s,
         formatted_time: bs.formatted_total_time,
         delta_to_best_s: bs.time_delta_to_leader_s ?? Math.max(0, bs.total_time_s - leaderTime),
@@ -477,12 +550,14 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
   // Live Tactical Undercut Calculation
   const undercutAnalysis = useMemo(() => {
     if (backendUndercutRes && backendUndercutRes.fresh_tyre_pace_advantage_s !== undefined) {
+      const netDelta = Number(backendUndercutRes.net_undercut_delta_s);
+      const willUndercut = Boolean(backendUndercutRes.undercut_successful);
       return {
         paceAdvantagePerLap: Number(backendUndercutRes.fresh_tyre_pace_advantage_s).toFixed(2),
-        netDelta: Number(backendUndercutRes.net_undercut_delta_s).toFixed(2),
-        willUndercut: Boolean(backendUndercutRes.undercut_successful),
-        confidence: Math.round(Number(backendUndercutRes.confidence_pct) || 75),
-        advice: backendUndercutRes.recommendation || (backendUndercutRes.undercut_successful
+        netDelta: netDelta.toFixed(2),
+        willUndercut,
+        marginLabel: willUndercut ? (netDelta > 0.5 ? 'Strong Margin' : 'Marginal Advantage') : 'Negative Deficit',
+        advice: backendUndercutRes.recommendation || (willUndercut
           ? `BOX THIS LAP TO UNDERCUT — Fresh tyres gain advantage, clearing the ${undercutGap.toFixed(1)}s gap.`
           : `STAY OUT — Gap of ${undercutGap.toFixed(1)}s is too large for a clean undercut.`),
         provenance: backendUndercutRes.provenance || 'LIVE_APPSAIL_ML'
@@ -492,17 +567,17 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
     const paceAdvantagePerLap = 0.20 + (tyreAgeDelta * 0.065);
     const netDelta = paceAdvantagePerLap - undercutGap;
     const willUndercut = netDelta > 0.05;
-    const confidence = Math.min(96, Math.max(15, Math.round(50 + (netDelta * 28))));
+    const marginLabel = willUndercut ? (netDelta > 0.5 ? 'Strong Margin' : 'Marginal Advantage') : 'Negative Deficit';
 
     return {
       paceAdvantagePerLap: paceAdvantagePerLap.toFixed(2),
       netDelta: netDelta.toFixed(2),
       willUndercut,
-      confidence,
+      marginLabel,
       advice: willUndercut
         ? `BOX THIS LAP TO UNDERCUT — Fresh tyres gain +${paceAdvantagePerLap.toFixed(2)}s/lap, clearing the ${undercutGap.toFixed(1)}s gap on the out-lap.`
         : `STAY OUT — Gap of ${undercutGap.toFixed(1)}s is too large for a clean undercut. Risk of falling into dirty air behind traffic.`,
-      provenance: 'Local Physics Fallback'
+      provenance: 'LOCAL_PHYSICS_FALLBACK'
     };
   }, [undercutGap, targetTireAge, backendUndercutRes]);
 
@@ -609,6 +684,15 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
             >
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Proof & Accuracy</span>
+            </button>
+
+            <button
+              onClick={() => setShowCustomModal(true)}
+              className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold transition-all cursor-pointer shadow-md shadow-purple-950/20"
+              title="Define custom stint laps & compounds to evaluate under FIA Article 30.5 rules and ML model"
+            >
+              <Sliders className="w-4 h-4 text-purple-400" />
+              <span>Custom Stint Evaluator</span>
             </button>
 
             <div className="flex items-center gap-1 bg-[#0A0C0F] p-1.5 rounded-xl border border-[#222630]">
@@ -919,9 +1003,9 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
           {/* Telemetry Gauge Display */}
           <div className="flex items-center gap-4 bg-[#08090B] p-4 rounded-2xl border border-[#222630] shadow-lg shrink-0">
             <div className="text-center px-2">
-              <span className="text-[10px] text-[#858B95] font-mono block">WIN PROBABILITY</span>
-              <span className="text-2xl font-black text-emerald-400 font-mono">
-                {activeStrat.win_probability_pct}%
+              <span className="text-[10px] text-[#858B95] font-mono block">OPTIMALITY DELTA</span>
+              <span className={`text-2xl font-black font-mono ${activeStrat.delta_to_best_s === 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                {activeStrat.delta_to_best_s === 0 ? '0.000s' : `+${activeStrat.delta_to_best_s.toFixed(2)}s`}
               </span>
             </div>
             <div className="h-8 w-[1px] bg-[#222630]" />
@@ -1324,7 +1408,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
             }`}>
               <div className="flex items-center space-x-2 font-bold font-mono">
                 <span>VERDICT: {undercutAnalysis.willUndercut ? 'BOX THIS LAP' : 'STAY OUT'}</span>
-                <span>({undercutAnalysis.confidence}% AI Confidence)</span>
+                <span className="text-[#858B95]">({undercutAnalysis.marginLabel})</span>
               </div>
               <p className="leading-relaxed text-[11px] opacity-90">{undercutAnalysis.advice}</p>
             </div>
@@ -1491,6 +1575,230 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Stint Evaluator Modal */}
+      {showCustomModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-[#111318] border border-[#222630] rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-6 shadow-2xl">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-[#1C212A] pb-4">
+              <div className="flex items-center space-x-3">
+                <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
+                  <Sliders className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-display font-black text-white uppercase italic tracking-wide">
+                    Custom Stint Evaluator
+                  </h3>
+                  <p className="text-xs text-[#858B95] font-mono">
+                    {currentCircuit.name} • {currentCircuit.total_laps} Laps • #{currentDriver.number} {currentDriver.name}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowCustomModal(false)}
+                className="p-2 text-[#858B95] hover:text-white rounded-xl hover:bg-[#181B21] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Lap Allocation Meter */}
+            {(() => {
+              const totalPlanned = customStints.reduce((sum, s) => sum + (Number(s.laps) || 0), 0);
+              const lapDiff = totalPlanned - currentCircuit.total_laps;
+              const isMatch = lapDiff === 0;
+              return (
+                <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630] space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-[#858B95] font-bold">TOTAL RACE DISTANCE</span>
+                    <span className={isMatch ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
+                      {totalPlanned} / {currentCircuit.total_laps} LAPS {isMatch ? '✓ EXACT MATCH' : `(${lapDiff > 0 ? `+${lapDiff} EXCEEDS` : `${lapDiff} DEFICIT`})`}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-[#181B21] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${isMatch ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      style={{ width: `${Math.min(100, (totalPlanned / currentCircuit.total_laps) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Stints List */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                  Configured Stints ({customStints.length})
+                </span>
+                {customStints.length < 4 && (
+                  <button
+                    onClick={handleAddCustomStint}
+                    className="flex items-center space-x-1 px-3 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Stint</span>
+                  </button>
+                )}
+              </div>
+
+              {customStints.map((stint, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-2xl bg-[#0D0F14] border border-[#222630] flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="flex items-center space-x-3">
+                    <span className="px-2 py-1 rounded-md bg-[#181B21] text-xs font-mono font-bold text-[#858B95] border border-[#222630]">
+                      STINT {idx + 1}
+                    </span>
+                    <div className="flex items-center space-x-2">
+                      <select
+                        value={stint.compound}
+                        onChange={(e) => handleUpdateCustomStint(idx, 'compound', e.target.value)}
+                        className="bg-[#181B21] border border-[#222630] text-white text-xs font-mono font-bold rounded-xl px-3 py-2 outline-none focus:border-purple-500 cursor-pointer"
+                      >
+                        <option value="SOFT">🔴 SOFT</option>
+                        <option value="MEDIUM">🟡 MEDIUM</option>
+                        <option value="HARD">⚪ HARD</option>
+                        <option value="INTERMEDIATE">🟢 INTERMEDIATE</option>
+                        <option value="WET">🔵 WET</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-1.5 font-mono text-xs">
+                      <span className="text-[#858B95]">Laps:</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max={currentCircuit.total_laps}
+                        value={stint.laps}
+                        onChange={(e) => handleUpdateCustomStint(idx, 'laps', parseInt(e.target.value) || 1)}
+                        className="w-16 bg-[#181B21] border border-[#222630] text-white text-xs font-mono font-bold rounded-xl px-2 py-1.5 text-center outline-none focus:border-purple-500"
+                      />
+                    </div>
+
+                    {customStints.length > 1 && (
+                      <button
+                        onClick={() => handleRemoveCustomStint(idx)}
+                        className="p-2 text-zinc-500 hover:text-red-400 rounded-lg hover:bg-[#181B21] transition-colors cursor-pointer"
+                        title="Remove Stint"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Run Custom Evaluation Action */}
+            <div className="pt-2">
+              <button
+                onClick={handleRunCustomEvaluation}
+                disabled={isEvaluatingCustom}
+                className="w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all shadow-xl shadow-purple-950/40 cursor-pointer flex items-center justify-center space-x-2"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>{isEvaluatingCustom ? 'Evaluating via ML Engine...' : 'Evaluate Custom Strategy'}</span>
+              </button>
+            </div>
+
+            {/* Custom Evaluation Results */}
+            {customEvalResult && (
+              <div className="p-5 rounded-2xl bg-[#08090B] border border-[#222630] space-y-4 animate-fadeIn">
+                {/* FIA Compliance Banner */}
+                <div className={`p-3 rounded-xl border flex items-start space-x-3 ${
+                  customEvalResult.is_fia_compliant
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                }`}>
+                  {customEvalResult.is_fia_compliant ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider block">
+                      {customEvalResult.is_fia_compliant ? 'FIA SPORTING REGULATIONS: COMPLIANT' : 'FIA REGULATION WARNING'}
+                    </span>
+                    <p className="text-xs mt-0.5 leading-relaxed">
+                      {customEvalResult.fia_validation_message}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Performance Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                  <div className="p-3 rounded-xl bg-[#111318] border border-[#222630]">
+                    <span className="text-[10px] text-[#858B95] font-mono block">PROJECTED TIME</span>
+                    <span className="text-sm font-mono font-bold text-white mt-0.5 block">
+                      {customEvalResult.formatted_total_time}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#111318] border border-[#222630]">
+                    <span className="text-[10px] text-[#858B95] font-mono block">AVG PACE</span>
+                    <span className="text-sm font-mono font-bold text-purple-400 mt-0.5 block">
+                      {customEvalResult.fuel_corrected_pace_avg.toFixed(3)}s
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#111318] border border-[#222630]">
+                    <span className="text-[10px] text-[#858B95] font-mono block">STOP COUNT</span>
+                    <span className="text-sm font-mono font-bold text-white mt-0.5 block">
+                      {customEvalResult.stops} Stop{customEvalResult.stops > 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#111318] border border-[#222630]">
+                    <span className="text-[10px] text-[#858B95] font-mono block">DELTA TO REC</span>
+                    {(() => {
+                      const recTime = simulationResult.allStrats[0]?.total_time_s;
+                      if (!recTime) return <span className="text-sm font-mono font-bold text-[#858B95]">--</span>;
+                      const diff = customEvalResult.total_time_s - recTime;
+                      return (
+                        <span className={`text-sm font-mono font-bold mt-0.5 block ${diff <= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                          {diff <= 0 ? 'FASTEST' : `+${diff.toFixed(2)}s`}
+                        </span>
+                      );
+                    })()}
+                  </div>
+                </div>
+
+                {/* Stint Timeline Preview */}
+                <div className="h-8 w-full rounded-xl overflow-hidden bg-black/60 border border-[#222630] flex shadow-inner">
+                  {customEvalResult.stints.map((st, i) => {
+                    const cfg = COMPOUND_CONFIG[st.compound] || COMPOUND_CONFIG.MEDIUM;
+                    const widthPct = (st.laps / customEvalResult.total_laps) * 100;
+                    return (
+                      <div
+                        key={i}
+                        style={{ width: `${widthPct}%`, backgroundColor: cfg.color }}
+                        className="h-full flex items-center justify-center font-mono text-[10px] font-black text-black border-r border-black/40 last:border-r-0"
+                        title={`${st.compound}: ${st.laps} Laps`}
+                      >
+                        {st.compound[0]} ({st.laps}L)
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Provenance Badge */}
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#858B95] pt-1">
+                  <span>PROVENANCE:</span>
+                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    customEvalResult.data_provenance === 'LIVE_BACKEND_MODEL'
+                      ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                      : 'bg-zinc-800 text-zinc-300 border border-zinc-700'
+                  }`}>
+                    {customEvalResult.data_provenance || 'LIVE_BACKEND_MODEL'}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

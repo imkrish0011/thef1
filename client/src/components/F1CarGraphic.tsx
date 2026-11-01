@@ -3,11 +3,21 @@ import React from 'react';
 interface F1CarGraphicProps {
   className?: string;
   accentColor?: string;
+  flDownforce?: string;
+  tyreTemp?: string;
+  drsState?: string;
+  ersDeploy?: string;
+  showOverlayNodes?: boolean;
 }
 
 export const F1CarGraphic: React.FC<F1CarGraphicProps> = ({
   className = 'w-full h-auto',
-  accentColor = '#E10600'
+  accentColor = '#E10600',
+  flDownforce = '38.4% FL (REF)',
+  tyreTemp = '104°C (REF)',
+  drsState = 'DRS: ARMED',
+  ersDeploy = 'ERS: 92%',
+  showOverlayNodes = true
 }) => {
   return (
     <div className={`relative select-none pointer-events-none ${className}`}>
@@ -274,40 +284,42 @@ export const F1CarGraphic: React.FC<F1CarGraphicProps> = ({
         </g>
 
         {/* TELEMETRY NODES & OVERLAYS */}
-        <g id="telemetry-nodes" className="font-mono text-[9px]">
-          {/* Node 1: Front Wing Downforce */}
-          <g>
-            <circle cx="910" cy="240" r="3.5" fill="#E10600" className="animate-ping" />
-            <circle cx="910" cy="240" r="3.5" fill="#E10600" />
-            <line x1="910" y1="240" x2="910" y2="200" stroke="#E10600" strokeWidth="1" strokeDasharray="2 2" />
-            <rect x="850" y="175" width="120" height="22" rx="4" fill="#111318" stroke="#222630" />
-            <text x="860" y="190" fill="#F4F3EF" fontWeight="600">DF: 38.4% FL</text>
-          </g>
+        {showOverlayNodes && (
+          <g id="telemetry-nodes" className="font-mono text-[9px]">
+            {/* Node 1: Front Wing Downforce */}
+            <g>
+              <circle cx="910" cy="240" r="3.5" fill="#E10600" className="animate-ping" />
+              <circle cx="910" cy="240" r="3.5" fill="#E10600" />
+              <line x1="910" y1="240" x2="910" y2="200" stroke="#E10600" strokeWidth="1" strokeDasharray="2 2" />
+              <rect x="830" y="175" width="140" height="22" rx="4" fill="#111318" stroke="#222630" />
+              <text x="840" y="190" fill="#F4F3EF" fontWeight="600">DF: {flDownforce}</text>
+            </g>
 
-          {/* Node 2: Tyre Surface Temp */}
-          <g>
-            <circle cx="785" cy="185" r="3.5" fill="#10B981" />
-            <line x1="785" y1="185" x2="785" y2="135" stroke="#10B981" strokeWidth="1" strokeDasharray="2 2" />
-            <rect x="735" y="110" width="105" height="22" rx="4" fill="#111318" stroke="#222630" />
-            <text x="745" y="125" fill="#10B981" fontWeight="600">TYRE: 104°C</text>
-          </g>
+            {/* Node 2: Tyre Surface Temp */}
+            <g>
+              <circle cx="785" cy="185" r="3.5" fill="#10B981" />
+              <line x1="785" y1="185" x2="785" y2="135" stroke="#10B981" strokeWidth="1" strokeDasharray="2 2" />
+              <rect x="720" y="110" width="125" height="22" rx="4" fill="#111318" stroke="#222630" />
+              <text x="730" y="125" fill="#10B981" fontWeight="600">TYRE: {tyreTemp}</text>
+            </g>
 
-          {/* Node 3: DRS State */}
-          <g>
-            <circle cx="165" cy="110" r="3.5" fill="#E10600" />
-            <line x1="165" y1="110" x2="165" y2="70" stroke="#E10600" strokeWidth="1" strokeDasharray="2 2" />
-            <rect x="110" y="45" width="110" height="22" rx="4" fill="#111318" stroke="#E10600" strokeWidth="1" />
-            <text x="120" y="60" fill="#F4F3EF" fontWeight="700">DRS: ARMED</text>
-          </g>
+            {/* Node 3: DRS State */}
+            <g>
+              <circle cx="165" cy="110" r="3.5" fill="#E10600" />
+              <line x1="165" y1="110" x2="165" y2="70" stroke="#E10600" strokeWidth="1" strokeDasharray="2 2" />
+              <rect x="100" y="45" width="125" height="22" rx="4" fill="#111318" stroke="#E10600" strokeWidth="1" />
+              <text x="110" y="60" fill="#F4F3EF" fontWeight="700">{drsState}</text>
+            </g>
 
-          {/* Node 4: Power Unit & Energy Recovery */}
-          <g>
-            <circle cx="470" cy="205" r="3.5" fill="#38BDF8" />
-            <line x1="470" y1="205" x2="470" y2="85" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
-            <rect x="415" y="60" width="115" height="22" rx="4" fill="#111318" stroke="#222630" />
-            <text x="425" y="75" fill="#38BDF8" fontWeight="600">ERS: 92% DEPLOY</text>
+            {/* Node 4: Power Unit & Energy Recovery */}
+            <g>
+              <circle cx="470" cy="205" r="3.5" fill="#38BDF8" />
+              <line x1="470" y1="205" x2="470" y2="85" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
+              <rect x="410" y="60" width="120" height="22" rx="4" fill="#111318" stroke="#222630" />
+              <text x="420" y="75" fill="#38BDF8" fontWeight="600">{ersDeploy}</text>
+            </g>
           </g>
-        </g>
+        )}
       </svg>
     </div>
   );

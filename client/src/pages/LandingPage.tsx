@@ -7,14 +7,8 @@ import {
   ChevronRight,
   Sparkles,
   CheckCircle2,
-  Gauge,
-  Sliders,
   Terminal,
-  Zap,
-  Layers,
   Shield,
-  Compass,
-  Clock,
   Code2,
   Workflow
 } from 'lucide-react';

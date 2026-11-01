@@ -2,10 +2,14 @@ import {
   Circuit,
   Driver,
   SimulateResponse,
+  StrategyAlternative,
+  DataProvenance,
   ModelInfo,
   IngestionStatus,
   DegradationPoint,
-  LapTiming
+  LapTiming,
+  CustomStrategyRequest,
+  CustomStrategyResponse
 } from './types';
 
 // Dynamic API Base URL with live Zoho Catalyst AppSail backend support and environment variable override
@@ -381,17 +385,20 @@ export async function simulateStrategy(params: {
               data.provenance === 'PHYSICS_FALLBACK' ||
               data.provenance === 'DEMO_PHYSICS_FALLBACK'
             );
+        const prov = isOfflineFallback ? 'LOCAL_PHYSICS_FALLBACK' : 'LIVE_BACKEND_MODEL';
         const enrichedStrategies = Array.isArray(data.strategies)
           ? data.strategies.map((s: any) => ({
               ...s,
               is_offline_fallback: typeof s.is_offline_fallback === 'boolean' ? s.is_offline_fallback : isOfflineFallback,
               is_ml_powered: typeof s.is_ml_powered === 'boolean' ? s.is_ml_powered : !isOfflineFallback,
+              data_provenance: prov
             }))
           : data.strategies;
         return {
           ...data,
           strategies: enrichedStrategies,
           is_offline_fallback: isOfflineFallback,
+          data_provenance: prov,
           provenance: data.provenance || (isOfflineFallback ? 'PHYSICS_FALLBACK' : 'Zoho Catalyst AppSail ML Champion (HistGradientBoosting)')
         };
       }
@@ -411,7 +418,7 @@ export async function simulateStrategy(params: {
   const strat1Time = totalLaps * circ.base_laptime + circ.pit_loss_green + 14.2;
   const strat2Time = totalLaps * circ.base_laptime + circ.pit_loss_green * 2 + 6.8;
 
-  const strategies = [
+  const strategies: StrategyAlternative[] = [
     {
       id: `1STOP_${startComp[0]}_H`,
       name: `1-Stop: ${startComp} -> HARD`,
@@ -431,7 +438,8 @@ export async function simulateStrategy(params: {
       risk_level: 'Low' as const,
       explanation: `Optimal baseline plan maximizing track position with low pit-loss exposure at ${circ.name}.`,
       is_ml_powered: false,
-      model_provenance: 'Client Physics Fallback'
+      model_provenance: 'Client Physics Fallback Prior',
+      data_provenance: 'LOCAL_PHYSICS_FALLBACK'
     },
     {
       id: `2STOP_${startComp[0]}_H_M`,
@@ -453,7 +461,8 @@ export async function simulateStrategy(params: {
       risk_level: 'Medium' as const,
       explanation: 'Aggressive alternative with higher grip delta in final stint; vulnerable to pit-lane traffic.',
       is_ml_powered: false,
-      model_provenance: 'Client Physics Fallback'
+      model_provenance: 'Client Physics Fallback Prior',
+      data_provenance: 'LOCAL_PHYSICS_FALLBACK'
     }
   ];
 
@@ -468,7 +477,92 @@ export async function simulateStrategy(params: {
     optimal_pit_window: [Math.max(1, p1 - 2), p1 + 2],
     recommended_strategy_id: strategies[0].id,
     is_offline_fallback: true,
-    provenance: 'Client-Side Physics Engine [OFFLINE / DEMO MODE]'
+    provenance: 'Client-Side Physics Engine [OFFLINE STANDALONE]',
+    data_provenance: 'LOCAL_PHYSICS_FALLBACK'
+  };
+}
+
+export async function evaluateCustomStrategy(req: CustomStrategyRequest): Promise<CustomStrategyResponse> {
+  if (isBackendConfigured()) {
+    try {
+      const res = await fetch(`${getApiBase()}/strategy/evaluate-custom`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          ...data,
+          data_provenance: 'LIVE_BACKEND_MODEL'
+        };
+      }
+    } catch {
+      // Fall through to client physical fallback
+    }
+  }
+
+  // Client-side physical fallback
+  const circ = FALLBACK_CIRCUITS.find(c => c.id === req.circuit_id) || FALLBACK_CIRCUITS[0];
+  const totalLaps = req.total_laps || circ.total_laps;
+  const stops = Math.max(0, req.custom_stints.length - 1);
+  const totalStintLaps = req.custom_stints.reduce((sum, s) => sum + s.laps, 0);
+
+  // FIA checks
+  const uniqueCompounds = new Set(req.custom_stints.map(s => s.compound.toUpperCase()));
+  const isWet = req.weather === 'WET';
+  let isCompliant = true;
+  let validationMsg = 'Strategy meets FIA Sporting Regulations Art 30.5.';
+
+  if (totalStintLaps !== totalLaps) {
+    isCompliant = false;
+    validationMsg = `Sum of stint laps (${totalStintLaps}) does not match race distance (${totalLaps} laps).`;
+  } else if (!isWet && uniqueCompounds.size < 2 && stops > 0) {
+    isCompliant = false;
+    validationMsg = 'FIA Art 30.5 violation: Dry race requires at least 2 distinct dry compounds.';
+  }
+
+  const basePace = circ.base_laptime;
+  const pitLoss = circ.pit_loss_green;
+  let calculatedTime = 0;
+  let currentLap = 1;
+  const stintDetails = req.custom_stints.map((s, idx) => {
+    const laps = s.laps;
+    const stintTime = laps * basePace + (laps * 0.04 * (laps / 2)); // rough deg slope
+    calculatedTime += stintTime;
+    const startLap = currentLap;
+    const endLap = currentLap + laps - 1;
+    currentLap += laps;
+    return {
+      stint_num: idx + 1,
+      compound: s.compound.toUpperCase(),
+      laps,
+      start_lap: startLap,
+      end_lap: endLap
+    };
+  });
+  calculatedTime += stops * pitLoss;
+
+  const totalTime = Math.round(calculatedTime * 1000) / 1000;
+  const hours = Math.floor(totalTime / 3600);
+  const mins = Math.floor((totalTime % 3600) / 60);
+  const secs = (totalTime % 60).toFixed(3);
+  const formattedTime = `${hours}:${mins.toString().padStart(2, '0')}:${secs.padStart(6, '0')}`;
+
+  return {
+    circuit_id: req.circuit_id,
+    driver: req.driver || 'VER',
+    total_laps: totalLaps,
+    is_fia_compliant: isCompliant,
+    fia_validation_message: validationMsg,
+    total_time_s: totalTime,
+    formatted_total_time: formattedTime,
+    fuel_corrected_pace_avg: Math.round((totalTime / Math.max(1, totalLaps)) * 1000) / 1000,
+    stops,
+    stints: stintDetails,
+    is_ml_prediction: false,
+    provenance: 'Client Physics Fallback Prior',
+    data_provenance: 'LOCAL_PHYSICS_FALLBACK'
   };
 }
 
@@ -691,6 +785,41 @@ export async function triggerDataIngestion(season: number = 2024, roundNum: numb
     message: 'Backend service offline. Ingestion is unavailable.',
     provenance: 'UNAVAILABLE'
   };
+}
+
+export interface RaceEvent {
+  season: number;
+  round: number;
+  event_key?: string;
+  circuit_id?: string;
+  circuit_name?: string;
+  country?: string;
+  laps_recorded?: number;
+  is_ready?: boolean;
+}
+
+export async function fetchEvents(season?: number): Promise<RaceEvent[]> {
+  if (isBackendConfigured()) {
+    try {
+      const url = season ? `${getApiBase()}/events?season=${season}` : `${getApiBase()}/events`;
+      const res = await fetch(url);
+      if (res.ok) return await res.json();
+    } catch (err) {
+      // Fallback
+    }
+  }
+  return [
+    { season: 2024, round: 1, circuit_id: 'bahrain', circuit_name: 'Bahrain Grand Prix', country: 'Bahrain' },
+    { season: 2024, round: 2, circuit_id: 'jeddah', circuit_name: 'Saudi Arabian Grand Prix', country: 'Saudi Arabia' },
+    { season: 2024, round: 3, circuit_id: 'albert_park', circuit_name: 'Australian Grand Prix', country: 'Australia' },
+    { season: 2024, round: 4, circuit_id: 'suzuka', circuit_name: 'Japanese Grand Prix', country: 'Japan' },
+    { season: 2024, round: 5, circuit_id: 'shanghai', circuit_name: 'Chinese Grand Prix', country: 'China' },
+    { season: 2024, round: 6, circuit_id: 'miami', circuit_name: 'Miami Grand Prix', country: 'USA' },
+    { season: 2024, round: 7, circuit_id: 'imola', circuit_name: 'Emilia Romagna Grand Prix', country: 'Italy' },
+    { season: 2024, round: 8, circuit_id: 'monaco', circuit_name: 'Monaco Grand Prix', country: 'Monaco' },
+    { season: 2024, round: 9, circuit_id: 'montreal', circuit_name: 'Canadian Grand Prix', country: 'Canada' },
+    { season: 2024, round: 10, circuit_id: 'barcelona', circuit_name: 'Spanish Grand Prix', country: 'Spain' }
+  ];
 }
 
 export async function fetchEventLaps(season: number, roundNum: number, driver?: string): Promise<LapTiming[]> {

@@ -1,5 +1,14 @@
 // Core TypeScript types for F1 Pit Strategy AI
 
+export type DataProvenance =
+  | 'AUTHENTIC_HISTORICAL_DATA'
+  | 'LIVE_BACKEND_MODEL'
+  | 'PHYSICAL_PRIOR'
+  | 'HEURISTIC_ESTIMATE'
+  | 'LOCAL_PHYSICS_FALLBACK'
+  | 'ILLUSTRATIVE_DEMO'
+  | 'UNAVAILABLE';
+
 export interface Circuit {
   id: string;
   name: string;
@@ -64,6 +73,8 @@ export interface StrategyAlternative {
   local_refinement_radius_laps?: number;
   is_exhaustive?: boolean;
   search_runtime_ms?: number;
+  data_provenance?: DataProvenance;
+  uncertainty_delta_s?: number;
 }
 
 export interface SimulateResponse {
@@ -98,6 +109,7 @@ export interface SimulateResponse {
   fallback_reason?: string | null;
   prediction_source?: string;
   provenance?: string;
+  data_provenance?: DataProvenance;
   components_provenance?: Record<string, string>;
   weather_source?: string;
   is_weather_imputed?: boolean;
@@ -111,6 +123,7 @@ export interface DegradationPoint {
   grip_percentage: number;
   is_cliff: boolean;
   provenance?: string;
+  data_provenance?: DataProvenance;
   is_offline_fallback?: boolean;
 }
 
@@ -144,4 +157,46 @@ export interface LapTiming {
   is_safety_car?: boolean;
   is_vsc?: boolean;
   provenance?: string;
+  data_provenance?: DataProvenance;
 }
+
+export interface CustomStintInput {
+  compound: string;
+  laps: number;
+  tyre_age_start?: number;
+}
+
+export interface CustomStrategyRequest {
+  circuit_id: string;
+  driver?: string;
+  team?: string;
+  season?: number;
+  weather?: string;
+  track_temp?: number;
+  total_laps?: number;
+  custom_stints: CustomStintInput[];
+  traffic_penalty?: number;
+}
+
+export interface CustomStrategyResponse {
+  circuit_id: string;
+  driver: string;
+  total_laps: number;
+  is_fia_compliant: boolean;
+  fia_validation_message: string;
+  total_time_s: number;
+  formatted_total_time: string;
+  fuel_corrected_pace_avg: number;
+  stops: number;
+  stints: Array<{
+    stint_num: number;
+    compound: string;
+    laps: number;
+    start_lap: number;
+    end_lap: number;
+  }>;
+  is_ml_prediction: boolean;
+  provenance: string;
+  data_provenance?: DataProvenance;
+}
+

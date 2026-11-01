@@ -46,28 +46,40 @@ export const TyreAnalysis: React.FC = () => {
 
   useEffect(() => {
     setLoading(true);
-    // Fetch all 3 dry compounds simultaneously for multi-line comparison
+    // Fetch all compounds including wet specifications for comprehensive degradation analysis
     Promise.all([
       fetchDegradationCurve('SOFT', selectedCircuit, trackTemp),
       fetchDegradationCurve('MEDIUM', selectedCircuit, trackTemp),
-      fetchDegradationCurve('HARD', selectedCircuit, trackTemp)
-    ]).then(([soft, med, hard]) => {
-      // Merge into unified lap-indexed data for Recharts
+      fetchDegradationCurve('HARD', selectedCircuit, trackTemp),
+      fetchDegradationCurve('INTERMEDIATE', selectedCircuit, trackTemp),
+      fetchDegradationCurve('WET', selectedCircuit, trackTemp)
+    ]).then(([soft, med, hard, inter, wet]) => {
+      const compoundMap: Record<string, DegradationPoint[]> = {
+        SOFT: soft,
+        MEDIUM: med,
+        HARD: hard,
+        INTERMEDIATE: inter,
+        WET: wet
+      };
+      const maxLaps = Math.max(soft.length, med.length, hard.length, inter.length, wet.length);
       const combined = [];
-      const maxLaps = Math.max(soft.length, med.length, hard.length);
       for (let i = 0; i < maxLaps; i++) {
         combined.push({
           lap: i + 1,
           SOFT: soft[i]?.pace_delta_s ?? null,
           MEDIUM: med[i]?.pace_delta_s ?? null,
           HARD: hard[i]?.pace_delta_s ?? null,
+          INTERMEDIATE: inter[i]?.pace_delta_s ?? null,
+          WET: wet[i]?.pace_delta_s ?? null,
           SOFT_grip: soft[i]?.grip_percentage ?? null,
           MEDIUM_grip: med[i]?.grip_percentage ?? null,
-          HARD_grip: hard[i]?.grip_percentage ?? null
+          HARD_grip: hard[i]?.grip_percentage ?? null,
+          INTERMEDIATE_grip: inter[i]?.grip_percentage ?? null,
+          WET_grip: wet[i]?.grip_percentage ?? null
         });
       }
       setMultiCurveData(combined);
-      setCurveData(activeCompound === 'SOFT' ? soft : activeCompound === 'HARD' ? hard : med);
+      setCurveData(compoundMap[activeCompound] || med);
       setLoading(false);
     });
   }, [selectedCircuit, trackTemp, activeCompound]);

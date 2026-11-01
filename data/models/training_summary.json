@@ -1,8 +1,9 @@
 {
   "status": "ready",
-  "dataset_total_laps": 115372,
-  "clean_green_laps": 106443,
-  "pit_stops_analyzed": 3612,
+  "dataset_total_clean_green_laps": 53087,
+  "clean_green_laps": 53087,
+  "pit_stops_analyzed": 1858,
+  "stints_analyzed": 1723,
   "seasons": [
     2021,
     2022,
@@ -11,10 +12,16 @@
     2025,
     2026
   ],
+  "chronological_partitions": {
+    "train_2021_2023": 13412,
+    "validation_2024": 10286,
+    "held_out_test_2025": 19951,
+    "forward_test_2026": 9438
+  },
   "models": {
     "lap_time_model": {
-      "model_type": "sklearn_gradient_boosting",
-      "version": "1.0.0",
+      "model_type": "HistGradientBoostingRegressor",
+      "version": "2.2.0",
       "features": [
         "circuit_encoded",
         "driver_encoded",
@@ -30,20 +37,26 @@
         "rainfall"
       ],
       "target": "lap_time_s",
-      "train_samples": 65951,
-      "test_samples": 40492,
-      "mae": 0.0025,
-      "rmse": 0.0041,
-      "r2": 1.0,
+      "train_samples": 13412,
+      "train_mae_s": 1.0823,
+      "train_medae_s": 0.4225,
+      "train_rmse_s": 2.895,
+      "train_r2": 0.9585,
+      "validation_2024_mae_s": 4.4823,
+      "validation_2024_medae_s": 1.1374,
+      "held_out_test_2025_mae_s": 5.4716,
+      "held_out_test_2025_medae_s": 2.0807,
       "status": "ready"
     },
     "degradation_model": {
       "status": "trained",
-      "version": "1.0.0",
+      "version": "2.0.0",
+      "methodology": "Hierarchical Empirical Bayes + Nonlinear Wear",
+      "stints_fitted": 1723,
       "fitted_rates_s_per_lap": {
-        "HARD": 0.075,
+        "HARD": 0.045,
         "MEDIUM": 0.075,
-        "SOFT": 0.075
+        "SOFT": 0.115
       },
       "compounds_modeled": [
         "SOFT",
@@ -54,16 +67,16 @@
       ]
     },
     "pit_loss_model": {
-      "status": "default_calibrated",
-      "samples_analyzed": 3612,
+      "status": "empirically_calibrated",
+      "samples_analyzed": 1858,
       "median_stationary_s": 2.8,
-      "mean_stationary_s": 2.8,
+      "mean_stationary_s": 2.92,
       "pit_lane_delta_s": 21.5
     }
   },
   "target_zoho_catalyst": {
-    "quickml_csv_path": "C:\\Users\\kumar\\OneDrive\\Desktop\\F1_Engine\\data\\processed\\f1_catalyst_training_data.csv",
-    "appsail_parquet_path": "C:\\Users\\kumar\\OneDrive\\Desktop\\F1_Engine\\data\\processed\\f1_catalyst_training_data.parquet",
+    "quickml_csv_path": "data/processed/f1_catalyst_training_data.csv",
+    "appsail_parquet_path": "data/processed/all_authentic_races_cleaned.parquet",
     "target_variable": "lap_time_s",
     "model_ready": true
   }

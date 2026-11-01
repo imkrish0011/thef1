@@ -271,10 +271,10 @@ export const SettingsPage: React.FC = () => {
                       Predicted Lap Time: <span className="text-emerald-400 font-black text-sm">{quickMLResult.predicted_lap_time_s}s</span>
                     </div>
                     <div className="text-[#858B95] text-[11px]">
-                      Driver: {quickMLResult.driver} ({quickMLResult.team}) • Tyre: {quickMLResult.compound} • Confidence: {quickMLResult.confidence}
+                      Driver: {quickMLResult.driver} ({quickMLResult.team}) • Tyre: {quickMLResult.compound} {quickMLResult.confidence ? `• Confidence: ${quickMLResult.confidence}` : ''}
                     </div>
                     <div className="text-[#5E646E] text-[10px] truncate">
-                      Cloud Endpoint: {quickMLResult.endpoint}
+                      Cloud Endpoint: {quickMLResult.endpoint || 'https://api.catalyst.zoho.in/quickml/v1/...'}
                     </div>
                   </div>
                 )}
@@ -283,7 +283,7 @@ export const SettingsPage: React.FC = () => {
               <div className="p-3 rounded-2xl bg-[#08090B] border border-[#222630] text-[11px] text-[#858B95] leading-normal flex items-start space-x-2">
                 <Info className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
                 <span>
-                  Trained on authentic FIA dataset <code className="text-purple-300">f1_catalyst_quickml_master.csv</code> (32,205 clean green laps). QuickML predictions require an active Zoho OAuth token header when calling outside the Catalyst Console.
+                  Trained on authentic FIA dataset <code className="text-purple-300">f1_catalyst_training_data.csv</code> (53,087 clean green laps, 1,723 authentic stints). QuickML predictions require an active Zoho OAuth token header when calling outside the Catalyst Console.
                 </span>
               </div>
             </div>

@@ -1,4 +1,5 @@
 """Strategy Simulation & Optimization API Route."""
+from typing import Any, List, Dict, Optional
 from fastapi import APIRouter, HTTPException
 from ml.src.f1_strategy.config import CIRCUIT_DATABASE
 from app.container import container
@@ -183,3 +184,68 @@ def simulate_safety_car_endpoint(req: SafetyCarRequest):
         return SafetyCarResponse(**res)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Safety Car simulation failed: {str(e)}")
+
+class CustomStrategyRequest(SimulateRequest):
+    custom_stints: list[dict[str, Any]] = []
+
+@router.post("/strategy/evaluate-custom")
+def evaluate_custom_strategy(req: CustomStrategyRequest):
+    """Evaluate a user-defined custom stint strategy with exact lap-by-lap simulation."""
+    simulator = container.get_simulator()
+    from ml.src.f1_strategy.simulation.engine import StintPlan, format_seconds
+    from ml.src.f1_strategy.config import CIRCUIT_DATABASE
+
+    circ_info = CIRCUIT_DATABASE.get(req.circuit_id.lower())
+    total_laps = req.total_laps or (circ_info["total_laps"] if circ_info else 57)
+
+    stints: list[StintPlan] = []
+    current_lap = 1
+    for s in req.custom_stints:
+        laps_in_stint = int(s.get("laps", 20))
+        stints.append(StintPlan(
+            compound=str(s.get("compound", "MEDIUM")).upper(),
+            laps=laps_in_stint,
+            start_lap=current_lap,
+            end_lap=current_lap + laps_in_stint - 1,
+            tyre_age_start=int(s.get("tyre_age_start", 1))
+        ))
+        current_lap += laps_in_stint
+
+    # Validate FIA sporting regulation compliance
+    is_valid, validation_msg = simulator.optimizer.validate_candidate(stints, total_laps, req.weather)
+
+    total_time_s, lap_records, metadata = simulator.simulate_lap_by_lap(
+        circuit_id=req.circuit_id,
+        stints=stints,
+        total_laps=total_laps,
+        driver=req.driver,
+        team=req.team,
+        season=req.season or 2024,
+        weather=req.weather,
+        track_temp=req.track_temp,
+        traffic_penalty=req.traffic_penalty
+    )
+
+    return {
+        "circuit_id": req.circuit_id,
+        "driver": req.driver,
+        "total_laps": total_laps,
+        "is_fia_compliant": is_valid,
+        "fia_validation_message": validation_msg,
+        "total_time_s": round(total_time_s, 3),
+        "formatted_total_time": format_seconds(total_time_s),
+        "fuel_corrected_pace_avg": round(total_time_s / max(1, total_laps), 3),
+        "stops": max(0, len(stints) - 1),
+        "stints": [
+            {
+                "stint_num": i + 1,
+                "compound": st.compound,
+                "laps": st.laps,
+                "start_lap": st.start_lap,
+                "end_lap": st.end_lap
+            }
+            for i, st in enumerate(stints)
+        ],
+        "is_ml_prediction": metadata.get("is_ml_prediction", True),
+        "provenance": "LIVE_BACKEND_MODEL"
+    }

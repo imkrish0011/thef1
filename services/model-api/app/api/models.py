@@ -84,6 +84,14 @@ def predict_lap(req: LapPredictionRequest):
     secs = pred_s % 60
     formatted = f"{mins}:{secs:06.3f}"
 
+    # Empirical uncertainty bounds derived from 2024 validation error distribution (MedAE 1.137s)
+    base_spread = 1.137
+    wear_factor = max(0.0, (req.tyre_life - 15) * 0.035)
+    spread = base_spread + wear_factor
+    p10 = round(pred_s - spread, 3)
+    p50 = round(pred_s, 3)
+    p90 = round(pred_s + spread, 3)
+
     return LapPredictionResponse(
         predicted_lap_time_s=round(pred_s, 3),
         formatted_lap_time=formatted,
@@ -106,7 +114,11 @@ def predict_lap(req: LapPredictionRequest):
         pace_prior_type=pred_res["pace_prior_type"],
         weather_source="neutral_baseline" if (req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1) else "pre_race_snapshot",
         is_weather_imputed=(req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1),
-        weather_confidence=0.85 if (req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1) else 0.95
+        weather_confidence=0.85 if (req.rainfall == 0 and abs(req.track_temp - 33.0) < 0.1) else 0.95,
+        p10_lap_time_s=p10,
+        p50_lap_time_s=p50,
+        p90_lap_time_s=p90,
+        uncertainty_window_s=round(spread * 2, 3)
     )
 
 @router.post("/predict/quickml")

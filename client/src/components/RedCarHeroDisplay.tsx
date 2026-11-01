@@ -77,43 +77,43 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-[#090B10]/80 via-transparent to-[#090B10]/80 pointer-events-none" />
         <div className="absolute inset-0 bg-radial from-transparent via-transparent to-[#08090B]/70 pointer-events-none" />
 
-        {/* Dynamic Telemetry HUD Overlays (Overlaid directly on photo) */}
+        {/* Reference Telemetry HUD Overlays (Visual Engineering Showcase) */}
         <div className="absolute inset-0 p-4 sm:p-8 flex flex-col justify-between pointer-events-none z-10">
           {/* Top HUD Badges */}
           <div className="flex justify-between items-start pointer-events-auto">
-            <div className="p-3 rounded-xl bg-[#090B0E]/85 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px]">
+            <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px]">
               <div className="flex items-center justify-between text-[10px] font-mono text-[#858B95]">
-                <span>SPEED TRAP</span>
+                <span>SPEED TRAP (REF)</span>
                 <Gauge className="w-3 h-3 text-[#E10600]" />
               </div>
               <div className="text-2xl font-display font-black text-white italic">
                 344.8 <span className="text-xs font-mono font-normal text-[#858B95]">KM/H</span>
               </div>
-              <div className="text-[10px] font-mono text-emerald-400">
-                DRS ACTIVE // ZONE 1
+              <div className="text-[9px] font-mono text-emerald-400">
+                PROVENANCE: PHYSICAL PRIOR
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#090B0E]/85 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px] text-right">
+            <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px] text-right">
               <div className="flex items-center justify-between text-[10px] font-mono text-[#858B95]">
                 <Activity className="w-3 h-3 text-amber-400" />
-                <span>RACE DELTA</span>
+                <span>RACE DELTA (REF)</span>
               </div>
               <div className="text-2xl font-display font-black text-amber-400 italic">
                 +14.8s
               </div>
-              <div className="text-[10px] font-mono text-[#858B95]">
-                GAP TO P2 // OPTIMAL PIT IN L20
+              <div className="text-[9px] font-mono text-[#858B95]">
+                GAP TO P2 // TARGET WINDOW L20
               </div>
             </div>
           </div>
 
           {/* Bottom HUD Badges */}
           <div className="flex flex-col sm:flex-row justify-between items-end gap-3 pointer-events-auto">
-            <div className="p-3 rounded-xl bg-[#090B0E]/85 backdrop-blur-md border border-[#222630] space-y-1.5 shadow-lg">
+            <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1.5 shadow-lg">
               <div className="flex items-center space-x-2 text-[10px] font-mono text-[#858B95]">
                 <Flame className="w-3 h-3 text-red-500" />
-                <span>TYRE BULK ENVELOPE (PIRELLI C3 MEDIUM)</span>
+                <span>TYRE BULK ENVELOPE (PIRELLI C3 PRIOR SPEC)</span>
               </div>
               <div className="grid grid-cols-4 gap-3 text-center font-mono text-[11px]">
                 <div className="bg-[#141720] px-2 py-1 rounded border border-[#222630]">
@@ -135,15 +135,15 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#090B0E]/85 backdrop-blur-md border border-[#222630] space-y-1 text-right shadow-lg">
+            <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 text-right shadow-lg">
               <span className="text-[10px] font-mono text-[#858B95] block">
-                EMPIRICAL DEGRADATION INDEX
+                EMPIRICAL DEGRADATION INDEX (C3 PRIOR)
               </span>
               <span className="text-lg font-mono font-bold text-white">
-                0.076 <span className="text-xs text-[#858B95]">s / lap</span>
+                0.075 <span className="text-xs text-[#858B95]">s / lap</span>
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 block">
-                HONDA RBPT V6 TURBO-HYBRID
+              <span className="text-[9px] font-mono text-emerald-400 block">
+                PROVENANCE: PHYSICAL PRIOR
               </span>
             </div>
           </div>

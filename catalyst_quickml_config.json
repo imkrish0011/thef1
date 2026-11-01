@@ -16,7 +16,7 @@
     "relative_path": "data/processed/f1_catalyst_training_data.csv",
     "format": "csv",
     "encoding": "utf-8",
-    "description": "Massive multi-season cleaned F1 race lap dataset spanning 2021-2026 seasons (104 Grand Prix races, 115,372 laps, 106,443 clean green racing laps, 3,612 pit stops) with stint, compound, tyre degradation, and weather features."
+    "description": "Cleaned authentic F1 race lap dataset spanning 2021-2026 seasons (53,087 clean green racing laps, 1,723 tyre stints, 1,858 authentic pit stops) with stint, compound, tyre degradation, and weather features."
   },
   "models": [
     {

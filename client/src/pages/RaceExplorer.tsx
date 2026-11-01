@@ -11,11 +11,12 @@ import {
   Layers
 } from 'lucide-react';
 import { Circuit, Driver, LapTiming } from '../types';
-import { fetchCircuits, fetchDrivers, fetchEventLaps } from '../api';
+import { fetchCircuits, fetchDrivers, fetchEvents, fetchEventLaps, RaceEvent } from '../api';
 import { CircuitMapGraphic } from '../components/CircuitMapGraphic';
 
 export const RaceExplorer: React.FC = () => {
   const [circuits, setCircuits] = useState<Circuit[]>([]);
+  const [events, setEvents] = useState<RaceEvent[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [selectedCircuit, setSelectedCircuit] = useState<string>('bahrain');
   const [selectedDriver, setSelectedDriver] = useState<string>('ALL');
@@ -30,11 +31,22 @@ export const RaceExplorer: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    fetchEvents(season).then(setEvents);
+  }, [season]);
+
+  useEffect(() => {
     setLoading(true);
-    fetchEventLaps(season, 1, selectedDriver === 'ALL' ? undefined : selectedDriver)
+    // Find matching round for the selected circuit in this season, defaulting to 1
+    const matchedEvent = events.find(e =>
+      e.circuit_id?.toLowerCase() === selectedCircuit.toLowerCase() ||
+      e.circuit_name?.toLowerCase().includes(selectedCircuit.toLowerCase())
+    );
+    const roundToFetch = matchedEvent?.round || 1;
+
+    fetchEventLaps(season, roundToFetch, selectedDriver === 'ALL' ? undefined : selectedDriver)
       .then(setLaps)
       .finally(() => setLoading(false));
-  }, [season, selectedCircuit, selectedDriver]);
+  }, [season, selectedCircuit, selectedDriver, events]);
 
   const activeCircuit = circuits.find(c => c.id === selectedCircuit);
   const filteredCircuits = circuits.filter(c =>

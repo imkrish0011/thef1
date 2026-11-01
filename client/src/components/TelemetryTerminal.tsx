@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Terminal, Play, CheckCircle2, RotateCcw, Flame } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 
 interface CommandOutput {
   command: string;
@@ -17,7 +17,7 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
       '[OPTIMIZER] 1-Stop: S (16) -> H (41) | Total: 1:33:45.2',
       '[OPTIMIZER] 2-Stop (RECOMMENDED): S (16) -> M (22) -> H (19) | Total: 1:33:28.4',
       '[REGULATION] Applying modeled FIA Article 30.5(m) rule PASSED: two distinct dry-compound specs (simulation constraint)',
-      '[RESULT] Projected Delta vs Rival: -6.4s | Estimated Win Probability: 81.2%'
+      '[OPTIMALITY] Rank #1 Strategy Delta: 0.000s | Delta to 1-Stop: -16.8s | Coarse-to-Fine Lattice Optimum'
     ],
     status: 'valid'
   },
@@ -29,7 +29,7 @@ const PRESET_COMMANDS: Record<string, CommandOutput> = {
       '[OUTLAP] Fresh C2 Hard compound tyre warm-up: Sector 1 (+0.4s), Sector 2 (-1.6s)',
       '[NET GAIN] Pit transit + stationary wheel change duration: 24.2s (2.8s stationary benchmark)',
       '[VERDICT] Rival stays out: Out-lap delta overcomes 1.8s gap by Lap 20 Turn 1',
-      '[STATUS] UNDERCUT SUCCESSFUL: Net Track Position Gained (+0.9s margin)'
+      '[STATUS] UNDERCUT EVALUATION: Net Delta +0.94s (Kinematic Out-Lap Margin)'
     ],
     status: 'valid'
   },

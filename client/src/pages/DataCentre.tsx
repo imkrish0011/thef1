@@ -13,7 +13,7 @@ export const DataCentre: React.FC = () => {
   const [status, setStatus] = useState<IngestionStatus | null>(null);
   const [_loading, setLoading] = useState<boolean>(true);
   const [syncing, setSyncing] = useState<boolean>(false);
-  const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [syncMessage, setSyncMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadStatus = () => {
     setLoading(true);
@@ -31,10 +31,13 @@ export const DataCentre: React.FC = () => {
     setSyncMessage(null);
     try {
       const data = await triggerDataIngestion(2024, 1);
-      setSyncMessage(data.message || 'Data ingestion job queued successfully.');
+      setSyncMessage({ type: 'success', text: data.message || 'Data ingestion job queued successfully.' });
       loadStatus();
     } catch (e: any) {
-      setSyncMessage('Sync request dispatched to local background telemetry pipeline.');
+      setSyncMessage({
+        type: 'error',
+        text: `Ingestion failed: ${e.message || 'Telemetry ingestion endpoint is offline or unreachable'}`
+      });
     } finally {
       setSyncing(false);
     }
@@ -65,9 +68,13 @@ export const DataCentre: React.FC = () => {
       </div>
 
       {syncMessage && (
-        <div className="p-4 rounded-2xl bg-blue-950/20 border border-blue-800/40 text-blue-300 text-xs flex items-center space-x-2.5 font-mono">
-          <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-          <span>{syncMessage}</span>
+        <div className={`p-4 rounded-2xl border text-xs flex items-center space-x-2.5 font-mono ${
+          syncMessage.type === 'success'
+            ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
+            : 'bg-red-950/20 border-red-800/40 text-red-300'
+        }`}>
+          <CheckCircle2 className={`w-4 h-4 shrink-0 ${syncMessage.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`} />
+          <span>{syncMessage.text}</span>
         </div>
       )}
 
@@ -83,12 +90,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">FastF1</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className={`w-2 h-2 rounded-full ${status?.sources?.fastf1?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Official FIA Livetiming Mirror & Telemetry.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#858B95]">Cache Status:</span>
-              <span className="text-emerald-400 font-bold">Enabled</span>
+              <span className="text-[#858B95]">Storage Mode:</span>
+              <span className="text-emerald-400 font-bold">{status?.sources?.fastf1?.status || 'Parquet Lake'}</span>
             </div>
           </div>
 
@@ -96,12 +103,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">Jolpica-F1</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className={`w-2 h-2 rounded-full ${status?.sources?.jolpica?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Ergast Successor for Race Results & Pit Stop Tables.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#858B95]">REST Status:</span>
-              <span className="text-emerald-400 font-bold">HTTP 200 OK</span>
+              <span className="text-[#858B95]">Adapter Status:</span>
+              <span className="text-emerald-400 font-bold">{status?.sources?.jolpica?.status || 'Integrated'}</span>
             </div>
           </div>
 
@@ -109,12 +116,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">OpenF1</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className={`w-2 h-2 rounded-full ${status?.sources?.openf1?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Micro-sector Timings, Driver Stints & Intervals.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#858B95]">API Status:</span>
-              <span className="text-emerald-400 font-bold">HTTP 200 OK</span>
+              <span className="text-[#858B95]">Adapter Status:</span>
+              <span className="text-emerald-400 font-bold">{status?.sources?.openf1?.status || 'Integrated'}</span>
             </div>
           </div>
 
@@ -122,12 +129,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">Open-Meteo</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className={`w-2 h-2 rounded-full ${status?.sources?.openmeteo?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Historical Meteorological Archive (GPS Coords).</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#858B95]">API Status:</span>
-              <span className="text-emerald-400 font-bold">HTTP 200 OK</span>
+              <span className="text-[#858B95]">Adapter Status:</span>
+              <span className="text-emerald-400 font-bold">{status?.sources?.openmeteo?.status || 'Integrated'}</span>
             </div>
           </div>
         </div>

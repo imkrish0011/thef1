@@ -98,6 +98,10 @@ class SimulateResponse(BaseModel):
     weather_source: Optional[str] = "neutral_baseline"
     is_weather_imputed: Optional[bool] = False
     weather_confidence: Optional[float] = 1.0
+    p10_lap_time_s: Optional[float] = None
+    p50_lap_time_s: Optional[float] = None
+    p90_lap_time_s: Optional[float] = None
+    uncertainty_window_s: Optional[float] = None
 
 class LapPredictionRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit identifier e.g. bahrain, silverstone")
@@ -138,6 +142,10 @@ class LapPredictionResponse(BaseModel):
     weather_source: Optional[str] = "neutral_baseline"
     is_weather_imputed: Optional[bool] = False
     weather_confidence: Optional[float] = 1.0
+    p10_lap_time_s: Optional[float] = None
+    p50_lap_time_s: Optional[float] = None
+    p90_lap_time_s: Optional[float] = None
+    uncertainty_window_s: Optional[float] = None
 
 class UndercutRequest(BaseModel):
     circuit_id: str = "bahrain"

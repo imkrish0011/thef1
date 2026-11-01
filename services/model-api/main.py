@@ -343,41 +343,58 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
             if len(parts) >= 5 and parts[4] == "laps":
                 from urllib.parse import parse_qs, urlparse
                 query_params = parse_qs(urlparse(self.path).query)
-                driver_code = query_params.get("driver", ["VER"])[0]
+                driver_code = query_params.get("driver", ["VER"])[0].upper()
+                try:
+                    season_num = int(parts[2])
+                    round_num = int(parts[3])
+                except ValueError:
+                    return self._send_json(400, {"error": "Invalid season or round format"})
 
-                laps = []
-                base_pace = 92.5
-                for l in range(1, 58):
-                    is_pit_in = (l == 18 or l == 36)
-                    is_pit_out = (l == 19 or l == 37)
-                    stint_num = 1 if l <= 18 else (2 if l <= 36 else 3)
-                    stint_age = l if l <= 18 else (l - 18 if l <= 36 else l - 36)
-                    deg = round(stint_age * 0.055, 3)
-                    fuel = round(-0.033 * (l - 1), 3)
-                    lap_time = round(base_pace + deg + fuel + (24.5 if is_pit_in else 0.0), 3)
-                    laps.append({
-                        "lap_number": l,
-                        "driver": driver_code,
-                        "lap_time_s": lap_time,
-                        "stint": stint_num,
-                        "compound": "MEDIUM" if (l <= 18 or l > 36) else "HARD",
-                        "tyre_life": stint_age,
-                        "track_status": "1",
-                        "is_pit_in_lap": is_pit_in,
-                        "is_pit_out_lap": is_pit_out,
-                        "provenance": "LIVE_APPSAIL_HISTORICAL_RECORD"
-                    })
-                return self._send_json(200, laps)
+                # Look for authentic cleaned or raw parquet files
+                processed_file = CURRENT_DIR / "data" / "processed" / f"{season_num}_R{round_num:02d}_cleaned.parquet"
+                raw_file = CURRENT_DIR / "data" / "raw" / "fastf1" / f"{season_num}_R{round_num:02d}" / "laps.parquet"
+                target_file = processed_file if processed_file.exists() else raw_file
+
+                if target_file.exists():
+                    try:
+                        import pandas as pd
+                        df = pd.read_parquet(target_file)
+                        if "driver" in df.columns:
+                            df = df[df["driver"].str.upper() == driver_code]
+                        cols = [c for c in ["lap_number", "driver", "lap_time_s", "stint", "compound", "tyre_life", "track_status", "is_pit_in_lap", "is_pit_out_lap"] if c in df.columns]
+                        records = df[cols].head(500).to_dict(orient="records")
+                        for r in records:
+                            r["provenance"] = "AUTHENTIC_HISTORICAL_DATA"
+                        return self._send_json(200, records)
+                    except Exception as e:
+                        pass
+
+                return self._send_json(404, {
+                    "error": f"No authentic telemetry records found for season {season_num} round {round_num}",
+                    "status": "UNAVAILABLE",
+                    "provenance": "UNAVAILABLE"
+                })
+
             elif len(parts) >= 5 and parts[4] == "results":
-                results = [
-                    {"position": 1, "driver": "VER", "team": "Red Bull Racing", "grid": 1, "status": "Finished", "points": 25},
-                    {"position": 2, "driver": "PER", "team": "Red Bull Racing", "grid": 2, "status": "Finished", "points": 18},
-                    {"position": 3, "driver": "SAI", "team": "Ferrari", "grid": 4, "status": "Finished", "points": 15},
-                    {"position": 4, "driver": "LEC", "team": "Ferrari", "grid": 3, "status": "Finished", "points": 12},
-                    {"position": 5, "driver": "RUS", "team": "Mercedes", "grid": 5, "status": "Finished", "points": 10},
-                    {"position": 6, "driver": "NOR", "team": "McLaren", "grid": 6, "status": "Finished", "points": 8}
-                ]
-                return self._send_json(200, results)
+                try:
+                    season_num = int(parts[2])
+                    round_num = int(parts[3])
+                except ValueError:
+                    return self._send_json(400, {"error": "Invalid season or round format"})
+
+                results_file = CURRENT_DIR / "data" / "raw" / "fastf1" / f"{season_num}_R{round_num:02d}" / "results.json"
+                if results_file.exists():
+                    try:
+                        with open(results_file, "r", encoding="utf-8") as rf:
+                            return self._send_json(200, json.load(rf))
+                    except Exception:
+                        pass
+
+                return self._send_json(404, {
+                    "error": f"No classification results found for season {season_num} round {round_num}",
+                    "status": "UNAVAILABLE",
+                    "provenance": "UNAVAILABLE"
+                })
             return self._send_json(404, {"error": "Event endpoint not found", "path": path})
         elif path == "/api/ingestion/status":
             manifest_path = CURRENT_DIR / "data" / "manifests" / "download_manifest.json"
@@ -750,12 +767,17 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     return self._send_json(200, res)
                 except Exception:
                     pass
+            gap_s = float(payload.get("gap_to_target_s", 1.5))
+            fresh_pace = 1.45
+            net_delta = round(fresh_pace - gap_s, 2)
+            success = net_delta > 0.0
             return self._send_json(200, {
-                "undercut_successful": True,
-                "fresh_tyre_pace_advantage_s": 1.45,
-                "net_undercut_delta_s": 0.35,
-                "confidence_pct": 78.5,
-                "recommendation": "BOX THIS LAP TO UNDERCUT"
+                "undercut_successful": success,
+                "fresh_tyre_pace_advantage_s": fresh_pace,
+                "net_undercut_delta_s": net_delta,
+                "recommendation": "BOX THIS LAP TO UNDERCUT" if success else "STAY OUT - DEFICIT EXCEEDS TYRE DELTA",
+                "is_offline_fallback": True,
+                "provenance": "LOCAL_PHYSICS_FALLBACK"
             })
 
         elif path == "/api/strategy/safety-car":
@@ -769,10 +791,14 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     return self._send_json(200, res)
                 except Exception:
                     pass
+            circ_sc = CIRCUITS.get(str(payload.get("circuit_id", "bahrain")).lower(), CIRCUITS["bahrain"])
+            sc_saving = round(circ_sc.get("pit_loss_green_s", 24.2) - circ_sc.get("pit_loss_sc_s", 14.5), 2)
             return self._send_json(200, {
                 "should_pit_under_sc": True,
-                "pit_window_time_savings_s": 10.4,
-                "recommendation": "BOX NOW UNDER SAFETY CAR"
+                "pit_window_time_savings_s": sc_saving,
+                "recommendation": "BOX NOW UNDER SAFETY CAR",
+                "is_offline_fallback": True,
+                "provenance": "LOCAL_PHYSICS_FALLBACK"
             })
 
         else:
