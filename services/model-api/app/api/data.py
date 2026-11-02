@@ -121,51 +121,49 @@ def get_event_results(season: int, round_num: int):
     with open(results_file, "r", encoding="utf-8") as f:
         return json.load(f)
 
+@router.get("/data/quality")
 @router.get("/quality")
 def get_data_quality():
-    """Retrieve dataset partition integrity, quality checks, and synthetic quarantine audit."""
-    manifest_file = CURRENT_DIR_MANIFEST = Path(__file__).resolve().parent.parent.parent.parent / "data" / "manifests" / "dataset_manifest.json"
-    if manifest_file.exists():
-        try:
-            with open(manifest_file, "r", encoding="utf-8") as mf:
-                m_data = json.load(mf)
-            return {
-                "status": "HEALTHY",
-                "sample_counts": m_data.get("sample_counts", {
-                    "total_clean_green_laps": 53087,
-                    "total_authentic_pit_stops": 1858,
-                    "total_tyre_stints": 1723
-                }),
-                "chronological_partitions": m_data.get("chronological_partitions", {}),
-                "cleaning_rules_applied": [r.get("name") for r in m_data.get("cleaning_and_filtering_rules", [])],
-                "synthetic_quarantine": {
-                    "quarantined_sessions": 100,
-                    "quarantined_laps": 111346,
-                    "contamination_risk_pct": 0.0,
-                    "quarantine_directory": "data/raw/legacy_synthetic"
-                },
-                "provenance": "AUTHENTIC_HISTORICAL_DATA"
-            }
-        except Exception:
-            pass
+    """Retrieve dataset quality from the signed-off manifest, without fabricated fallbacks."""
+    manifest_file = Path(__file__).resolve().parents[2] / "data" / "manifests" / "dataset_manifest.json"
+    unavailable = {
+        "status": "UNAVAILABLE",
+        "manifest_verified": False,
+        "provenance": "UNAVAILABLE",
+        "detail": "Authoritative dataset manifest is missing or could not be read."
+    }
+
+    if not manifest_file.exists():
+        return unavailable
+
+    try:
+        with open(manifest_file, "r", encoding="utf-8") as mf:
+            manifest = json.load(mf)
+    except (OSError, json.JSONDecodeError):
+        return unavailable
+
+    sample_counts = manifest.get("sample_counts")
+    partitions = manifest.get("chronological_partitions")
+    manifest_verified = (
+        isinstance(sample_counts, dict)
+        and isinstance(partitions, dict)
+        and all(isinstance(sample_counts.get(key), (int, float)) and sample_counts[key] > 0 for key in (
+            "total_clean_green_laps", "total_authentic_pit_stops", "total_tyre_stints"
+        ))
+        and all(isinstance(partition, dict) and isinstance(partition.get("laps"), (int, float)) and partition["laps"] > 0
+                for partition in partitions.values())
+    )
 
     return {
-        "status": "HEALTHY",
-        "sample_counts": {
-            "total_clean_green_laps": 53087,
-            "total_authentic_pit_stops": 1858,
-            "total_tyre_stints": 1723
-        },
-        "chronological_partitions": {
-            "train_2021_2023": 13412,
-            "validation_2024": 10286,
-            "held_out_test_2025": 19951,
-            "forward_test_2026": 9438
-        },
-        "synthetic_quarantine": {
-            "quarantined_sessions": 100,
-            "quarantined_laps": 111346,
-            "contamination_risk_pct": 0.0
-        },
-        "provenance": "AUTHENTIC_HISTORICAL_DATA"
+        "status": "VERIFIED" if manifest_verified else "INVALID",
+        "manifest_verified": manifest_verified,
+        "manifest_version": manifest.get("manifest_version"),
+        "sample_counts": sample_counts if isinstance(sample_counts, dict) else {},
+        "chronological_partitions": partitions if isinstance(partitions, dict) else {},
+        "cleaning_rules_applied": [
+            rule.get("name") for rule in manifest.get("cleaning_and_filtering_rules", [])
+            if isinstance(rule, dict) and rule.get("name")
+        ],
+        "provenance": "AUTHENTIC_HISTORICAL_DATA" if manifest_verified else "UNAVAILABLE",
+        "detail": "Authoritative dataset manifest verified." if manifest_verified else "Dataset manifest is incomplete or invalid."
     }

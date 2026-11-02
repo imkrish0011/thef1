@@ -170,7 +170,7 @@ class LapTimeModel:
 
         self.metadata = {
             "model_type": default_registry.get_champion_name(),
-            "version": "2.2.0",
+            "version": "2.3.0",
             "features": FEATURE_COLUMNS,
             "target": TARGET_COLUMN,
             "hyperparameters": hparams,

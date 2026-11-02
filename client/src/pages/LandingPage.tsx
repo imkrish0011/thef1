@@ -45,7 +45,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
   ];
 
   return (
-    <div className="min-h-screen bg-[#08090B] text-[#F4F3EF] flex flex-col font-sans selection:bg-[#E10600] selection:text-white relative overflow-hidden">
+    <div className="app-shell min-h-screen bg-[#08090B] text-[#F4F3EF] flex flex-col font-sans selection:bg-[#E10600] selection:text-white relative overflow-hidden">
       {/* =========================================================================
           AMBIENT BACKGROUND GLOWS & TECHNICAL DOT GRID
           ========================================================================= */}
@@ -58,7 +58,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
           SECTION 1: FLOATING PILL NAVIGATION (INSPIRED BY KRISH'S SITE)
           ========================================================================= */}
       <header className="fixed top-3 sm:top-5 inset-x-0 z-50 px-4 max-w-5xl mx-auto w-full transition-all">
-        <div className="backdrop-blur-xl bg-[#090B10]/85 border border-[#222630]/90 rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-2xl shadow-black/80">
+        <div className="glass-surface backdrop-blur-xl bg-[#090B10]/78 border-[#303847]/90 rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-2xl shadow-black/80">
           {/* Brand Avatar */}
           <div
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -168,20 +168,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, apiOnline 
         </div>
 
         {/* Live Telemetry Chips Banner */}
-        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl w-full">
-          <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl w-full">
+          <div className="surface-card p-3.5 rounded-2xl text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">Pace Degradation</span>
             <span className="text-sm font-mono font-bold text-white mt-1 block">Empirical Bayes C1–C5</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
+          <div className="surface-card p-3.5 rounded-2xl text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">SC Pit Advantage</span>
             <span className="text-sm font-mono font-bold text-emerald-400 mt-1 block">SC / VSC Lane Modeled</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
+          <div className="surface-card p-3.5 rounded-2xl text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">Historical Stints</span>
             <span className="text-sm font-mono font-bold text-white mt-1 block">1,723 Verified Stints</span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#111318]/90 border border-[#222630] text-left">
+          <div className="surface-card p-3.5 rounded-2xl text-left">
             <span className="text-[10px] font-mono text-[#858B95] uppercase tracking-wider block">Permutations</span>
             <span className="text-sm font-mono font-bold text-red-400 mt-1 block">1, 2 & 3-Stop Stops</span>
           </div>

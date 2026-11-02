@@ -192,7 +192,7 @@ def test_strategy_optimizer_metadata_and_explanation():
     assert champ["candidates_evaluated"] > 0
     assert champ["search_resolution_laps"] == 1.0
     assert champ["search_runtime_ms"] > 0
-    assert champ["is_exhaustive"] is False
+    assert champ["is_exhaustive"] is (champ["search_method"] == "exhaustive_grid")
     assert "Recommended:" in champ["explanation"]
     assert champ["total_time_s"] <= runner_up["total_time_s"]
 

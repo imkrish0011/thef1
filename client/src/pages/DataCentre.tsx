@@ -4,21 +4,26 @@ import {
   RefreshCw,
   HardDrive,
   CheckCircle2,
-  Server
+  Server,
+  AlertCircle
 } from 'lucide-react';
-import { IngestionStatus } from '../types';
-import { fetchIngestionStatus, triggerDataIngestion } from '../api';
+import { DataQuality, IngestionStatus } from '../types';
+import { fetchDataQuality, fetchIngestionStatus, triggerDataIngestion } from '../api';
 
 export const DataCentre: React.FC = () => {
   const [status, setStatus] = useState<IngestionStatus | null>(null);
-  const [_loading, setLoading] = useState<boolean>(true);
+  const [quality, setQuality] = useState<DataQuality | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [syncing, setSyncing] = useState<boolean>(false);
   const [syncMessage, setSyncMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadStatus = () => {
     setLoading(true);
-    fetchIngestionStatus()
-      .then(setStatus)
+    Promise.all([fetchIngestionStatus(), fetchDataQuality()])
+      .then(([ingestionStatus, dataQuality]) => {
+        setStatus(ingestionStatus);
+        setQuality(dataQuality);
+      })
       .finally(() => setLoading(false));
   };
 
@@ -42,6 +47,10 @@ export const DataCentre: React.FC = () => {
       setSyncing(false);
     }
   };
+
+  const sourceState = (source: string) => status?.sources?.[source]?.status?.toUpperCase() || 'UNAVAILABLE';
+  const sourceIsActive = (source: string) => ['ACTIVE', 'SUCCESS', 'VERIFIED'].includes(sourceState(source));
+  const qualityCounts = quality?.sample_counts;
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -73,10 +82,26 @@ export const DataCentre: React.FC = () => {
             ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
             : 'bg-red-950/20 border-red-800/40 text-red-300'
         }`}>
-          <CheckCircle2 className={`w-4 h-4 shrink-0 ${syncMessage.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`} />
+          {syncMessage.type === 'success'
+            ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            : <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />}
           <span>{syncMessage.text}</span>
         </div>
       )}
+
+      <div className={`p-4 rounded-2xl border text-xs flex items-center justify-between gap-3 font-mono ${
+        quality?.manifest_verified
+          ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
+          : 'bg-amber-950/20 border-amber-800/40 text-amber-300'
+      }`}>
+        <div className="flex items-center gap-2.5">
+          {quality?.manifest_verified
+            ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+            : <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />}
+          <span>{loading ? 'VERIFYING DATA MANIFEST...' : quality?.detail || 'Data manifest unavailable.'}</span>
+        </div>
+        <span className="font-bold uppercase">{loading ? 'CHECKING' : quality?.status || 'UNAVAILABLE'}</span>
+      </div>
 
       {/* 4 External Data Sources Health Monitor */}
       <div className="space-y-3">
@@ -90,12 +115,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">FastF1</span>
-              <span className={`w-2 h-2 rounded-full ${status?.sources?.fastf1?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${sourceIsActive('fastf1') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Official FIA Livetiming Mirror & Telemetry.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
               <span className="text-[#858B95]">Storage Mode:</span>
-              <span className="text-emerald-400 font-bold">{status?.sources?.fastf1?.status || 'Parquet Lake'}</span>
+              <span className={`font-bold ${sourceIsActive('fastf1') ? 'text-emerald-400' : 'text-amber-400'}`}>{sourceState('fastf1')}</span>
             </div>
           </div>
 
@@ -103,12 +128,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">Jolpica-F1</span>
-              <span className={`w-2 h-2 rounded-full ${status?.sources?.jolpica?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${sourceIsActive('jolpica') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Ergast Successor for Race Results & Pit Stop Tables.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
               <span className="text-[#858B95]">Adapter Status:</span>
-              <span className="text-emerald-400 font-bold">{status?.sources?.jolpica?.status || 'Integrated'}</span>
+              <span className={`font-bold ${sourceIsActive('jolpica') ? 'text-emerald-400' : 'text-amber-400'}`}>{sourceState('jolpica')}</span>
             </div>
           </div>
 
@@ -116,12 +141,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">OpenF1</span>
-              <span className={`w-2 h-2 rounded-full ${status?.sources?.openf1?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${sourceIsActive('openf1') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Micro-sector Timings, Driver Stints & Intervals.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
               <span className="text-[#858B95]">Adapter Status:</span>
-              <span className="text-emerald-400 font-bold">{status?.sources?.openf1?.status || 'Integrated'}</span>
+              <span className={`font-bold ${sourceIsActive('openf1') ? 'text-emerald-400' : 'text-amber-400'}`}>{sourceState('openf1')}</span>
             </div>
           </div>
 
@@ -129,12 +154,12 @@ export const DataCentre: React.FC = () => {
           <div className="p-5 rounded-3xl bg-[#111318] border border-[#222630] space-y-2">
             <div className="flex items-center justify-between">
               <span className="font-bold text-white text-xs font-mono">Open-Meteo</span>
-              <span className={`w-2 h-2 rounded-full ${status?.sources?.openmeteo?.status === 'ACTIVE' || status?.successful_events ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${sourceIsActive('openmeteo') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
             <p className="text-xs text-[#858B95]">Historical Meteorological Archive (GPS Coords).</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
               <span className="text-[#858B95]">Adapter Status:</span>
-              <span className="text-emerald-400 font-bold">{status?.sources?.openmeteo?.status || 'Integrated'}</span>
+              <span className={`font-bold ${sourceIsActive('openmeteo') ? 'text-emerald-400' : 'text-amber-400'}`}>{sourceState('openmeteo')}</span>
             </div>
           </div>
         </div>
@@ -150,20 +175,20 @@ export const DataCentre: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
             <span className="text-[#858B95] text-[10px] font-mono block uppercase">STORAGE FORMAT</span>
-            <span className="text-base font-bold text-white font-mono mt-1 block">Apache Parquet</span>
+            <span className="text-base font-bold text-white font-mono mt-1 block">{quality?.manifest_verified ? 'Apache Parquet' : 'UNAVAILABLE'}</span>
             <span className="text-[#858B95] text-xs block mt-1">Columnar compression with snappy</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
             <span className="text-[#858B95] text-[10px] font-mono block uppercase">SEASONS COVERED</span>
-            <span className="text-base font-bold text-white font-mono mt-1 block">2021 – 2026</span>
+            <span className="text-base font-bold text-white font-mono mt-1 block">{qualityCounts?.seasons_covered?.join(' – ') || 'UNAVAILABLE'}</span>
             <span className="text-[#858B95] text-xs block mt-1">Train 2021–2023; evaluate 2024–2026</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#08090B] border border-[#222630]">
             <span className="text-[#858B95] text-[10px] font-mono block uppercase">MANIFEST INTEGRITY</span>
-            <span className="text-base font-bold text-emerald-400 font-mono mt-1 block">Verified Clean</span>
-            <span className="text-[#858B95] text-xs block mt-1">download_manifest.json updated</span>
+            <span className={`text-base font-bold font-mono mt-1 block ${quality?.manifest_verified ? 'text-emerald-400' : 'text-amber-400'}`}>{quality?.status || 'UNAVAILABLE'}</span>
+            <span className="text-[#858B95] text-xs block mt-1">dataset_manifest.json</span>
           </div>
         </div>
 

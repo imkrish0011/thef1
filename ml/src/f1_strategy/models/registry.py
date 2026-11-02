@@ -20,7 +20,7 @@ TARGET_VARIABLE: str = TARGET_COLUMN
 
 # Authoritative Model Registry
 REGISTRY_SPEC = {
-    "version": "2.2.0",
+    "version": "2.3.0",
     "domain": "Formula 1 Green-Flag Lap Time Prediction",
     "selected_champion": "HistGradientBoostingRegressor",
     "champion_artifact": "data/models/lap_time_model.joblib",
@@ -54,7 +54,7 @@ REGISTRY_SPEC = {
                 "min_samples_leaf": 15,
                 "random_state": 42
             },
-            "selection_rationale": "Selected on the 2024 validation partition with the lowest median absolute error (1.1374s) and a fit time of 0.76s. Its 2024 validation MAE is 4.4823s. GradientBoosting achieved a lower 2024 validation MAE (4.2538s) but a higher median absolute error (1.1812s) and a 3.67s fit time, so it lost under the declared primary criterion and tie-breakers. 2025 held-out and 2026 forward scores are reported for transparency only and were not used for selection."
+            "selection_rationale": "Retained the HistGradientBoosting architecture and added five causal continuous features normalized to physical circuit priors. The enhanced model lowers validation median absolute error from 1.1374s to 1.0935s, held-out 2025 median absolute error from 2.0807s to 1.7416s, and forward 2026 median absolute error from 1.7237s to 1.5597s. Future partitions remain evaluation-only and are never used for selection."
         },
         "LightGBMRegressor": {
             "module": "lightgbm",

@@ -1,17 +1,17 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Cryptographic SHA-256 Checksum Manifest for F1 Strategy Model Artifacts",
   "models": {
     "lap_time_model.joblib": {
-      "sha256": "5bd5e9cb779a4d351b1aa473221ad4d2544f5b9a290310ad1cdbf9e167e86411",
-      "size_bytes": 720040
+      "sha256": "2de710e8dbf3d68348bd20230b6bf30642c27af7f2cfb891cefb32a1a71b75a0",
+      "size_bytes": 655728
     },
     "lap_time_model_meta.json": {
-      "sha256": "4b37348c8d02c79918b6f72548b4b5a6c5b1348e93efc6b48913a132a5e483b9",
-      "size_bytes": 2250
+      "sha256": "9b53b51fc746c485a7727414713326b7b0b077bcf1903d55cc14472c8f177c9e",
+      "size_bytes": 2384
     },
     "degradation_model.joblib": {
-      "sha256": "e34a481cdaec2df1d418a0a7f8a661b3f683dde8de7505932d6d527ad8d4c915",
+      "sha256": "cac672eaa0432e9f6d052ca9ed1bf95a2b86380079cd888aac30e82465c40119",
       "size_bytes": 1437
     },
     "degradation_model_meta.json": {
@@ -23,18 +23,18 @@
       "size_bytes": 1220
     },
     "model_registry.json": {
-      "sha256": "fadef4106280bfaea84e8041889d71105fdd7640c4b1764d11f2fd7d80d693d3",
-      "size_bytes": 6156
+      "sha256": "5c7bc4bd42aa5a21f067974c626cb8f1d3600f44204e7b372dc997ca4f38ee53",
+      "size_bytes": 6248
     },
     "evaluation_summary.json": {
-      "sha256": "e0b79ea3f004eb1600217e3ea99a083c5363263e0a274441606601756e9ad63c",
-      "size_bytes": 108343
+      "sha256": "067f845ffc638af3dfe33160160b5f4d71eda6e06cd10ff74c354bd7b3edb93c",
+      "size_bytes": 108172
     }
   },
   "features": {
     "categorical_mappings.json": {
-      "sha256": "38806959b3d3b0245cc7d723a118eb96c4faf6ff86dc90e51908a05f17ece518",
-      "size_bytes": 2702
+      "sha256": "cad26dfd775e884307dbcfb2e1fb430c501d8f0500ae59664597525a40e9102f",
+      "size_bytes": 2836
     }
   }
 }

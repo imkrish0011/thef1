@@ -23,3 +23,9 @@ def test_feature_transformation_and_leakage():
 
     # Verify fuel penalty is monotonically decreasing over laps
     assert X["fuel_penalty_s"].iloc[0] > X["fuel_penalty_s"].iloc[1] > X["fuel_penalty_s"].iloc[2]
+
+    # Circuit-normalized features must be finite and bounded for inference safety.
+    assert X["pace_baseline_delta_s"].notna().all()
+    assert X["lap_progress_ratio"].between(0.0, 1.0).all()
+    assert X["tyre_life_ratio"].between(0.0, 1.0).all()
+    assert np.isfinite(X["circuit_speed_index"]).all()

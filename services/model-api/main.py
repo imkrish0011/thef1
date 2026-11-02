@@ -21,6 +21,45 @@ CURRENT_DIR = Path(__file__).resolve().parent
 if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
+
+def load_data_quality_manifest() -> Dict[str, Any]:
+    """Read the packaged dataset manifest; never invent a healthy status."""
+    manifest_path = CURRENT_DIR / "data" / "manifests" / "dataset_manifest.json"
+    unavailable = {
+        "status": "UNAVAILABLE",
+        "manifest_verified": False,
+        "provenance": "UNAVAILABLE",
+        "detail": "Authoritative dataset manifest is missing or could not be read."
+    }
+    if not manifest_path.exists():
+        return unavailable
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return unavailable
+
+    sample_counts = manifest.get("sample_counts")
+    partitions = manifest.get("chronological_partitions")
+    verified = (
+        isinstance(sample_counts, dict)
+        and isinstance(partitions, dict)
+        and all(isinstance(sample_counts.get(key), (int, float)) and sample_counts[key] > 0 for key in (
+            "total_clean_green_laps", "total_authentic_pit_stops", "total_tyre_stints"
+        ))
+        and all(isinstance(partition, dict) and isinstance(partition.get("laps"), (int, float)) and partition["laps"] > 0
+                for partition in partitions.values())
+    )
+    return {
+        "status": "VERIFIED" if verified else "INVALID",
+        "manifest_verified": verified,
+        "manifest_version": manifest.get("manifest_version"),
+        "sample_counts": sample_counts if isinstance(sample_counts, dict) else {},
+        "chronological_partitions": partitions if isinstance(partitions, dict) else {},
+        "provenance": "AUTHENTIC_HISTORICAL_DATA" if verified else "UNAVAILABLE",
+        "detail": "Authoritative dataset manifest verified." if verified else "Dataset manifest is incomplete or invalid."
+    }
+
 # Try importing the full ML simulator
 ml_simulator = None
 is_ml_available = False
@@ -299,14 +338,7 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
         elif path == "/api/seasons":
             return self._send_json(200, {"seasons": [2021, 2022, 2023, 2024, 2025, 2026], "current_season": 2024})
         elif path == "/api/data/quality":
-            return self._send_json(200, {
-                "status": "healthy",
-                "clean_laps_count": 53087,
-                "clean_pit_stops_count": 1858,
-                "clean_stints_count": 1723,
-                "synthetic_records_quarantined": True,
-                "data_provenance": "AUTHENTIC_HISTORICAL_DATA"
-            })
+            return self._send_json(200, load_data_quality_manifest())
         elif path in ("/api/evaluation", "/api/evaluation/metrics"):
             summary = load_evaluation_summary()
             return self._send_json(200, summary)

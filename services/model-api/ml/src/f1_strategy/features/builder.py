@@ -45,7 +45,12 @@ FEATURE_COLUMNS: List[str] = [
     "circuit_base_lap_s",
     "circuit_deg_severity_idx",
     "tyre_age_squared",
-    "compound_temp_interaction"
+    "compound_temp_interaction",
+    "pace_baseline_delta_s",
+    "lap_progress_ratio",
+    "tyre_life_ratio",
+    "track_temp_delta",
+    "circuit_speed_index"
 ]
 
 REQUIRED_INFERENCE_COLUMNS: Set[str] = {
@@ -439,6 +444,18 @@ class FeatureBuilder:
         data["stint"] = pd.to_numeric(data["stint"], errors="coerce").fillna(1).astype(int)
         data["tyre_age_squared"] = (data["tyre_life"].astype(float) ** 2).astype(float)
         data["compound_temp_interaction"] = (data["compound_encoded"].astype(float) * data["track_temp"].astype(float)).astype(float)
+
+        # 9. Continuous, circuit-normalized features for unseen-track generalization.
+        # These use only the current row and physical priors; they do not introduce
+        # future target information into training or inference.
+        lap_numbers = pd.to_numeric(data["lap_number"], errors="coerce").fillna(1).clip(lower=1)
+        total_laps_numeric = pd.Series(total_laps, index=data.index) if not isinstance(total_laps, pd.Series) else total_laps
+        total_laps_numeric = pd.to_numeric(total_laps_numeric, errors="coerce").fillna(55).clip(lower=1)
+        data["pace_baseline_delta_s"] = data["clean_pace_rolling"] - data["circuit_base_lap_s"]
+        data["lap_progress_ratio"] = (lap_numbers / total_laps_numeric).clip(lower=0.0, upper=1.0)
+        data["tyre_life_ratio"] = (data["tyre_life"].astype(float) / lap_numbers).clip(lower=0.0, upper=1.0)
+        data["track_temp_delta"] = data["track_temp"] - data["air_temp"]
+        data["circuit_speed_index"] = data["circuit_base_lap_s"] / data["circuit_length_km"].clip(lower=1.0)
 
         return data
 

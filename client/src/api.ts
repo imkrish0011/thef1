@@ -3,9 +3,9 @@ import {
   Driver,
   SimulateResponse,
   StrategyAlternative,
-  DataProvenance,
   ModelInfo,
   IngestionStatus,
+  DataQuality,
   DegradationPoint,
   LapTiming,
   CustomStrategyRequest,
@@ -760,6 +760,27 @@ export async function fetchIngestionStatus(): Promise<IngestionStatus> {
   };
 }
 
+export async function fetchDataQuality(): Promise<DataQuality> {
+  const unavailable: DataQuality = {
+    status: 'UNAVAILABLE',
+    manifest_verified: false,
+    provenance: 'UNAVAILABLE',
+    detail: 'Data quality manifest could not be verified.'
+  };
+
+  if (!isBackendConfigured()) return unavailable;
+
+  try {
+    const res = await fetch(`${getApiBase()}/data/quality`);
+    if (!res.ok) return { ...unavailable, detail: `Quality endpoint returned HTTP ${res.status}.` };
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return unavailable;
+    return data as DataQuality;
+  } catch {
+    return unavailable;
+  }
+}
+
 export async function triggerDataIngestion(season: number = 2024, roundNum: number = 1): Promise<any> {
   if (isBackendConfigured()) {
     try {
@@ -905,6 +926,5 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
     notes: 'QuickML cloud endpoint is offline or token expired. No fake prediction generated.'
   };
 }
-
 
 

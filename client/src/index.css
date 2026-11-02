@@ -45,8 +45,14 @@
     margin: 0;
     padding: 0;
     background-color: #08090B;
+    background-image:
+      radial-gradient(circle at 12% -10%, rgba(225, 6, 0, 0.12), transparent 32rem),
+      radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.055), transparent 28rem),
+      linear-gradient(180deg, #08090B 0%, #0A0C10 54%, #08090B 100%);
+    background-attachment: fixed;
     color: #F4F3EF;
     font-family: var(--font-sans);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -56,6 +62,20 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+  }
+
+  ::selection {
+    background: #E10600;
+    color: #fff;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #FF5A52;
+    outline-offset: 3px;
   }
 }
 
@@ -94,6 +114,64 @@
   background-position: 8px 0, 8px 0, 0 0, 0 0;
   background-size: 16px 16px;
   background-repeat: repeat;
+}
+
+/* Shared application surfaces: crisp enough for telemetry, soft enough for long sessions. */
+.app-shell {
+  background:
+    linear-gradient(180deg, rgba(8, 9, 11, 0.86), rgba(8, 9, 11, 0.97)),
+    radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.08), transparent 42rem);
+}
+
+.glass-surface {
+  background: linear-gradient(145deg, rgba(24, 27, 33, 0.84), rgba(13, 15, 20, 0.9));
+  border: 1px solid rgba(68, 76, 91, 0.5);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(18px);
+}
+
+.surface-card {
+  background: linear-gradient(145deg, rgba(20, 23, 30, 0.92), rgba(13, 15, 20, 0.92));
+  border: 1px solid #252B36;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.surface-card:hover {
+  border-color: #3B4657;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(225, 6, 0, 0.04);
+}
+
+.eyebrow {
+  color: #A0A6B2;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.nav-scroll {
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 1rem, black calc(100% - 1rem), transparent);
+  mask-image: linear-gradient(to right, transparent, black 1rem, black calc(100% - 1rem), transparent);
+}
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .nav-scroll {
+    padding-inline: 0.75rem;
+  }
+
+  .nav-scroll button {
+    min-height: 2.5rem;
+  }
 }
 
 /* Marquee continuous scroll animation */

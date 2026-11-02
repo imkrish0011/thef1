@@ -37,33 +37,50 @@
     "total_clean_green_laps": 53087,
     "total_authentic_pit_stops": 1858,
     "total_tyre_stints": 1723,
-    "seasons_covered": [2021, 2022, 2023, 2024, 2025, 2026]
+    "seasons_covered": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
   },
   "chronological_partitions": {
     "train_2021_2023": {
       "purpose": "Model training and historical calibration",
-      "seasons": [2021, 2022, 2023],
+      "seasons": [
+        2021,
+        2022,
+        2023
+      ],
       "laps": 13412,
       "percentage": 25.26,
       "unseen_category_rate_pct": 0.0
     },
     "validation_2024": {
       "purpose": "Hyperparameter tuning, feature ablation, and champion model selection",
-      "seasons": [2024],
+      "seasons": [
+        2024
+      ],
       "laps": 10286,
       "percentage": 19.38,
       "unseen_circuit_rate_pct": 21.4
     },
     "held_out_test_2025": {
       "purpose": "Strict zero-leakage generalisation evaluation (never used for model tuning or selection)",
-      "seasons": [2025],
+      "seasons": [
+        2025
+      ],
       "laps": 19951,
       "percentage": 37.58,
       "unseen_circuit_rate_pct": 14.8
     },
     "forward_test_2026": {
       "purpose": "Prospective forward evaluation under 2026 active aerodynamics and new regulations",
-      "seasons": [2026],
+      "seasons": [
+        2026
+      ],
       "laps": 9438,
       "percentage": 17.78,
       "unseen_circuit_rate_pct": 12.5
@@ -92,74 +109,59 @@
     }
   ],
   "feature_schema": {
-    "version": "3.0.0",
-    "feature_count": 20,
+    "version": "3.1.0",
+    "feature_count": 26,
     "target_variable": "lap_time_s",
     "features": [
       {
-        "name": "compound_encoded",
-        "type": "categorical_integer",
-        "description": "Pirelli dry compound encoding: 0=SOFT, 1=MEDIUM, 2=HARD, 3=INTERMEDIATE, 4=WET."
-      },
-      {
         "name": "circuit_encoded",
         "type": "categorical_integer",
-        "description": "Known circuit identifier (0-23). Out-of-fold or unseen circuits encode strictly as -1."
+        "description": "Training-only circuit category; unseen circuits encode as -1."
       },
       {
         "name": "driver_encoded",
         "type": "categorical_integer",
-        "description": "Driver categorical encoding. Unseen rookie drivers encode as -1."
+        "description": "Training-only driver category; unseen drivers encode as -1."
       },
       {
         "name": "team_encoded",
         "type": "categorical_integer",
-        "description": "Constructor categorical encoding. Unseen constructors encode as -1."
+        "description": "Season-aware canonical constructor category."
+      },
+      {
+        "name": "compound_encoded",
+        "type": "categorical_integer",
+        "description": "Pirelli compound category: SOFT, MEDIUM, HARD, INTERMEDIATE, WET."
+      },
+      {
+        "name": "reg_era_encoded",
+        "type": "categorical_integer",
+        "description": "Technical regulation era category."
       },
       {
         "name": "lap_number",
         "type": "integer",
-        "description": "Grand Prix lap number (1 to total race laps)."
+        "description": "Grand Prix lap number."
       },
       {
-        "name": "tyre_age_laps",
+        "name": "tyre_life",
         "type": "integer",
-        "description": "Current stint lap age on active tyre set."
+        "description": "Current stint lap age on the active tyre set."
       },
       {
-        "name": "stint_length",
+        "name": "stint",
         "type": "integer",
-        "description": "Current cumulative stint length."
+        "description": "Current stint number."
       },
       {
-        "name": "circuit_length_km",
+        "name": "clean_pace_rolling",
         "type": "float",
-        "description": "Official FIA circuit lap length in kilometers."
+        "description": "Strictly causal prior-lap rolling pace estimate."
       },
       {
-        "name": "circuit_turns",
-        "type": "integer",
-        "description": "Number of classified corners on circuit layout."
-      },
-      {
-        "name": "circuit_pit_loss_s",
+        "name": "fuel_penalty_s",
         "type": "float",
-        "description": "Nominal stationary + transit pit lane time loss in seconds."
-      },
-      {
-        "name": "circuit_base_lap_s",
-        "type": "float",
-        "description": "Empirical pole/qualifying baseline lap time for the venue."
-      },
-      {
-        "name": "circuit_deg_severity_idx",
-        "type": "float",
-        "description": "Empirical asphalt roughness and tyre degradation severity multiplier (1.0 = baseline)."
-      },
-      {
-        "name": "track_temp",
-        "type": "float",
-        "description": "Measured or interpolated track surface temperature in Celsius."
+        "description": "Physical remaining-fuel lap-time penalty estimate in seconds."
       },
       {
         "name": "air_temp",
@@ -167,34 +169,74 @@
         "description": "Ambient air temperature in Celsius."
       },
       {
-        "name": "humidity",
+        "name": "track_temp",
         "type": "float",
-        "description": "Relative humidity percentage (0-100%)."
+        "description": "Track surface temperature in Celsius."
       },
       {
         "name": "rainfall",
-        "type": "float",
-        "description": "Binary or millimeter precipitation indicator."
-      },
-      {
-        "name": "fuel_load_est_kg",
-        "type": "float",
-        "description": "Estimated remaining fuel mass (starting at ~105-110kg and burning ~1.5-1.9kg/lap)."
-      },
-      {
-        "name": "track_evolution_factor",
-        "type": "float",
-        "description": "Rubber deposit grip improvement factor across the Grand Prix duration."
-      },
-      {
-        "name": "pit_stop_count",
         "type": "integer",
-        "description": "Number of pit stops completed by the driver prior to current lap."
+        "description": "Rainfall indicator."
       },
       {
-        "name": "safety_car_delta_prob",
+        "name": "circuit_length_km",
         "type": "float",
-        "description": "Probabilistic risk modifier for race neutralisation based on historical venue statistics."
+        "description": "Circuit lap length in kilometers."
+      },
+      {
+        "name": "circuit_turns",
+        "type": "integer",
+        "description": "Circuit corner count."
+      },
+      {
+        "name": "circuit_pit_loss_s",
+        "type": "float",
+        "description": "Circuit green-flag pit-lane loss in seconds."
+      },
+      {
+        "name": "circuit_base_lap_s",
+        "type": "float",
+        "description": "Empirical circuit baseline lap time in seconds."
+      },
+      {
+        "name": "circuit_deg_severity_idx",
+        "type": "integer",
+        "description": "Circuit degradation severity index."
+      },
+      {
+        "name": "tyre_age_squared",
+        "type": "float",
+        "description": "Non-linear tyre-age term."
+      },
+      {
+        "name": "compound_temp_interaction",
+        "type": "float",
+        "description": "Compound and track-temperature interaction."
+      },
+      {
+        "name": "pace_baseline_delta_s",
+        "type": "float",
+        "description": "Observed causal pace relative to the circuit baseline."
+      },
+      {
+        "name": "lap_progress_ratio",
+        "type": "float",
+        "description": "Current lap divided by total race distance."
+      },
+      {
+        "name": "tyre_life_ratio",
+        "type": "float",
+        "description": "Tyre life relative to current race lap."
+      },
+      {
+        "name": "track_temp_delta",
+        "type": "float",
+        "description": "Track temperature minus ambient temperature."
+      },
+      {
+        "name": "circuit_speed_index",
+        "type": "float",
+        "description": "Circuit baseline lap time normalized by lap length."
       }
     ]
   },

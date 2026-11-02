@@ -25,7 +25,12 @@
     "circuit_base_lap_s",
     "circuit_deg_severity_idx",
     "tyre_age_squared",
-    "compound_temp_interaction"
+    "compound_temp_interaction",
+    "pace_baseline_delta_s",
+    "lap_progress_ratio",
+    "tyre_life_ratio",
+    "track_temp_delta",
+    "circuit_speed_index"
   ],
   "target_column": "lap_time_s",
   "target_metadata": {

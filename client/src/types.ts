@@ -144,6 +144,27 @@ export interface IngestionStatus {
   last_updated?: string;
 }
 
+export interface DataQuality {
+  status: 'VERIFIED' | 'UNAVAILABLE' | 'INVALID' | string;
+  manifest_verified: boolean;
+  manifest_version?: string;
+  sample_counts?: {
+    total_clean_green_laps?: number;
+    total_authentic_pit_stops?: number;
+    total_tyre_stints?: number;
+    seasons_covered?: number[];
+  };
+  chronological_partitions?: Record<string, {
+    purpose?: string;
+    seasons?: number[];
+    laps?: number;
+    percentage?: number;
+    [key: string]: unknown;
+  }>;
+  provenance?: string;
+  detail?: string;
+}
+
 export interface LapTiming {
   lap_number: number;
   driver: string;
@@ -199,4 +220,3 @@ export interface CustomStrategyResponse {
   provenance: string;
   data_provenance?: DataProvenance;
 }
-

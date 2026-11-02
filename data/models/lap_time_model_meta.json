@@ -1,6 +1,6 @@
 {
   "model_type": "HistGradientBoostingRegressor",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "features": [
     "circuit_encoded",
     "driver_encoded",
@@ -21,7 +21,12 @@
     "circuit_base_lap_s",
     "circuit_deg_severity_idx",
     "tyre_age_squared",
-    "compound_temp_interaction"
+    "compound_temp_interaction",
+    "pace_baseline_delta_s",
+    "lap_progress_ratio",
+    "tyre_life_ratio",
+    "track_temp_delta",
+    "circuit_speed_index"
   ],
   "target": "lap_time_s",
   "hyperparameters": {
@@ -43,40 +48,40 @@
     "forward_season": 2026
   },
   "train_metrics": {
-    "mae_s": 1.0823,
-    "median_ae_s": 0.4225,
-    "rmse_s": 2.895,
-    "r2_score": 0.9585,
+    "mae_s": 1.1008,
+    "median_ae_s": 0.4231,
+    "rmse_s": 2.9689,
+    "r2_score": 0.9564,
     "samples": 13412,
-    "p95_error_s": 3.7509,
-    "p99_error_s": 13.7978
+    "p95_error_s": 3.9833,
+    "p99_error_s": 14.4213
   },
   "validation_2024_metrics": {
-    "mae_s": 4.4823,
-    "median_ae_s": 1.1374,
-    "rmse_s": 9.4742,
-    "r2_score": 0.3455,
+    "mae_s": 4.4493,
+    "median_ae_s": 1.0935,
+    "rmse_s": 9.5541,
+    "r2_score": 0.3345,
     "samples": 10286,
-    "p95_error_s": 18.4584,
-    "p99_error_s": 44.9757
+    "p95_error_s": 17.4959,
+    "p99_error_s": 46.7317
   },
   "held_out_test_2025_metrics": {
-    "mae_s": 5.4716,
-    "median_ae_s": 2.0807,
-    "rmse_s": 10.1875,
-    "r2_score": 0.5475,
+    "mae_s": 5.5181,
+    "median_ae_s": 1.7416,
+    "rmse_s": 10.3029,
+    "r2_score": 0.5371,
     "samples": 19951,
-    "p95_error_s": 23.5925,
-    "p99_error_s": 44.1099
+    "p95_error_s": 23.9616,
+    "p99_error_s": 43.1139
   },
   "forward_test_2026_metrics": {
-    "mae_s": 5.2504,
-    "median_ae_s": 1.7237,
-    "rmse_s": 10.6676,
-    "r2_score": 0.5628,
+    "mae_s": 4.884,
+    "median_ae_s": 1.5597,
+    "rmse_s": 10.079,
+    "r2_score": 0.6097,
     "samples": 9438,
-    "p95_error_s": 26.2971,
-    "p99_error_s": 46.229
+    "p95_error_s": 23.8383,
+    "p99_error_s": 44.5697
   },
   "baseline_train_mae_s": 10.9741,
   "mae_vs_median_investigation": "Formula 1 race laps contain long positive residual tails due to wet-to-dry crossovers, traffic hold-ups in DRS trains, and out-lap tyre scrubbing. The median absolute error (~1.0 - 1.4s) faithfully represents typical green-flag predictive accuracy, while the MAE (~4.2 - 4.6s) reflects occasional 20-30s outlier pace variations in transition laps.",

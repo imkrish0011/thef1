@@ -54,11 +54,11 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#08090B]/92 border-b border-[#1C212A] shadow-2xl transition-all">
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#08090B]/88 border-b border-[#252B36] shadow-2xl transition-all">
         {/* Top Accent Racing Stripe */}
         <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E10600] to-transparent opacity-85" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
           {/* Brand & Return to Homepage */}
           <div className="flex items-center space-x-3">
             {onReturnHome && (
@@ -76,8 +76,8 @@ export const Navigation: React.FC<NavigationProps> = ({
               className="flex items-center space-x-2.5 cursor-pointer group select-none"
               onClick={() => onSelectTab('strategy_lab')}
             >
-              <div className="relative">
-                <div className="w-9 h-9 rounded-xl bg-[#E10600] flex items-center justify-center shadow-lg shadow-red-950/60 group-hover:scale-105 transition-transform">
+              <div className="relative shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FF3B30] to-[#B00000] flex items-center justify-center shadow-lg shadow-red-950/60 group-hover:scale-105 transition-transform">
                   <Flame className="w-4 h-4 text-white" />
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
@@ -86,16 +86,16 @@ export const Navigation: React.FC<NavigationProps> = ({
                 </span>
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center space-x-2">
-                  <span className="font-display font-black italic tracking-tight text-white text-xl flex items-center">
+                  <span className="font-display font-black italic tracking-tight text-white text-lg sm:text-xl flex items-center">
                     PITSTRAT<span className="text-[#E10600]">.AI</span>
                   </span>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-red-950/60 text-red-400 border border-red-800/40 uppercase tracking-wider">
+                  <span className="hidden sm:inline text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-red-950/60 text-red-400 border border-red-800/40 uppercase tracking-wider">
                     PIT WALL
                   </span>
                 </div>
-                <p className="text-[10px] text-[#858B95] font-mono tracking-wider">
+                <p className="hidden sm:block text-[10px] text-[#858B95] font-mono tracking-wider truncate">
                   STRATEGY COMMAND CENTRE
                 </p>
               </div>
@@ -103,7 +103,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           </div>
 
           {/* Desktop Navigation Tabs */}
-          <nav className="hidden xl:flex items-center space-x-1 py-1">
+          <nav className="hidden 2xl:flex items-center space-x-1 py-1" aria-label="Primary navigation">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
@@ -111,7 +111,8 @@ export const Navigation: React.FC<NavigationProps> = ({
                 <button
                   key={tab.key}
                   onClick={() => onSelectTab(tab.key)}
-                  className={`relative flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex items-center space-x-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-[#181B21] text-white border border-[#2D3340] shadow-md shadow-black/50'
                       : 'text-[#858B95] hover:text-white hover:bg-[#111318]'
@@ -176,7 +177,7 @@ export const Navigation: React.FC<NavigationProps> = ({
         </div>
 
         {/* Secondary / Mobile Horizontal Navigation Scroll */}
-        <div className="xl:hidden flex items-center space-x-1 overflow-x-auto px-4 py-2 border-t border-[#1C212A] bg-[#0A0C0F]/95">
+        <div className="nav-scroll 2xl:hidden flex items-center space-x-1.5 overflow-x-auto px-4 py-2.5 border-t border-[#1C212A] bg-[#0A0C0F]/95" aria-label="Application sections">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -184,7 +185,8 @@ export const Navigation: React.FC<NavigationProps> = ({
               <button
                 key={tab.key}
                 onClick={() => onSelectTab(tab.key)}
-                className={`flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#E10600] text-white font-bold shadow-md shadow-red-950/60'
                     : 'text-[#858B95] hover:text-white bg-[#111318]'

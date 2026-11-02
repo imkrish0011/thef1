@@ -97,9 +97,9 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#08090B] text-[#F4F3EF] flex flex-col font-sans selection:bg-[#E10600] selection:text-white relative overflow-hidden">
+    <div className="app-shell min-h-screen bg-[#08090B] text-[#F4F3EF] flex flex-col font-sans selection:bg-[#E10600] selection:text-white relative overflow-hidden">
       {/* Ambient background glows for racing command centre aesthetic */}
-      <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[350px] bg-red-600/[0.06] blur-[150px] rounded-full" />
+      <div className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[350px] bg-red-600/[0.06] blur-[150px] rounded-full animate-pulse-glow" />
       <div className="pointer-events-none fixed bottom-0 right-0 w-[500px] h-[400px] bg-blue-600/[0.04] blur-[140px] rounded-full" />
       <div className="pointer-events-none fixed top-1/3 left-0 w-[400px] h-[400px] bg-amber-600/[0.03] blur-[130px] rounded-full" />
 
@@ -112,7 +112,7 @@ export function App() {
       />
 
       {/* Main Page Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 relative z-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
         {activeTab === 'dashboard' && <Dashboard onNavigate={handleSelectTab} modelsReady={modelsReady} />}
         {activeTab === 'strategy_lab' && <StrategyLab onNavigate={handleSelectTab} />}
         {activeTab === 'tyre_analysis' && <TyreAnalysis />}
