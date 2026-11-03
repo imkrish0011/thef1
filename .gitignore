@@ -21,6 +21,7 @@ yarn-error.log*
 data/cache/
 data/raw/fastf1_http/
 .fastf1/
+services/model-api/.catalyst_deps/
 
 # Environments
 .env

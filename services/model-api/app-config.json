@@ -1,8 +1,12 @@
 {
-  "command": "python3 -u main.py",
+  "command": "sh -c 'PYTHONPATH=.catalyst_deps python3 -u main.py'",
   "build_path": "./",
   "stack": "python_3_11",
   "memory": 1024,
+  "scripts": {
+    "preserve": "python3 -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps",
+    "predeploy": "python3 -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps"
+  },
   "env_variables": {
     "F1_STAGE": "production"
   }
