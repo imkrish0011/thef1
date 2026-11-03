@@ -4,8 +4,8 @@
   "stack": "python_3_11",
   "memory": 1024,
   "scripts": {
-    "preserve": "python -c \"import shutil; shutil.rmtree('.catalyst_deps', ignore_errors=True)\" && python -m pip install --disable-pip-version-check --no-cache-dir --upgrade --platform manylinux2014_x86_64 --implementation cp --python-version 3.11 --abi cp311 --only-binary=:all: -r requirements.txt -t .catalyst_deps",
-    "predeploy": "python -c \"import shutil; shutil.rmtree('.catalyst_deps', ignore_errors=True)\" && python -m pip install --disable-pip-version-check --no-cache-dir --upgrade --platform manylinux2014_x86_64 --implementation cp --python-version 3.11 --abi cp311 --only-binary=:all: -r requirements.txt -t .catalyst_deps"
+    "preserve": "python install_appsail_deps.py",
+    "predeploy": "python install_appsail_deps.py"
   },
   "env_variables": {
     "F1_STAGE": "production"
