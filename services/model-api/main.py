@@ -92,13 +92,27 @@ try:
         version="2.2.0",
         description="High-performance F1 strategy optimization and lap time prediction on Zoho Catalyst AppSail."
     )
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+    # Catalyst AppSail's edge gateway owns CORS for deployed requests.  Adding
+    # FastAPI CORS headers in that environment causes duplicate values such as
+    # ``https://thef1-...catalystserverless.in, *``, which browsers reject.
+    # Keep CORS middleware for local development, where there is no gateway.
+    is_catalyst_appsail = (
+        os.getenv("F1_STAGE", "").lower() == "production"
+        or bool(os.getenv("X_ZOHO_CATALYST_LISTEN_PORT"))
     )
+    if not is_catalyst_appsail:
+        configured_origins = os.getenv(
+            "CORS_ALLOWED_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173"
+        )
+        allowed_origins = [origin.strip() for origin in configured_origins.split(",") if origin.strip()]
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=allowed_origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
     app.include_router(health_router, prefix="/api")
     app.include_router(data_router, prefix="/api")
     app.include_router(strategy_router, prefix="/api")
