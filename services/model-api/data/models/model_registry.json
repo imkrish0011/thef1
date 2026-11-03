@@ -4,6 +4,7 @@
   "selected_champion": "HistGradientBoostingRegressor",
   "deployed_artifact_version": "2.3.0",
   "selection_review_status": "REVIEW_REQUIRED_CURRENT_BENCHMARK_GRADIENTBOOSTING_WINS_2024_MEDAE",
+  "deployment_integrity_revision": "2026-11-03-linux-wheels",
   "champion_artifact": "data/models/lap_time_model.joblib",
   "champion_metadata": "data/models/lap_time_model_meta.json",
   "benchmark_artifact": "data/models/model_comparison_benchmark.json",
