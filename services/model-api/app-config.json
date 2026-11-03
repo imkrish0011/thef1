@@ -4,8 +4,8 @@
   "stack": "python_3_11",
   "memory": 1024,
   "scripts": {
-    "preserve": "python3 -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps",
-    "predeploy": "python3 -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps"
+    "preserve": "python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps",
+    "predeploy": "python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt -t .catalyst_deps"
   },
   "env_variables": {
     "F1_STAGE": "production"
