@@ -34,6 +34,7 @@ from ml.src.f1_strategy.models.lap_time_model import LapTimeModel
 from ml.src.f1_strategy.models.degradation_model import TyreDegradationModel, COMPOUND_PARAMS
 from ml.src.f1_strategy.models.pit_loss_model import PitLossModel
 from ml.src.f1_strategy.features.builder import normalize_team_name, CANONICAL_DRIVER_TEAMS
+from ml.src.f1_strategy.provenance import aggregate_provenance, component_statuses, HEURISTIC_SIMULATION
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,9 @@ class StrategyCandidate:
     is_exhaustive: bool = False
     search_runtime_ms: float = 0.0
     sc_type: Optional[str] = "FULL_SC"
+    provenance: str = "UNAVAILABLE"
+    components_provenance: Dict[str, str] = None
+    lap_records: Optional[List[Dict[str, Any]]] = None
 
 
 def format_seconds(seconds: float) -> str:
@@ -310,7 +314,7 @@ class StrategyOptimizer:
                     continue
 
                 total_candidates_evaluated += 1
-                sim_time, _, meta = self.simulator.simulate_lap_by_lap(
+                sim_time, records, meta = self.simulator.simulate_lap_by_lap(
                     circuit_id=circuit_id,
                     stints=stints,
                     total_laps=race_laps,
@@ -331,6 +335,7 @@ class StrategyOptimizer:
                     best_1stop_time = sim_time
                     best_pit_lap = pit_lap
                     best_meta = meta
+                    best_meta["lap_records"] = records
 
             if best_1stop_time < float("inf"):
                 stint1 = StintPlan(compound=start_compound, laps=best_pit_lap, start_lap=1, end_lap=best_pit_lap)
@@ -370,7 +375,10 @@ class StrategyOptimizer:
                     local_refinement_radius_laps=0,
                     is_exhaustive=True,
                     search_runtime_ms=0.0,
-                    sc_type=sc_type
+                    sc_type=sc_type,
+                    provenance=best_meta.get("provenance", "UNAVAILABLE"),
+                    components_provenance=best_meta.get("components_provenance", {}),
+                    lap_records=best_meta.get("lap_records")
                 ))
 
         # -------------------------------------------------------------
@@ -412,7 +420,7 @@ class StrategyOptimizer:
                             continue
 
                         total_candidates_evaluated += 1
-                        time_2s, _, meta = self.simulator.simulate_lap_by_lap(
+                        time_2s, records, meta = self.simulator.simulate_lap_by_lap(
                             circuit_id=circuit_id,
                             stints=[st1, st2, st3],
                             total_laps=race_laps,
@@ -426,13 +434,14 @@ class StrategyOptimizer:
                             traffic_penalty=traffic_penalty,
                             sc_start_lap=sc_start_lap,
                             sc_end_lap=sc_end_lap,
-                            sc_duration_laps=sc_duration_laps,
-                            sc_type=sc_type
+                                 sc_duration_laps=sc_duration_laps,
+                                 sc_type=sc_type
                         )
                         if time_2s < best_2stop_time:
                             best_2stop_time = time_2s
                             best_pits = [p1, p2]
                             best_meta_2s = meta
+                            best_meta_2s["lap_records"] = records
 
                 # Fine local refinement: 1-lap resolution in +/- 2 laps around best_pits
                 if best_2stop_time < float("inf"):
@@ -453,7 +462,7 @@ class StrategyOptimizer:
                             if not valid:
                                 continue
                             total_candidates_evaluated += 1
-                            time_2s, _, meta = self.simulator.simulate_lap_by_lap(
+                            time_2s, records, meta = self.simulator.simulate_lap_by_lap(
                                 circuit_id=circuit_id,
                                 stints=[st1, st2, st3],
                                 total_laps=race_laps,
@@ -467,13 +476,14 @@ class StrategyOptimizer:
                                 traffic_penalty=traffic_penalty,
                                 sc_start_lap=sc_start_lap,
                                 sc_end_lap=sc_end_lap,
-                                sc_duration_laps=sc_duration_laps,
-                                sc_type=sc_type
+                                 sc_duration_laps=sc_duration_laps,
+                                 sc_type=sc_type
                             )
                             if time_2s < best_2stop_time:
                                 best_2stop_time = time_2s
                                 best_pits = [p1, p2]
                                 best_meta_2s = meta
+                                best_meta_2s["lap_records"] = records
 
                     st1 = StintPlan(compound=start_compound, laps=best_pits[0], start_lap=1, end_lap=best_pits[0])
                     st2 = StintPlan(compound=comp2, laps=best_pits[1] - best_pits[0], start_lap=best_pits[0] + 1, end_lap=best_pits[1])
@@ -512,8 +522,11 @@ class StrategyOptimizer:
                         local_refinement_step_laps=1,
                         local_refinement_radius_laps=2,
                         is_exhaustive=False,
-                        search_runtime_ms=0.0,
-                        sc_type=sc_type
+                         search_runtime_ms=0.0,
+                         sc_type=sc_type,
+                         provenance=best_meta_2s.get("provenance", "UNAVAILABLE"),
+                         components_provenance=best_meta_2s.get("components_provenance", {}),
+                         lap_records=best_meta_2s.get("lap_records")
                     ))
 
         # -------------------------------------------------------------
@@ -584,7 +597,7 @@ class StrategyOptimizer:
                                 continue
 
                             total_candidates_evaluated += 1
-                            time_3s, _, meta_3s = self.simulator.simulate_lap_by_lap(
+                            time_3s, records_3s, meta_3s = self.simulator.simulate_lap_by_lap(
                                 circuit_id=circuit_id,
                                 stints=stints_3s,
                                 total_laps=race_laps,
@@ -605,6 +618,7 @@ class StrategyOptimizer:
                                 best_3stop_time = time_3s
                                 best_3s_pits = [p1, p2, p3]
                                 best_meta_3s = meta_3s
+                                best_meta_3s["lap_records"] = records_3s
 
                 # Fine local refinement: 1-lap resolution around best_3s_pits (+/- 1 lap)
                 if best_3stop_time < float("inf"):
@@ -632,7 +646,7 @@ class StrategyOptimizer:
                                 if not valid:
                                     continue
                                 total_candidates_evaluated += 1
-                                time_3s, _, meta_3s = self.simulator.simulate_lap_by_lap(
+                                time_3s, records_3s, meta_3s = self.simulator.simulate_lap_by_lap(
                                     circuit_id=circuit_id,
                                     stints=stints_3s,
                                     total_laps=race_laps,
@@ -653,6 +667,7 @@ class StrategyOptimizer:
                                     best_3stop_time = time_3s
                                     best_3s_pits = [p1, p2, p3]
                                     best_meta_3s = meta_3s
+                                    best_meta_3s["lap_records"] = records_3s
 
                     s1 = StintPlan(compound=comp_seq[0], laps=best_3s_pits[0], start_lap=1, end_lap=best_3s_pits[0])
                     s2 = StintPlan(compound=comp_seq[1], laps=best_3s_pits[1] - best_3s_pits[0], start_lap=best_3s_pits[0] + 1, end_lap=best_3s_pits[1])
@@ -686,8 +701,11 @@ class StrategyOptimizer:
                         local_refinement_step_laps=1,
                         local_refinement_radius_laps=1,
                         is_exhaustive=False,
-                        search_runtime_ms=0.0,
-                        sc_type=sc_type
+                         search_runtime_ms=0.0,
+                         sc_type=sc_type,
+                         provenance=best_meta_3s.get("provenance", "UNAVAILABLE"),
+                         components_provenance=best_meta_3s.get("components_provenance", {}),
+                         lap_records=best_meta_3s.get("lap_records")
                     ))
 
         # -------------------------------------------------------------
@@ -807,6 +825,11 @@ class RaceSimulator:
         current_lap = 1
         is_ml_used = False
         provenance = "PHYSICS_FALLBACK_ONLY"
+        components_provenance = component_statuses(
+            lap_ml=bool(self.lap_time_model and self.lap_time_model.is_fitted),
+            degradation_empirical=bool(getattr(self.deg_model, "is_fitted", False)),
+            pit_empirical=bool(getattr(self.pit_model, "metadata", {})),
+        )
 
         for stint_idx, stint in enumerate(stints):
             compound = stint.compound.upper()
@@ -852,11 +875,13 @@ class RaceSimulator:
                     base_pace = fallback_base + comp_delta
                     is_ml_used = False
                     provenance = "PHYSICS_FALLBACK_ON_ERROR"
+                    components_provenance["lap_time_model"] = HEURISTIC_SIMULATION
             else:
                 comp_delta = COMPOUND_PARAMS.get(compound, {}).get("base_pace_delta", 0.0)
                 base_pace = fallback_base + comp_delta
                 is_ml_used = False
                 provenance = "PHYSICS_FALLBACK_NOT_FITTED"
+                components_provenance["lap_time_model"] = HEURISTIC_SIMULATION
 
             for stint_lap in range(1, stint.laps + 1):
                 tyre_age = stint.tyre_age_start + stint_lap - 1
@@ -927,7 +952,9 @@ class RaceSimulator:
                     "pit_condition": pit_condition,
                     "pit_time_s": round(pit_time, 2),
                     "stationary_time_s": round(applied_pit_info["stationary_time_s"], 2) if is_pit_lap else 0.0,
-                    "transit_loss_s": round(applied_pit_info["transit_loss_s"], 2) if is_pit_lap else 0.0
+                    "transit_loss_s": round(applied_pit_info["transit_loss_s"], 2) if is_pit_lap else 0.0,
+                    "provenance": aggregate_provenance(components_provenance),
+                    "components_provenance": components_provenance.copy()
                 })
 
                 current_lap += 1
@@ -980,6 +1007,8 @@ class RaceSimulator:
         meta = {
             "is_ml_prediction": is_ml_used,
             "model_provenance": provenance,
+            "provenance": aggregate_provenance(components_provenance),
+            "components_provenance": components_provenance,
             "circuit_id": circuit_id,
             "driver": driver,
             "team": team,
@@ -1107,7 +1136,10 @@ class RaceSimulator:
             "fresh_tyre_pace_advantage_s": fresh_tyre_pace_advantage,
             "net_undercut_delta_s": net_gain_s,
             "undercut_successful": success,
-            "confidence_pct": round(min(95.0, max(20.0, 50.0 + (net_gain_s * 25.0))), 1),
+            "confidence_pct": None,
+            "confidence_available": False,
+            "confidence_method": "UNAVAILABLE_NO_CALIBRATED_UNDERCUT_OUTCOME_MODEL",
+            "scenario_range_s": None,
             "recommendation": "BOX THIS LAP TO UNDERCUT" if success else "STAY OUT - GAP TOO LARGE FOR UNDERCUT",
             "is_ml_prediction": is_ml,
             "driver": driver,

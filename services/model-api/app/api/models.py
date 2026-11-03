@@ -84,13 +84,24 @@ def predict_lap(req: LapPredictionRequest):
     secs = pred_s % 60
     formatted = f"{mins}:{secs:06.3f}"
 
-    # Empirical uncertainty bounds derived from 2024 validation error distribution (MedAE 1.137s)
-    base_spread = 1.137
-    wear_factor = max(0.0, (req.tyre_life - 15) * 0.035)
-    spread = base_spread + wear_factor
-    p10 = round(pred_s - spread, 3)
-    p50 = round(pred_s, 3)
-    p90 = round(pred_s + spread, 3)
+    calibration = getattr(lap_model, "calibration", None)
+    interval_status = "UNAVAILABLE"
+    interval_sample_count = None
+    p10 = p50 = p90 = None
+    interval_width = None
+    if calibration and pred_res.get("is_ml_prediction"):
+        from ml.src.f1_strategy.models.calibration import choose_quantiles
+        quantiles = choose_quantiles(
+            calibration,
+            compound=req.compound,
+            circuit=req.circuit_id,
+        )
+        p10 = round(pred_s + float(quantiles["q10_residual_s"]), 3)
+        p50 = round(pred_s + float(quantiles["q50_residual_s"]), 3)
+        p90 = round(pred_s + float(quantiles["q90_residual_s"]), 3)
+        interval_width = round(p90 - p10, 3)
+        interval_status = "CALIBRATED_RESIDUAL_QUANTILES"
+        interval_sample_count = int(quantiles["sample_count"])
 
     return LapPredictionResponse(
         predicted_lap_time_s=round(pred_s, 3),
@@ -118,7 +129,9 @@ def predict_lap(req: LapPredictionRequest):
         p10_lap_time_s=p10,
         p50_lap_time_s=p50,
         p90_lap_time_s=p90,
-        uncertainty_window_s=round(spread * 2, 3)
+        uncertainty_window_s=interval_width,
+        calibration_status=interval_status,
+        calibration_sample_count=interval_sample_count,
     )
 
 @router.post("/predict/quickml")

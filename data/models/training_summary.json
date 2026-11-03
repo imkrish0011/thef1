@@ -1,17 +1,8 @@
 {
   "status": "ready",
-  "dataset_total_clean_green_laps": 53087,
-  "clean_green_laps": 53087,
-  "pit_stops_analyzed": 1858,
-  "stints_analyzed": 1723,
-  "seasons": [
-    2021,
-    2022,
-    2023,
-    2024,
-    2025,
-    2026
-  ],
+  "generated_by": "scripts/train_models.py",
+  "dataset_file": "data\\processed\\all_authentic_races_cleaned.parquet",
+  "dataset_records": 59871,
   "chronological_partitions": {
     "train_2021_2023": 13412,
     "validation_2024": 10286,
@@ -21,12 +12,13 @@
   "models": {
     "lap_time_model": {
       "model_type": "HistGradientBoostingRegressor",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "features": [
         "circuit_encoded",
         "driver_encoded",
         "team_encoded",
         "compound_encoded",
+        "reg_era_encoded",
         "lap_number",
         "tyre_life",
         "stint",
@@ -34,29 +26,367 @@
         "fuel_penalty_s",
         "air_temp",
         "track_temp",
-        "rainfall"
+        "rainfall",
+        "circuit_length_km",
+        "circuit_turns",
+        "circuit_pit_loss_s",
+        "circuit_base_lap_s",
+        "circuit_deg_severity_idx",
+        "tyre_age_squared",
+        "compound_temp_interaction",
+        "pace_baseline_delta_s",
+        "lap_progress_ratio",
+        "tyre_life_ratio",
+        "track_temp_delta",
+        "circuit_speed_index"
       ],
       "target": "lap_time_s",
-      "train_samples": 13412,
-      "train_mae_s": 1.0823,
-      "train_medae_s": 0.4225,
-      "train_rmse_s": 2.895,
-      "train_r2": 0.9585,
-      "validation_2024_mae_s": 4.4823,
-      "validation_2024_medae_s": 1.1374,
-      "held_out_test_2025_mae_s": 5.4716,
-      "held_out_test_2025_medae_s": 2.0807,
+      "hyperparameters": {
+        "l2_regularization": 0.1,
+        "learning_rate": 0.045,
+        "max_depth": 7,
+        "max_iter": 200,
+        "min_samples_leaf": 15,
+        "random_state": 42
+      },
+      "partitions": {
+        "train_seasons": [
+          2021,
+          2022,
+          2023
+        ],
+        "val_season": 2024,
+        "test_season": 2025,
+        "forward_season": 2026
+      },
+      "train_metrics": {
+        "mae_s": 1.1008,
+        "median_ae_s": 0.4231,
+        "rmse_s": 2.9689,
+        "r2_score": 0.9564,
+        "samples": 13412,
+        "p95_error_s": 3.9833,
+        "p99_error_s": 14.4213
+      },
+      "validation_2024_metrics": {
+        "mae_s": 4.4493,
+        "median_ae_s": 1.0935,
+        "rmse_s": 9.5541,
+        "r2_score": 0.3345,
+        "samples": 10286,
+        "p95_error_s": 17.4959,
+        "p99_error_s": 46.7317
+      },
+      "held_out_test_2025_metrics": {
+        "mae_s": 5.5181,
+        "median_ae_s": 1.7416,
+        "rmse_s": 10.3029,
+        "r2_score": 0.5371,
+        "samples": 19951,
+        "p95_error_s": 23.9616,
+        "p99_error_s": 43.1139
+      },
+      "forward_test_2026_metrics": {
+        "mae_s": 4.884,
+        "median_ae_s": 1.5597,
+        "rmse_s": 10.079,
+        "r2_score": 0.6097,
+        "samples": 9438,
+        "p95_error_s": 23.8383,
+        "p99_error_s": 44.5697
+      },
+      "baseline_train_mae_s": 10.9741,
+      "mae_vs_median_investigation": "Formula 1 race laps contain long positive residual tails due to wet-to-dry crossovers, traffic hold-ups in DRS trains, and out-lap tyre scrubbing. The median absolute error (~1.0 - 1.4s) faithfully represents typical green-flag predictive accuracy, while the MAE (~4.2 - 4.6s) reflects occasional 20-30s outlier pace variations in transition laps.",
       "status": "ready"
     },
     "degradation_model": {
       "status": "trained",
       "version": "2.0.0",
-      "methodology": "Hierarchical Empirical Bayes + Nonlinear Wear",
-      "stints_fitted": 1723,
-      "fitted_rates_s_per_lap": {
-        "HARD": 0.045,
-        "MEDIUM": 0.075,
-        "SOFT": 0.115
+      "fitting_method": "Empirical Bayes Hierarchical Shrinkage",
+      "total_authentic_stints": 1723,
+      "priors": {
+        "SOFT": {
+          "prior_deg_rate": 0.115,
+          "prior_sigma": 0.035,
+          "cliff_lap": 18.0
+        },
+        "MEDIUM": {
+          "prior_deg_rate": 0.072,
+          "prior_sigma": 0.025,
+          "cliff_lap": 28.0
+        },
+        "HARD": {
+          "prior_deg_rate": 0.042,
+          "prior_sigma": 0.02,
+          "cliff_lap": 40.0
+        },
+        "INTERMEDIATE": {
+          "prior_deg_rate": 0.13,
+          "prior_sigma": 0.045,
+          "cliff_lap": 22.0
+        },
+        "WET": {
+          "prior_deg_rate": 0.18,
+          "prior_sigma": 0.055,
+          "cliff_lap": 25.0
+        }
+      },
+      "empirical_measurements": {
+        "SOFT": {
+          "sample_stints": 280,
+          "measured_mean_slope": 0.0587,
+          "measured_std": 0.1274,
+          "standard_error": 0.0076
+        },
+        "MEDIUM": {
+          "sample_stints": 734,
+          "measured_mean_slope": 0.0252,
+          "measured_std": 0.1071,
+          "standard_error": 0.004
+        },
+        "HARD": {
+          "sample_stints": 687,
+          "measured_mean_slope": 0.0354,
+          "measured_std": 0.0706,
+          "standard_error": 0.0027
+        },
+        "INTERMEDIATE": {
+          "sample_stints": 19,
+          "measured_mean_slope": -0.2389,
+          "measured_std": 0.2882,
+          "standard_error": 0.0661
+        },
+        "WET": {
+          "sample_stints": 3,
+          "measured_mean_slope": -0.1872,
+          "note": "Sparse sample, defaulting to Pirelli technical prior"
+        }
+      },
+      "posterior_parameters": {
+        "SOFT": {
+          "posterior_deg_rate": 0.07,
+          "uncertainty_sigma": 0.0074,
+          "prior_weight_pct": 4.5
+        },
+        "MEDIUM": {
+          "posterior_deg_rate": 0.045,
+          "uncertainty_sigma": 0.0039,
+          "prior_weight_pct": 2.4
+        },
+        "HARD": {
+          "posterior_deg_rate": 0.0355,
+          "uncertainty_sigma": 0.0027,
+          "prior_weight_pct": 1.8
+        },
+        "INTERMEDIATE": {
+          "posterior_deg_rate": 0.08,
+          "uncertainty_sigma": 0.0372,
+          "prior_weight_pct": 68.3
+        },
+        "WET": {
+          "posterior_deg_rate": 0.18,
+          "uncertainty_sigma": 0.055,
+          "prior_weight_pct": 100.0
+        }
+      },
+      "circuit_severity_calibration": {
+        "bahrain": {
+          "stints": 104,
+          "raw_ratio": 2.799,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.6
+        },
+        "jeddah": {
+          "stints": 0,
+          "prior_category": "low",
+          "prior_multiplier": 0.72,
+          "empirical_multiplier": 0.72,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "albert_park": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "suzuka": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "shanghai": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "miami": {
+          "stints": 129,
+          "raw_ratio": 0.195,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 0.5
+        },
+        "imola": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "monaco": {
+          "stints": 112,
+          "raw_ratio": 0.361,
+          "prior_category": "very_low",
+          "prior_multiplier": 0.55,
+          "empirical_multiplier": 0.5
+        },
+        "catalunya": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "villeneuve": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "red_bull_ring": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "silverstone": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "hungaroring": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "spa": {
+          "stints": 177,
+          "raw_ratio": 1.892,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.6
+        },
+        "zandvoort": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "monza": {
+          "stints": 0,
+          "prior_category": "low",
+          "prior_multiplier": 0.72,
+          "empirical_multiplier": 0.72,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "baku": {
+          "stints": 0,
+          "prior_category": "low",
+          "prior_multiplier": 0.72,
+          "empirical_multiplier": 0.72,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "marina_bay": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "americas": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "rodriguez": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "interlagos": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "yas_marina": {
+          "stints": 0,
+          "prior_category": "medium",
+          "prior_multiplier": 1.0,
+          "empirical_multiplier": 1.0,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "las_vegas": {
+          "stints": 0,
+          "prior_category": "low",
+          "prior_multiplier": 0.72,
+          "empirical_multiplier": 0.72,
+          "note": "Calibrated from category prior due to sample size"
+        },
+        "lusail": {
+          "stints": 0,
+          "prior_category": "high",
+          "prior_multiplier": 1.35,
+          "empirical_multiplier": 1.35,
+          "note": "Calibrated from category prior due to sample size"
+        }
+      },
+      "driver_preservation_factors": {
+        "ALB": 0.9,
+        "ALO": 1.085,
+        "ANT": 0.9,
+        "BEA": 0.9,
+        "BOR": 1.12,
+        "BOT": 0.9,
+        "COL": 0.9,
+        "DEV": 0.9,
+        "GAS": 1.12,
+        "HAD": 0.9,
+        "HAM": 1.12,
+        "HUL": 0.984,
+        "LAW": 0.9,
+        "LEC": 1.071,
+        "MAG": 1.12,
+        "NOR": 1.12,
+        "OCO": 0.9,
+        "PER": 1.12,
+        "PIA": 0.9,
+        "RIC": 0.9,
+        "RUS": 0.929,
+        "SAI": 1.066,
+        "SAR": 1.018,
+        "STR": 1.043,
+        "TSU": 1.12,
+        "VER": 1.12,
+        "ZHO": 0.992
       },
       "compounds_modeled": [
         "SOFT",
@@ -67,17 +397,62 @@
       ]
     },
     "pit_loss_model": {
-      "status": "empirically_calibrated",
-      "samples_analyzed": 1858,
+      "version": "2.0.0",
+      "benchmark_stationary_s": 2.8,
+      "mean_stationary_s": 2.8,
       "median_stationary_s": 2.8,
-      "mean_stationary_s": 2.92,
-      "pit_lane_delta_s": 21.5
+      "samples_analyzed": 1858,
+      "pit_lane_delta_s": 20.91,
+      "circuits_indexed": [
+        "bahrain",
+        "jeddah",
+        "albert_park",
+        "suzuka",
+        "shanghai",
+        "miami",
+        "imola",
+        "monaco",
+        "catalunya",
+        "villeneuve",
+        "red_bull_ring",
+        "silverstone",
+        "hungaroring",
+        "spa",
+        "zandvoort",
+        "monza",
+        "baku",
+        "marina_bay",
+        "americas",
+        "rodriguez",
+        "interlagos",
+        "yas_marina",
+        "las_vegas",
+        "lusail"
+      ],
+      "empirical_circuit_pit_loss": {
+        "albert_park": 19.14,
+        "red_bull_ring": 21.59,
+        "baku": 21.02,
+        "bahrain": 24.89,
+        "barcelona_grand_prix": 22.74,
+        "spa": 23.81,
+        "silverstone": 29.09,
+        "villeneuve": 23.98,
+        "shanghai": 22.98,
+        "zandvoort": 18.01,
+        "imola": 30.21,
+        "hungaroring": 21.54,
+        "monza": 24.92,
+        "suzuka": 23.91,
+        "rodriguez": 22.65,
+        "miami": 22.57,
+        "monaco": 24.82,
+        "jeddah": 21.41,
+        "marina_bay": 24.07,
+        "catalunya": 22.29,
+        "americas": 24.01
+      },
+      "status": "calibrated_from_authentic_telemetry"
     }
-  },
-  "target_zoho_catalyst": {
-    "quickml_csv_path": "data/processed/f1_catalyst_training_data.csv",
-    "appsail_parquet_path": "data/processed/all_authentic_races_cleaned.parquet",
-    "target_variable": "lap_time_s",
-    "model_ready": true
   }
 }

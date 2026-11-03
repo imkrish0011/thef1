@@ -107,12 +107,14 @@ def verify_model_artifacts_integrity(
             verified_count += 1
             details[name] = {"status": "VERIFIED_VALID", "sha256": actual_sha}
 
-    all_valid = (len(corrupted) == 0 and len(missing) == 0)
+    required_sections_present = isinstance(manifest.get("models"), dict) and isinstance(manifest.get("features"), dict)
+    all_valid = required_sections_present and (len(corrupted) == 0 and len(missing) == 0)
 
     return {
         "all_valid": all_valid,
         "manifest_found": True,
         "manifest_version": manifest.get("version", "unknown"),
+        "manifest_schema_valid": required_sections_present,
         "verified_count": verified_count,
         "corrupted_artifacts": corrupted,
         "missing_artifacts": missing,

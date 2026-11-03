@@ -25,6 +25,7 @@ REQUIRED_MODEL_ARTIFACTS: List[str] = [
     "model_registry.json",
     "evaluation_summary.json",
     "model_comparison_benchmark.json"
+    ,"lap_time_calibration.json"
 ]
 
 def verify_inference_smoke_test(lap_model: Any) -> bool:
@@ -178,8 +179,18 @@ def get_detailed_readiness() -> Dict[str, Any]:
             pass
 
     lap_meta = summary_data.get("lap_time_prediction", {}) or {}
-    model_version = lap_meta.get("model_version", "2.2.0") if all_ready else "UNAVAILABLE"
-    clean_samples = lap_meta.get("total_clean_samples", 53087) if all_ready else None
+    model_version = "UNAVAILABLE"
+    clean_samples = None
+    try:
+        with open(MODELS_DIR / "lap_time_model_meta.json", "r", encoding="utf-8") as handle:
+            model_meta = json.load(handle)
+        model_version = model_meta.get("version", "UNAVAILABLE") if all_ready else "UNAVAILABLE"
+        clean_samples = sum(
+            int(model_meta.get(key, {}).get("samples", 0))
+            for key in ("train_metrics", "validation_2024_metrics", "held_out_test_2025_metrics", "forward_test_2026_metrics")
+        ) if all_ready else None
+    except (OSError, json.JSONDecodeError):
+        pass
 
     return {
         "status": status_label,
@@ -263,6 +274,7 @@ def get_models_status_payload() -> Dict[str, Any]:
     m_b_stat = readiness["model_readiness"]["model_b_degradation"]["status"]
     m_c_stat = readiness["model_readiness"]["model_c_pit_loss"]["status"]
     m_d_stat = readiness["model_readiness"]["model_d_strategy_engine"]["status"]
+    model_version = readiness.get("model_version", "UNAVAILABLE")
 
     return {
         "all_ready": readiness["all_ready"],
@@ -273,7 +285,7 @@ def get_models_status_payload() -> Dict[str, Any]:
                 "name": "Model A: Green-Flag Lap Time Regressor",
                 "type": "HistGradientBoostingRegressor",
                 "status": m_a_stat,
-                "version": lap_meta.get("model_version", "2.2.0"),
+                "version": model_version,
                 "inference_tested": readiness["model_readiness"]["model_a_lap_time"]["inference_tested"],
                 "metrics": {
                     "mae_s": v24.get("mae_s"),

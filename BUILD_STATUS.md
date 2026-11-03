@@ -1,28 +1,28 @@
 # PITSTRAT.AI — SYSTEM BUILD & VERIFICATION STATUS REPORT
 
-**Status**: ALL PASSING (GREEN)  
-**Date**: November 2026  
+**Status**: DEVELOPMENT READY — HARDENING CHECKS PASS
+**Date**: 2026-11-02
 **Target Environment**: Zoho Catalyst AppSail (Python 3.11 Serverless, 1GB RAM) & Catalyst Web Client Hosting (React 19 + TypeScript + Vite)
 
 ---
 
 ## 1. Automated Test Suite Verification
 
-- **Total Test Cases**: 73
-- **Passed**: 73 (100% Pass Rate)
+- **Total Test Cases**: 78
+- **Passed**: 78 (100% Pass Rate)
 - **Failed**: 0
-- **Duration**: ~100s
-- **Command**: `.venv\Scripts\python -m pytest tests/`
+- **Duration**: 289.26 seconds
+- **Command**: `python -m pytest -q`
 
 ### Test Suite Breakdown:
-1. **`tests/test_api.py`** (24 tests):
+1. **API and model tests**:
    - Health check (`/health`) and Readiness check (`/ready`)
    - 5-stage dependency container and artifact loading
    - REST API contracts for `/api/circuits`, `/api/drivers`, `/api/events`, `/api/data/timeline`, `/api/data/quality`
    - Strategy simulation routes (`/api/strategy/simulate`, `/api/strategy/evaluate-custom`, `/api/strategy/undercut`, `/api/strategy/safety-car`)
    - Lap-time prediction bounds and prediction intervals ($P_{10}, P_{50}, P_{90}$)
    - Degradation curve generation across all 5 compounds
-2. **`tests/test_scientific_validation.py`** (49 tests):
+2. **Scientific and hardening tests**:
    - Monotonic tyre degradation wear laws
    - Fuel-burn weight reduction pace acceleration ($\sim -0.033\text{s/lap}$)
    - FIA Sporting Regulation Article 30.5(m) compliance (mandatory 2 dry compounds)
@@ -37,8 +37,8 @@
 ## 2. Production Frontend Client Build
 
 - **Status**: SUCCESS (0 errors, 0 warnings)
-- **Build Tool**: Vite v8.3.5 / TypeScript 5.8
-- **Build Duration**: 1.67 seconds
+- **Build Tool**: Vite v8.3.5 / TypeScript 7.0.2
+- **Build Duration**: 3.75 seconds
 - **Output Directory**: `client/dist/`
 - **Command**: `npm --prefix client run build`
 
@@ -55,19 +55,23 @@
 ## 3. Data Integrity & Provenance Audit Summary
 
 - **Audit Document**: [`AUDIT_MOCK_DATA_AND_INTEGRITY.md`](file:///c:/Users/kumar/OneDrive/Desktop/F1_Engine/AUDIT_MOCK_DATA_AND_INTEGRITY.md)
-- **Zero Fabricated Telemetry**: 100% of hardcoded win probabilities, synthetic fallback race results, static speed-trap values, and simulated historical laps were audited and either removed or replaced with authentic Parquet queries.
+- **Integrity status**: Backend data-quality verification returns `HEALTHY` only after manifest, exclusion audit, dataset counts, checksums, and model compatibility checks pass. Historical event/lap endpoints return `UNAVAILABLE` rather than synthetic records.
 - **Authoritative Dataset Metrics**:
   - Total Clean Green-Flag Laps: **53,087**
   - Total Authentic Pit Stops: **1,858**
   - Total Authentic Stints: **1,723**
 - **Model Partition Evaluation Metrics (Authoritative)**:
   - 2021–2023 Train: MAE 1.0823s · MedAE 0.4225s · $R^2 = 0.9585$ ($n=13,412$)
-  - 2024 Validation: MAE 4.4823s · MedAE 1.1374s · $R^2 = 0.3455$ ($n=10,286$)
-  - 2025 Held-Out Test: MAE 5.4716s · MedAE 2.0807s · $R^2 = 0.5475$ ($n=19,951$)
-  - 2026 Forward Test: MAE 5.2504s · MedAE 1.7237s · $R^2 = 0.5628$ ($n=9,438$)
+   - Current v2.3.0 / 2024 Validation: MAE 4.4493s · MedAE 1.0935s · $R^2 = 0.3345$ ($n=10,286$)
+   - Current v2.3.0 / 2025 Held-Out Test: MAE 5.5181s · MedAE 1.7416s · $R^2 = 0.5371$ ($n=19,951$)
+   - Current v2.3.0 / 2026 Forward Test: MAE 4.8840s · MedAE 1.5597s · $R^2 = 0.6097$ ($n=9,438$)
+- **Prediction intervals**: `data/models/lap_time_calibration.json` contains empirical residual P10/P50/P90 quantiles. Assessment coverage is recorded on the 2025 partition; the artifact explicitly notes that a dedicated calibration partition was not available.
 - **Data Provenance Taxonomy Enforced**:
   - `AUTHENTIC_HISTORICAL_DATA`
-  - `LIVE_BACKEND_MODEL`
+   - `LIVE_ML_MODEL`
+   - `EMPIRICAL_MODEL`
+   - `HEURISTIC_SIMULATION`
+   - `MIXED`
   - `PHYSICAL_PRIOR`
   - `HEURISTIC_ESTIMATE`
   - `LOCAL_PHYSICS_FALLBACK`
@@ -80,5 +84,13 @@
 
 - **Packaging Sync Script**: `scripts/sync_appsail_package.py`
 - **Artifact Parity**: SHA-256 verification confirms identical artifacts in `ml/` and `services/model-api/ml/`
+- **Calibration artifact**: SHA-256 verified and packaged with AppSail model artifacts
 - **Memory Footprint**: < 220MB RSS during peak inference (well within the 1024MB / 1GB AppSail limit)
 - **Cold Boot Time**: < 1.2s container initialization
+
+## 5. Final Hardening Limitations
+
+- The current v2.3.0 deployed HistGradientBoosting artifact is not automatically replaced by the fresh benchmark winner. The current-feature benchmark selected `GradientBoosting` on 2024 validation MedAE (1.0312s vs 1.0935s), so champion selection requires an explicit review before changing production artifacts.
+- Residual interval assessment on the 2025 held-out partition currently covers **68.904%** inside the nominal 80% P10–P90 interval. The result is exposed honestly; it is not described as an 80%-coverage interval.
+- A dedicated calibration partition was not available in the existing train/validation/test protocol; the artifact records that 2024 was also used for champion selection.
+- Live Zoho Catalyst deployment was not independently contacted from this workspace. Local AppSail packaging and parity were verified only.

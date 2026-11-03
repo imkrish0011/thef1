@@ -79,7 +79,7 @@ export const TelemetryTerminal: React.FC = () => {
           <div className="w-3 h-3 rounded-full bg-emerald-400/80" />
           <span className="text-[11px] text-[#858B95] ml-2 font-bold flex items-center space-x-1.5">
             <Terminal className="w-3.5 h-3.5 text-[#E10600]" />
-            <span>pitstrat-cli // interactive telemetry sandbox</span>
+           <span>pitstrat-cli // illustrative output sandbox</span>
           </span>
         </div>
 
@@ -170,7 +170,7 @@ export const TelemetryTerminal: React.FC = () => {
 
         <div className="pt-2 flex items-center space-x-2 text-[#5E646E] text-[10px]">
           <span className="w-2 h-3.5 bg-red-500 animate-pulse inline-block" />
-          <span>telemetry channel open • ready for input</span>
+           <span>illustrative output • commands are not executed by this display</span>
         </div>
       </div>
     </div>

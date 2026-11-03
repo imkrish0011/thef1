@@ -2,6 +2,7 @@
 from typing import Any, List, Dict, Optional
 from fastapi import APIRouter, HTTPException
 from ml.src.f1_strategy.config import CIRCUIT_DATABASE
+from ml.src.f1_strategy.provenance import aggregate_provenance, component_statuses, HEURISTIC_SIMULATION, EMPIRICAL_MODEL, LIVE_ML_MODEL
 from app.container import container
 from app.schemas.strategy import (
     SimulateRequest,
@@ -73,13 +74,12 @@ def simulate_strategy(req: SimulateRequest):
         m_version = getattr(simulator.lap_time_model, "metadata", {}).get("version", "2.2.0")
         fb_reason = getattr(simulator.lap_time_model, "load_error", None) if not is_ml else None
 
-        components_provenance = {
-            "lap_time_model": champ_name,
-            "degradation_model": "EmpiricalBayesHierarchicalShrinkage",
-            "pit_loss_model": "TransitStationaryEmpiricalDistribution",
-            "safety_car_model": "HeuristicRacePhasePrior",
-            "strategy_optimizer": "CoarseToFineLatticeSearch"
-        }
+        components_provenance = top_strat.get("components_provenance") or component_statuses(
+            lap_ml=is_ml,
+            degradation_empirical=bool(getattr(simulator.deg_model, "is_fitted", False)),
+            pit_empirical=bool(getattr(simulator.pit_model, "metadata", {})),
+        )
+        strategy_provenance = top_strat.get("provenance") or aggregate_provenance(components_provenance)
 
         # Enrich component provenance across each candidate alternative
         for s in ranked_strategies:
@@ -88,8 +88,9 @@ def simulate_strategy(req: SimulateRequest):
             s["model_provenance"] = champ_name if is_ml else "PhysicsFallbackSimulation"
             s["model_version"] = m_version
             s["fallback_reason"] = fb_reason
-            s["prediction_source"] = "LIVE_APPSAIL_ML" if is_ml else "PHYSICS_FALLBACK"
-            s["components_provenance"] = components_provenance
+            s["prediction_source"] = strategy_provenance
+            s["components_provenance"] = s.get("components_provenance") or components_provenance
+            s["provenance"] = s.get("provenance") or strategy_provenance
 
         # Determine weather provenance
         is_neutral = (req.weather.upper() in ("DRY", "CLEAR") and abs(req.track_temp - 33.0) < 0.1)
@@ -124,11 +125,11 @@ def simulate_strategy(req: SimulateRequest):
             sc_type=sc_type,
             is_ml_prediction=is_ml,
             is_offline_fallback=not is_ml,
-            model_provenance=f"HybridSimulation ({champ_name} + Bayesian Degradation + Empirical Pit Loss)",
+            model_provenance=f"HybridSimulation ({champ_name} + empirical/heuristic components)",
             model_version=m_version,
             fallback_reason=fb_reason,
-            prediction_source="LIVE_APPSAIL_ML" if is_ml else "PHYSICS_FALLBACK",
-            provenance="LIVE_APPSAIL_ML" if is_ml else "PHYSICS_FALLBACK",
+            prediction_source=strategy_provenance,
+            provenance=strategy_provenance,
             components_provenance=components_provenance,
             weather_source=w_source,
             is_weather_imputed=w_imputed,
@@ -156,7 +157,7 @@ def simulate_undercut_endpoint(req: UndercutRequest):
         res["is_ml_prediction"] = False
         res["is_offline_fallback"] = False
         res["model_provenance"] = "EmpiricalOutlapDifferential"
-        res["model_version"] = "2.2.0"
+        res["model_version"] = getattr(simulator.lap_time_model, "metadata", {}).get("version", "UNAVAILABLE")
         res["fallback_reason"] = None
         res["prediction_source"] = "EMPIRICAL_PACE_DIFFERENTIAL"
         return UndercutResponse(**res)
@@ -226,6 +227,7 @@ def evaluate_custom_strategy(req: CustomStrategyRequest):
         traffic_penalty=req.traffic_penalty
     )
 
+    components = metadata.get("components_provenance", {})
     return {
         "circuit_id": req.circuit_id,
         "driver": req.driver,
@@ -247,5 +249,9 @@ def evaluate_custom_strategy(req: CustomStrategyRequest):
             for i, st in enumerate(stints)
         ],
         "is_ml_prediction": metadata.get("is_ml_prediction", True),
-        "provenance": "LIVE_BACKEND_MODEL"
+        "provenance": metadata.get("provenance", aggregate_provenance(components)),
+        "data_provenance": metadata.get("provenance", aggregate_provenance(components)),
+        "components_provenance": components,
+        "lap_records": lap_records,
+        "calculation_status": "COMPLETED"
     }

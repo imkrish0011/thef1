@@ -25,6 +25,41 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("TrainAuthoritative")
 
 
+def write_authoritative_training_summary(
+    lap_meta: dict,
+    deg_meta: dict,
+    pit_meta: dict,
+    dataset_path: Path,
+) -> Path:
+    """Generate the compatibility summary from the authoritative artifacts."""
+    summary = {
+        "status": "ready",
+        "generated_by": "scripts/train_models.py",
+        "dataset_file": str(dataset_path.relative_to(ROOT_DIR)),
+        "dataset_records": None,
+        "chronological_partitions": {
+            "train_2021_2023": lap_meta.get("train_metrics", {}).get("samples"),
+            "validation_2024": lap_meta.get("validation_2024_metrics", {}).get("samples"),
+            "held_out_test_2025": lap_meta.get("held_out_test_2025_metrics", {}).get("samples"),
+            "forward_test_2026": lap_meta.get("forward_test_2026_metrics", {}).get("samples"),
+        },
+        "models": {
+            "lap_time_model": lap_meta,
+            "degradation_model": deg_meta,
+            "pit_loss_model": pit_meta,
+        },
+    }
+    try:
+        import pandas as pd
+        summary["dataset_records"] = int(len(pd.read_parquet(dataset_path, columns=["season"])))
+    except Exception:
+        summary["dataset_records"] = None
+    output = MODELS_DIR / "training_summary.json"
+    with output.open("w", encoding="utf-8") as handle:
+        json.dump(summary, handle, indent=2)
+    return output
+
+
 def run_training():
     logger.info("================================================================================")
     logger.info("   F1 STRATEGY AI — AUTHORITATIVE MODEL TRAINING PIPELINE                       ")
@@ -89,6 +124,9 @@ def run_training():
 
     with open(registry_file, "w", encoding="utf-8") as f:
         json.dump(registry_data, f, indent=2)
+
+    summary_path = write_authoritative_training_summary(train_meta, deg_meta, pit_meta, authentic_file)
+    logger.info(f"Generated authoritative training summary: {summary_path}")
 
     logger.info("=== Authoritative Training & Registration Complete ===")
     return train_meta

@@ -83,21 +83,21 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
           <div className="flex justify-between items-start pointer-events-auto">
             <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px]">
               <div className="flex items-center justify-between text-[10px] font-mono text-[#858B95]">
-                <span>SPEED TRAP (REF)</span>
+                 <span>SPEED TRAP (ILLUSTRATIVE DEMO)</span>
                 <Gauge className="w-3 h-3 text-[#E10600]" />
               </div>
               <div className="text-2xl font-display font-black text-white italic">
                 344.8 <span className="text-xs font-mono font-normal text-[#858B95]">KM/H</span>
               </div>
               <div className="text-[9px] font-mono text-emerald-400">
-                PROVENANCE: PHYSICAL PRIOR
+                 PROVENANCE: ILLUSTRATIVE_DEMO · NOT MEASURED HERE
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 shadow-lg max-w-[210px] text-right">
               <div className="flex items-center justify-between text-[10px] font-mono text-[#858B95]">
                 <Activity className="w-3 h-3 text-amber-400" />
-                <span>RACE DELTA (REF)</span>
+                 <span>RACE DELTA (ILLUSTRATIVE DEMO)</span>
               </div>
               <div className="text-2xl font-display font-black text-amber-400 italic">
                 +14.8s
@@ -113,7 +113,7 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
             <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1.5 shadow-lg">
               <div className="flex items-center space-x-2 text-[10px] font-mono text-[#858B95]">
                 <Flame className="w-3 h-3 text-red-500" />
-                <span>TYRE BULK ENVELOPE (PIRELLI C3 PRIOR SPEC)</span>
+                 <span>TYRE BULK ENVELOPE (ILLUSTRATIVE DEMO)</span>
               </div>
               <div className="grid grid-cols-4 gap-3 text-center font-mono text-[11px]">
                 <div className="bg-[#141720] px-2 py-1 rounded border border-[#222630]">
@@ -137,13 +137,13 @@ export const RedCarHeroDisplay: React.FC<RedCarHeroDisplayProps> = ({
 
             <div className="p-3 rounded-xl bg-[#090B0E]/90 backdrop-blur-md border border-[#222630] space-y-1 text-right shadow-lg">
               <span className="text-[10px] font-mono text-[#858B95] block">
-                EMPIRICAL DEGRADATION INDEX (C3 PRIOR)
+                 DEGRADATION INDEX (ILLUSTRATIVE DEMO)
               </span>
               <span className="text-lg font-mono font-bold text-white">
                 0.075 <span className="text-xs text-[#858B95]">s / lap</span>
               </span>
               <span className="text-[9px] font-mono text-emerald-400 block">
-                PROVENANCE: PHYSICAL PRIOR
+                 PROVENANCE: ILLUSTRATIVE_DEMO · NOT MEASURED HERE
               </span>
             </div>
           </div>

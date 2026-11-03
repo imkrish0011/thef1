@@ -23,12 +23,24 @@
       "size_bytes": 1220
     },
     "model_registry.json": {
-      "sha256": "5c7bc4bd42aa5a21f067974c626cb8f1d3600f44204e7b372dc997ca4f38ee53",
-      "size_bytes": 6248
+      "sha256": "fd939710b177fd8fd340de1d4ec8f2e7087c5a281dff3ffe66412595f04e1d41",
+      "size_bytes": 6389
     },
     "evaluation_summary.json": {
       "sha256": "067f845ffc638af3dfe33160160b5f4d71eda6e06cd10ff74c354bd7b3edb93c",
       "size_bytes": 108172
+    },
+    "lap_time_calibration.json": {
+      "sha256": "8da7051364d6e29019e7de56fd73800225ae1a7b76670ad3086704b4e79a9e4b",
+      "size_bytes": 5743
+    },
+    "model_comparison_benchmark.json": {
+      "sha256": "e7676e0e701c3427452854b9cc5bfc49d99ed20e1d2958b2a19f4a11555484c3",
+      "size_bytes": 21878
+    },
+    "training_summary.json": {
+      "sha256": "bfaa6c63ca810e54dc4d374497ac8495bc18db7218acabc1e885b06dd654ee35",
+      "size_bytes": 13734
     }
   },
   "features": {

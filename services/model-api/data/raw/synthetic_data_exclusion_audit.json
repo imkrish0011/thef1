@@ -1,0 +1,709 @@
+{
+  "audit_timestamp": "2026-10-30T10:42:56.249134",
+  "synthetic_sessions_segregated": 100,
+  "total_synthetic_laps_excluded": 111346,
+  "remaining_authentic_laps": 4026,
+  "quarantine_location": "C:\\Users\\kumar\\OneDrive\\Desktop\\F1_Engine\\data\\raw\\legacy_synthetic",
+  "sessions": [
+    {
+      "session": "2021_R01",
+      "record_count": 1026,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R02",
+      "record_count": 1124,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R03",
+      "record_count": 1244,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R04",
+      "record_count": 1246,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R05",
+      "record_count": 1418,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R06",
+      "record_count": 941,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R07",
+      "record_count": 1051,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R08",
+      "record_count": 1296,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R09",
+      "record_count": 1336,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R10",
+      "record_count": 969,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R11",
+      "record_count": 981,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R12",
+      "record_count": 20,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R13",
+      "record_count": 1361,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R14",
+      "record_count": 889,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R15",
+      "record_count": 1025,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R16",
+      "record_count": 1147,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R17",
+      "record_count": 1044,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R18",
+      "record_count": 1259,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R19",
+      "record_count": 1360,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R20",
+      "record_count": 1112,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R21",
+      "record_count": 841,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2021_R22",
+      "record_count": 998,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R01",
+      "record_count": 1123,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R02",
+      "record_count": 816,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R03",
+      "record_count": 1042,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R04",
+      "record_count": 1131,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R05",
+      "record_count": 1055,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R06",
+      "record_count": 1230,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R07",
+      "record_count": 1176,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R08",
+      "record_count": 889,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R09",
+      "record_count": 1262,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R10",
+      "record_count": 811,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R11",
+      "record_count": 1323,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2022_R12",
+      "record_count": 953,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R03",
+      "record_count": 995,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R04",
+      "record_count": 961,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R05",
+      "record_count": 1138,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R06",
+      "record_count": 1513,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R07",
+      "record_count": 1312,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R08",
+      "record_count": 1315,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R09",
+      "record_count": 1353,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R10",
+      "record_count": 970,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R11",
+      "record_count": 1252,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2023_R12",
+      "record_count": 815,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R03",
+      "record_count": 995,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R04",
+      "record_count": 905,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R05",
+      "record_count": 1030,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R06",
+      "record_count": 1110,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R07",
+      "record_count": 1238,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R08",
+      "record_count": 1233,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R09",
+      "record_count": 1267,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R10",
+      "record_count": 1310,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R11",
+      "record_count": 1405,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R12",
+      "record_count": 960,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R13",
+      "record_count": 1355,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R15",
+      "record_count": 1426,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R17",
+      "record_count": 971,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R19",
+      "record_count": 1058,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R21",
+      "record_count": 1103,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R22",
+      "record_count": 938,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2024_R23",
+      "record_count": 939,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R01",
+      "record_count": 921,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R02",
+      "record_count": 897,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R03",
+      "record_count": 1059,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R04",
+      "record_count": 1071,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R05",
+      "record_count": 897,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R06",
+      "record_count": 1002,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R07",
+      "record_count": 1205,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R08",
+      "record_count": 1423,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R09",
+      "record_count": 1202,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R10",
+      "record_count": 1346,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R11",
+      "record_count": 1124,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R12",
+      "record_count": 822,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R13",
+      "record_count": 879,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R14",
+      "record_count": 1368,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R15",
+      "record_count": 1362,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R16",
+      "record_count": 974,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R17",
+      "record_count": 967,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R18",
+      "record_count": 1229,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R19",
+      "record_count": 1066,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R20",
+      "record_count": 1262,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R21",
+      "record_count": 1249,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R22",
+      "record_count": 885,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R23",
+      "record_count": 1066,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2025_R24",
+      "record_count": 1156,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R01",
+      "record_count": 1003,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R02",
+      "record_count": 919,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R03",
+      "record_count": 1106,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R04",
+      "record_count": 1038,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R05",
+      "record_count": 1206,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R06",
+      "record_count": 1445,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R07",
+      "record_count": 1234,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R08",
+      "record_count": 1338,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R09",
+      "record_count": 1110,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R10",
+      "record_count": 871,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R11",
+      "record_count": 1429,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R12",
+      "record_count": 1366,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R14",
+      "record_count": 1105,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R16",
+      "record_count": 1142,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    },
+    {
+      "session": "2026_R17",
+      "record_count": 1236,
+      "is_synthetic": true,
+      "reason": "Legacy fallback linear generation formula: 92.0 + compound + (tyre_life * 0.075) - (0.035 * lap_i)",
+      "action": "moved_to_legacy_synthetic"
+    }
+  ]
+}

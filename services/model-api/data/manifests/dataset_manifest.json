@@ -110,7 +110,7 @@
   ],
   "feature_schema": {
     "version": "3.1.0",
-    "feature_count": 26,
+    "feature_count": 25,
     "target_variable": "lap_time_s",
     "features": [
       {

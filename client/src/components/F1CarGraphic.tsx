@@ -13,10 +13,10 @@ interface F1CarGraphicProps {
 export const F1CarGraphic: React.FC<F1CarGraphicProps> = ({
   className = 'w-full h-auto',
   accentColor = '#E10600',
-  flDownforce = '38.4% FL (REF)',
-  tyreTemp = '104°C (REF)',
-  drsState = 'DRS: ARMED',
-  ersDeploy = 'ERS: 92%',
+  flDownforce = '38.4% FL (DEMO)',
+  tyreTemp = '104°C (DEMO)',
+  drsState = 'DRS: DEMO',
+  ersDeploy = 'ERS: DEMO',
   showOverlayNodes = true
 }) => {
   return (

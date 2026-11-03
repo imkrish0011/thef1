@@ -1,0 +1,203 @@
+{
+  "calibration_version": "1.0.0",
+  "model_version": "2.3.0",
+  "model_artifact": "lap_time_model.joblib",
+  "interval": "P10/P50/P90 empirical residual quantiles",
+  "target_coverage_pct": 80.0,
+  "minimum_group_samples": 100,
+  "calibration_partition": "validation_2024",
+  "assessment_partition": "held_out_test_2025",
+  "selection_dependency": "2024 was also the declared champion-selection partition; a dedicated calibration partition was not available in the existing training protocol.",
+  "global_quantiles": {
+    "q10_residual_s": -8.196893,
+    "q50_residual_s": 0.071189,
+    "q90_residual_s": 4.936412,
+    "sample_count": 10286
+  },
+  "by_compound": {
+    "HARD": {
+      "q10_residual_s": -7.839222,
+      "q50_residual_s": 0.165603,
+      "q90_residual_s": 4.250269,
+      "sample_count": 5496
+    },
+    "INTERMEDIATE": {
+      "q10_residual_s": -8.119827,
+      "q50_residual_s": 1.712897,
+      "q90_residual_s": 13.126426,
+      "sample_count": 757
+    },
+    "MEDIUM": {
+      "q10_residual_s": -11.328079,
+      "q50_residual_s": -0.071922,
+      "q90_residual_s": 3.451583,
+      "sample_count": 2991
+    },
+    "SOFT": {
+      "q10_residual_s": -4.00876,
+      "q50_residual_s": -0.117155,
+      "q90_residual_s": 3.604175,
+      "sample_count": 1027
+    }
+  },
+  "by_circuit": {
+    "Australian Grand Prix": {
+      "q10_residual_s": -0.363202,
+      "q50_residual_s": 0.985331,
+      "q90_residual_s": 6.911295,
+      "sample_count": 908
+    },
+    "Bahrain Grand Prix": {
+      "q10_residual_s": -0.591138,
+      "q50_residual_s": 0.907912,
+      "q90_residual_s": 6.190841,
+      "sample_count": 1028
+    },
+    "Canadian Grand Prix": {
+      "q10_residual_s": -13.573426,
+      "q50_residual_s": 0.885564,
+      "q90_residual_s": 10.660378,
+      "sample_count": 1171
+    },
+    "Chinese Grand Prix": {
+      "q10_residual_s": -35.845169,
+      "q50_residual_s": -10.546726,
+      "q90_residual_s": -3.466221,
+      "sample_count": 934
+    },
+    "Emilia Romagna Grand Prix": {
+      "q10_residual_s": -1.124656,
+      "q50_residual_s": -0.046651,
+      "q90_residual_s": 3.416099,
+      "sample_count": 1167
+    },
+    "Japanese Grand Prix": {
+      "q10_residual_s": -7.760832,
+      "q50_residual_s": -5.731072,
+      "q90_residual_s": 2.138764,
+      "sample_count": 798
+    },
+    "Miami Grand Prix": {
+      "q10_residual_s": -2.037968,
+      "q50_residual_s": -0.126926,
+      "q90_residual_s": 0.767806,
+      "sample_count": 1040
+    },
+    "Monaco Grand Prix": {
+      "q10_residual_s": -0.85128,
+      "q50_residual_s": 0.511135,
+      "q90_residual_s": 6.97688,
+      "sample_count": 1187
+    },
+    "Saudi Arabian Grand Prix": {
+      "q10_residual_s": -0.542611,
+      "q50_residual_s": 0.462312,
+      "q90_residual_s": 6.950386,
+      "sample_count": 843
+    },
+    "Spanish Grand Prix": {
+      "q10_residual_s": -1.01409,
+      "q50_residual_s": -0.096098,
+      "q90_residual_s": 0.539655,
+      "sample_count": 1210
+    }
+  },
+  "assessment": {
+    "overall": {
+      "sample_count": 19951,
+      "coverage_pct": 68.904,
+      "mean_interval_width_s": 13.1333
+    },
+    "by_compound": {
+      "HARD": {
+        "sample_count": 8539,
+        "coverage_pct": 69.985,
+        "mean_interval_width_s": 12.0895
+      },
+      "INTERMEDIATE": {
+        "sample_count": 1115,
+        "coverage_pct": 51.928,
+        "mean_interval_width_s": 21.2463
+      },
+      "MEDIUM": {
+        "sample_count": 7602,
+        "coverage_pct": 70.666,
+        "mean_interval_width_s": 14.7797
+      },
+      "SOFT": {
+        "sample_count": 2695,
+        "coverage_pct": 61.892,
+        "mean_interval_width_s": 7.6129
+      }
+    },
+    "by_circuit": {
+      "Australian Grand Prix": {
+        "sample_count": 774,
+        "coverage_pct": 59.69,
+        "mean_interval_width_s": 7.2745
+      },
+      "Bahrain Grand Prix": {
+        "sample_count": 972,
+        "coverage_pct": 69.65,
+        "mean_interval_width_s": 6.782
+      },
+      "Canadian Grand Prix": {
+        "sample_count": 1198,
+        "coverage_pct": 89.482,
+        "mean_interval_width_s": 24.2338
+      },
+      "Chinese Grand Prix": {
+        "sample_count": 839,
+        "coverage_pct": 18.355,
+        "mean_interval_width_s": 32.3789
+      },
+      "Emilia Romagna Grand Prix": {
+        "sample_count": 1112,
+        "coverage_pct": 55.306,
+        "mean_interval_width_s": 4.5408
+      },
+      "Japanese Grand Prix": {
+        "sample_count": 997,
+        "coverage_pct": 42.528,
+        "mean_interval_width_s": 9.8996
+      },
+      "Miami Grand Prix": {
+        "sample_count": 511,
+        "coverage_pct": 63.601,
+        "mean_interval_width_s": 2.8058
+      },
+      "Monaco Grand Prix": {
+        "sample_count": 1327,
+        "coverage_pct": 44.913,
+        "mean_interval_width_s": 7.8282
+      },
+      "Saudi Arabian Grand Prix": {
+        "sample_count": 843,
+        "coverage_pct": 49.941,
+        "mean_interval_width_s": 7.493
+      },
+      "Spanish Grand Prix": {
+        "sample_count": 1075,
+        "coverage_pct": 58.698,
+        "mean_interval_width_s": 1.5537
+      }
+    },
+    "by_absolute_error_range": {
+      "0_to_1s": {
+        "sample_count": 7505,
+        "coverage_pct": 100.0,
+        "mean_interval_width_s": 13.1333
+      },
+      "1_to_3s": {
+        "sample_count": 4163,
+        "coverage_pct": 100.0,
+        "mean_interval_width_s": 13.1333
+      },
+      "over_3s": {
+        "sample_count": 8283,
+        "coverage_pct": 25.1,
+        "mean_interval_width_s": 13.1333
+      }
+    }
+  }
+}

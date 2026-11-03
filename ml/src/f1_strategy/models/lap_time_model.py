@@ -23,6 +23,7 @@ from ml.src.f1_strategy.features.builder import (
     CANONICAL_DRIVER_TEAMS
 )
 from ml.src.f1_strategy.models.registry import default_registry
+from ml.src.f1_strategy.models.calibration import load_calibration
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,8 @@ class LapTimeModel:
         self.feature_builder = FeatureBuilder(features_dir=self.model_dir.parent / "features")
         self.model: Optional[HistGradientBoostingRegressor] = None
         self.metadata: Dict[str, Any] = {}
+        self.calibration_path = self.model_dir / "lap_time_calibration.json"
+        self.calibration: Optional[Dict[str, Any]] = None
         self.load_error: Optional[str] = None
         self.load_if_exists()
 
@@ -55,6 +58,14 @@ class LapTimeModel:
             self.model = joblib.load(self.model_path)
             with open(self.metadata_path, "r", encoding="utf-8") as f:
                 self.metadata = json.load(f)
+            expected_features = self.metadata.get("features", [])
+            actual_features = int(getattr(self.model, "n_features_in_", len(expected_features)))
+            if actual_features != len(expected_features) or expected_features != FEATURE_COLUMNS:
+                raise ValueError(
+                    f"Model metadata feature schema mismatch: artifact={actual_features}, "
+                    f"metadata={len(expected_features)}, runtime={len(FEATURE_COLUMNS)}"
+                )
+            self.calibration = load_calibration(self.calibration_path)
             self.load_error = None
             return True
         except Exception as e:

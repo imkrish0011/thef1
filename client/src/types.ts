@@ -2,12 +2,25 @@
 
 export type DataProvenance =
   | 'AUTHENTIC_HISTORICAL_DATA'
+  | 'LIVE_ML_MODEL'
   | 'LIVE_BACKEND_MODEL'
+  | 'EMPIRICAL_MODEL'
+  | 'HEURISTIC_SIMULATION'
+  | 'MIXED'
   | 'PHYSICAL_PRIOR'
   | 'HEURISTIC_ESTIMATE'
   | 'LOCAL_PHYSICS_FALLBACK'
   | 'ILLUSTRATIVE_DEMO'
   | 'UNAVAILABLE';
+
+export type CalculationProvenance =
+  | 'LIVE_ML_MODEL'
+  | 'EMPIRICAL_MODEL'
+  | 'HEURISTIC_SIMULATION'
+  | 'ILLUSTRATIVE_DEMO'
+  | 'MIXED'
+  | 'UNAVAILABLE'
+  | string;
 
 export interface Circuit {
   id: string;
@@ -75,6 +88,8 @@ export interface StrategyAlternative {
   search_runtime_ms?: number;
   data_provenance?: DataProvenance;
   uncertainty_delta_s?: number;
+  provenance?: CalculationProvenance;
+  lap_records?: Array<Record<string, any>>;
 }
 
 export interface SimulateResponse {
@@ -114,6 +129,8 @@ export interface SimulateResponse {
   weather_source?: string;
   is_weather_imputed?: boolean;
   weather_confidence?: number;
+  calibration_status?: string;
+  calibration_sample_count?: number;
 }
 
 export interface DegradationPoint {
@@ -142,10 +159,11 @@ export interface IngestionStatus {
   failed_events: number;
   sources: Record<string, { status: string; events_count?: number }>;
   last_updated?: string;
+  connectivity?: Record<string, { status: string; last_successful_connection?: string; last_failed_connection?: string; error?: string }>;
 }
 
 export interface DataQuality {
-  status: 'VERIFIED' | 'UNAVAILABLE' | 'INVALID' | string;
+  status: 'HEALTHY' | 'DEGRADED' | 'UNAVAILABLE' | string;
   manifest_verified: boolean;
   manifest_version?: string;
   sample_counts?: {
@@ -163,6 +181,13 @@ export interface DataQuality {
   }>;
   provenance?: string;
   detail?: string;
+  audit_status?: string;
+  excluded_record_counts?: Record<string, number | null | undefined>;
+  actual_counts?: Record<string, unknown>;
+  checksum_verification?: Record<string, unknown>;
+  model_compatibility?: { compatible: boolean; reasons?: string[] };
+  failure_reasons?: string[];
+  verification_timestamp?: string;
 }
 
 export interface LapTiming {
@@ -219,4 +244,7 @@ export interface CustomStrategyResponse {
   is_ml_prediction: boolean;
   provenance: string;
   data_provenance?: DataProvenance;
+  components_provenance?: Record<string, CalculationProvenance>;
+  lap_records?: Array<Record<string, any>>;
+  calculation_status?: string;
 }

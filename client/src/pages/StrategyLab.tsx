@@ -220,9 +220,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       sc_duration_laps: isScTactical ? 4 : undefined,
       sc_type: 'FULL_SC'
     }).then(res => {
-      if (!cancelled && res && Array.isArray(res.strategies) && res.strategies.length > 0) {
-        setBackendSim(res);
-      }
+      if (!cancelled) setBackendSim(res);
     }).catch(() => {
       // Retains offline fallback gracefully
     }).finally(() => {
@@ -275,6 +273,21 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
 
   // LIVE COMPUTED PREDICTIONS (Instantly updates on any slider or selector move)
   const simulationResult = useMemo(() => {
+    if (!backendSim || !Array.isArray(backendSim.strategies) || backendSim.strategies.length === 0) {
+      return {
+        allStrats: [],
+        champion: null,
+        totalLaps: currentCircuit.total_laps,
+        effectivePitLoss: null,
+        carDelta: null,
+        adjustedBasePace: null,
+        provenance: 'UNAVAILABLE',
+        is_ml_powered: false,
+        is_offline_fallback: true,
+        fallback_reason: 'Backend simulation unavailable; no replacement strategy was generated.',
+        components_provenance: {}
+      };
+    }
     const totalLaps = currentCircuit.total_laps;
     const basePace = currentCircuit.base_laptime;
     const greenPitLoss = currentCircuit.pit_loss_green + pitStopLossModifier;
@@ -426,7 +439,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
         stops: bs.stops,
         rank: bs.rank,
         is_recommended: bs.is_recommended,
-        uncertainty_delta_s: bs.uncertainty_delta_s || (1.4 + idx * 0.4),
+        uncertainty_delta_s: bs.uncertainty_delta_s,
         total_time_s: bs.total_time_s,
         formatted_time: bs.formatted_total_time,
         delta_to_best_s: bs.time_delta_to_leader_s ?? Math.max(0, bs.total_time_s - leaderTime),
@@ -438,7 +451,8 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
           laps: st.laps,
           start_lap: st.start_lap,
           end_lap: st.end_lap,
-          expected_deg: st.expected_deg || 0.05
+          expected_deg: st.expected_deg,
+          lap_records: bs.lap_records
         })),
         tactical_summary: bs.explanation || `Real-time ML strategy optimized under FIA Art. 30.5(m) sporting regulations.`,
         is_ml_powered: bs.is_ml_powered ?? true,
@@ -473,10 +487,10 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
       effectivePitLoss,
       carDelta,
       adjustedBasePace,
-      provenance: 'Local Physics Fallback',
+      provenance: 'UNAVAILABLE',
       is_ml_powered: false,
       is_offline_fallback: true,
-      fallback_reason: 'Awaiting backend response; running local calibrated physics',
+      fallback_reason: 'Backend simulation unavailable; no replacement strategy was generated',
       candidates_evaluated: allStrats.length,
       search_method: 'local_heuristic',
       search_resolution_laps: 1.0,
@@ -492,6 +506,16 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
   }, [currentCircuit, selectedDriverCode, startCompound, trackTemp, scProb, trafficDensity, pitStopLossModifier, backendSim]);
 
   const activeStrat = simulationResult.allStrats[selectedStrategyIdx] || simulationResult.champion;
+
+  if (!activeStrat) {
+    return (
+      <div className="p-8 rounded-3xl bg-[#111318] border border-amber-500/40 space-y-3">
+        <h1 className="text-xl font-display font-black text-white uppercase italic">Strategy simulation unavailable</h1>
+        <p className="text-sm text-[#858B95]">The backend did not return a completed simulation. No synthetic strategy, time, chart, or confidence value is shown.</p>
+        <span className="inline-flex px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono">PROVENANCE: UNAVAILABLE</span>
+      </div>
+    );
+  }
 
   // Preset Scenario Handlers (Immediate 1-Click Changes across Circuits, Drivers, and Environmental Conditions)
   const applyPreset = (presetKey: string) => {
@@ -614,36 +638,23 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
 
   // Interactive Chart Points
   const paceChartData = useMemo(() => {
-    const data = [];
-    const totalLaps = currentCircuit.total_laps;
-    const strat1 = simulationResult.allStrats[0];
-    const strat2 = simulationResult.allStrats[1];
-
-    for (let lap = 1; lap <= totalLaps; lap += 2) {
-      // Strat 1 pace calculation
-      const s1_isPit = strat1.pit_laps.includes(lap);
-      const s1_age = lap <= strat1.pit_laps[0] ? lap : (lap - strat1.pit_laps[0]);
-      const s1_deg = s1_age * 0.045;
-      const s1_fuel = -0.035 * (lap - 1);
-      const s1_time = currentCircuit.base_laptime + s1_deg + s1_fuel + (s1_isPit ? currentCircuit.pit_loss_green : 0);
-
-      // Strat 2 pace calculation
-      const s2_pit1 = strat2.pit_laps[0] || 18;
-      const s2_pit2 = strat2.pit_laps[1] || 36;
-      const s2_isPit = lap === s2_pit1 || lap === s2_pit2;
-      const s2_age = lap <= s2_pit1 ? lap : (lap <= s2_pit2 ? (lap - s2_pit1) : (lap - s2_pit2));
-      const s2_deg = s2_age * 0.055;
-      const s2_fuel = -0.035 * (lap - 1);
-      const s2_time = currentCircuit.base_laptime + s2_deg + s2_fuel + (s2_isPit ? currentCircuit.pit_loss_green : 0);
-
-      data.push({
-        lap,
-        [strat1.name]: parseFloat(s1_time.toFixed(2)),
-        [strat2.name]: parseFloat(s2_time.toFixed(2))
-      });
-    }
-    return data;
-  }, [simulationResult, currentCircuit]);
+    const [strat1, strat2] = simulationResult.allStrats;
+    if (!strat1 || !strat2) return [];
+    const firstRecords = Array.isArray((strat1 as any).lap_records) ? (strat1 as any).lap_records : [];
+    const secondRecords = Array.isArray((strat2 as any).lap_records) ? (strat2 as any).lap_records : [];
+    const laps = new Set<number>([
+      ...firstRecords.map((record: any) => Number(record.lap)),
+      ...secondRecords.map((record: any) => Number(record.lap))
+    ]);
+    const byLap = (records: Array<Record<string, any>>) => new Map(records.map(record => [Number(record.lap), record]));
+    const firstByLap = byLap(firstRecords);
+    const secondByLap = byLap(secondRecords);
+    return Array.from(laps).sort((a, b) => a - b).map(lap => ({
+      lap,
+      [strat1.name]: firstByLap.get(lap)?.lap_time_s ?? null,
+      [strat2.name]: secondByLap.get(lap)?.lap_time_s ?? null
+    }));
+  }, [simulationResult]);
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -822,7 +833,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
             </div>
             <p className="text-[10px] text-[#858B95] mt-2 font-mono flex items-center justify-between">
               <span>Chassis: <span className="text-white font-semibold">{currentDriver.team}</span></span>
-              <span className="text-emerald-400 font-mono">Pace Delta: {simulationResult.carDelta >= 0 ? '+' : ''}{simulationResult.carDelta.toFixed(2)}s/lap</span>
+               <span className="text-emerald-400 font-mono">Pace Delta: {typeof simulationResult.carDelta === 'number' ? `${simulationResult.carDelta >= 0 ? '+' : ''}${simulationResult.carDelta.toFixed(2)}s/lap` : 'UNAVAILABLE'}</span>
             </p>
           </div>
 
@@ -1314,7 +1325,7 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
                     </div>
                     <div className="text-[11px] text-[#858B95] font-mono flex justify-between">
                       <span>Degradation:</span>
-                      <span className="text-amber-400 font-bold">+{st.expected_deg.toFixed(1)}s</span>
+                       <span className="text-amber-400 font-bold">{typeof st.expected_deg === 'number' ? `+${st.expected_deg.toFixed(1)}s` : 'UNAVAILABLE'}</span>
                     </div>
                   </div>
                 );
@@ -1790,11 +1801,11 @@ export const StrategyLab: React.FC<StrategyLabProps> = ({ onNavigate }) => {
                 <div className="flex items-center justify-between text-[11px] font-mono text-[#858B95] pt-1">
                   <span>PROVENANCE:</span>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                    customEvalResult.data_provenance === 'LIVE_BACKEND_MODEL'
+                    customEvalResult.data_provenance === 'LIVE_ML_MODEL'
                       ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                       : 'bg-zinc-800 text-zinc-300 border border-zinc-700'
                   }`}>
-                    {customEvalResult.data_provenance || 'LIVE_BACKEND_MODEL'}
+                    {customEvalResult.data_provenance || 'UNAVAILABLE'}
                   </span>
                 </div>
               </div>

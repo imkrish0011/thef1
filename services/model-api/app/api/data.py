@@ -1,5 +1,7 @@
 """Data Explorer & Historical Retrieval Endpoints."""
 import json
+import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Query
@@ -89,7 +91,26 @@ def get_events(season: Optional[int] = Query(None)):
                     "event_key": d.name,
                     "laps_recorded": laps_count,
                     "is_ready": laps_count > 0
+                    ,"provenance": "AUTHENTIC_HISTORICAL_DATA"
                 })
+    if not events:
+        for laps_file in sorted(PROCESSED_DIR.glob("*_R??_cleaned.parquet")):
+            try:
+                season_text, round_text = laps_file.stem.split("_R", 1)
+                ev_season, ev_round = int(season_text), int(round_text.split("_")[0])
+                if season is not None and ev_season != season:
+                    continue
+                laps_count = len(pd.read_parquet(laps_file, columns=["lap_number"]))
+                events.append({
+                    "season": ev_season,
+                    "round": ev_round,
+                    "event_key": f"{ev_season}_R{ev_round:02d}",
+                    "laps_recorded": laps_count,
+                    "is_ready": laps_count > 0,
+                    "provenance": "AUTHENTIC_HISTORICAL_DATA",
+                })
+            except (OSError, ValueError, KeyError):
+                continue
     return events
 
 @router.get("/events/{season}/{round_num}/laps")
@@ -109,6 +130,9 @@ def get_event_laps(season: int, round_num: int, driver: Optional[str] = None):
     # Limit to essentials for network efficiency
     cols = [c for c in ["lap_number", "driver", "lap_time_s", "stint", "compound", "tyre_life", "track_status", "is_pit_in_lap", "is_pit_out_lap"] if c in df.columns]
     records = df[cols].head(500).to_dict(orient="records")
+    for record in records:
+        record["provenance"] = "AUTHENTIC_HISTORICAL_DATA"
+        record["data_provenance"] = "AUTHENTIC_HISTORICAL_DATA"
     return records
 
 @router.get("/events/{season}/{round_num}/results")
@@ -124,46 +148,113 @@ def get_event_results(season: int, round_num: int):
 @router.get("/data/quality")
 @router.get("/quality")
 def get_data_quality():
-    """Retrieve dataset quality from the signed-off manifest, without fabricated fallbacks."""
+    """Verify packaged manifest, audit, dataset, checksums, and model compatibility."""
     manifest_file = Path(__file__).resolve().parents[2] / "data" / "manifests" / "dataset_manifest.json"
-    unavailable = {
-        "status": "UNAVAILABLE",
-        "manifest_verified": False,
-        "provenance": "UNAVAILABLE",
-        "detail": "Authoritative dataset manifest is missing or could not be read."
-    }
+    base = Path(__file__).resolve().parents[2] / "data"
+    audit_file = base / "raw" / "synthetic_data_exclusion_audit.json"
+    dataset_file = base / "processed" / "all_authentic_races_cleaned.parquet"
+    model_manifest_file = base / "manifests" / "model_manifest.json"
+    reasons: List[str] = []
+    manifest: Dict[str, Any] = {}
+    audit: Dict[str, Any] = {}
 
     if not manifest_file.exists():
-        return unavailable
-
+        return {"status": "UNAVAILABLE", "manifest_verified": False, "provenance": "UNAVAILABLE", "detail": "Authoritative dataset manifest is missing.", "verification_timestamp": datetime.now(timezone.utc).isoformat()}
     try:
-        with open(manifest_file, "r", encoding="utf-8") as mf:
-            manifest = json.load(mf)
-    except (OSError, json.JSONDecodeError):
-        return unavailable
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "UNAVAILABLE", "manifest_verified": False, "provenance": "UNAVAILABLE", "detail": f"Dataset manifest cannot be read: {exc}", "verification_timestamp": datetime.now(timezone.utc).isoformat()}
 
-    sample_counts = manifest.get("sample_counts")
-    partitions = manifest.get("chronological_partitions")
-    manifest_verified = (
-        isinstance(sample_counts, dict)
-        and isinstance(partitions, dict)
-        and all(isinstance(sample_counts.get(key), (int, float)) and sample_counts[key] > 0 for key in (
-            "total_clean_green_laps", "total_authentic_pit_stops", "total_tyre_stints"
-        ))
-        and all(isinstance(partition, dict) and isinstance(partition.get("laps"), (int, float)) and partition["laps"] > 0
-                for partition in partitions.values())
-    )
+    if audit_file.exists():
+        try:
+            audit = json.loads(audit_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            reasons.append("Exclusion audit is corrupted.")
+    else:
+        reasons.append("Exclusion audit is missing.")
+    if not dataset_file.exists():
+        reasons.append("Authoritative processed dataset is missing.")
 
+    sample_counts = manifest.get("sample_counts") if isinstance(manifest.get("sample_counts"), dict) else {}
+    partitions = manifest.get("chronological_partitions") if isinstance(manifest.get("chronological_partitions"), dict) else {}
+    schema = manifest.get("feature_schema") if isinstance(manifest.get("feature_schema"), dict) else {}
+    if manifest.get("manifest_version") != "3.0.0" or not sample_counts or not partitions:
+        reasons.append("Manifest version or required sections are invalid.")
+    if schema.get("feature_count") != len(schema.get("features", [])):
+        reasons.append("Manifest feature count does not match its feature list.")
+
+    actual_counts: Dict[str, Any] = {}
+    if dataset_file.exists():
+        try:
+            df = pd.read_parquet(dataset_file)
+            clean = df[df["is_clean_green_lap"] == True] if "is_clean_green_lap" in df.columns else df.iloc[0:0]
+            actual_counts = {
+                "raw_records": int(len(df)),
+                "total_clean_green_laps": int(len(clean)),
+                "seasons_covered": sorted(int(s) for s in clean["season"].dropna().unique()) if "season" in clean else [],
+                "partition_laps": {f"{int(season)}": int(len(group)) for season, group in clean.groupby("season")} if "season" in clean else {},
+                "synthetic_rows": int(df["is_synthetic"].sum()) if "is_synthetic" in df.columns else 0,
+            }
+            if actual_counts["total_clean_green_laps"] != sample_counts.get("total_clean_green_laps"):
+                reasons.append("Verified clean-lap count disagrees with manifest.")
+            if actual_counts["synthetic_rows"] != 0:
+                reasons.append("Synthetic rows are present in the authoritative dataset.")
+            for partition_name, partition in partitions.items():
+                expected = int(partition.get("laps", -1))
+                actual = sum(actual_counts["partition_laps"].get(str(season), 0) for season in partition.get("seasons", []))
+                if actual != expected:
+                    reasons.append(f"Partition {partition_name} count disagrees with manifest.")
+        except Exception as exc:
+            reasons.append(f"Authoritative dataset could not be verified: {type(exc).__name__}.")
+
+    checksum_result = {"all_valid": False, "manifest_found": False}
+    try:
+        from ml.src.f1_strategy.models.checksums import verify_model_artifacts_integrity
+        checksum_result = verify_model_artifacts_integrity(
+            models_dir=base / "models",
+            features_dir=base / "features",
+            manifest_path=model_manifest_file,
+        )
+        if not checksum_result.get("all_valid"):
+            reasons.append("Model or feature checksum verification failed.")
+    except Exception as exc:
+        reasons.append(f"Checksum verification unavailable: {type(exc).__name__}.")
+
+    compatibility = {"compatible": False, "reasons": []}
+    try:
+        import joblib
+        from ml.src.f1_strategy.features.builder import FEATURE_COLUMNS
+        model_meta = json.loads((base / "models" / "lap_time_model_meta.json").read_text(encoding="utf-8"))
+        model_obj = joblib.load(base / "models" / "lap_time_model.joblib")
+        compatibility["compatible"] = (
+            model_meta.get("version") == json.loads((base / "models" / "model_registry.json").read_text(encoding="utf-8")).get("version")
+            and model_meta.get("features") == FEATURE_COLUMNS
+            and int(getattr(model_obj, "n_features_in_", -1)) == len(FEATURE_COLUMNS)
+        )
+        if not compatibility["compatible"]:
+            compatibility["reasons"].append("Model artifact, metadata, registry, or runtime feature schema disagree.")
+    except Exception as exc:
+        compatibility["reasons"].append(f"Model compatibility could not be verified: {type(exc).__name__}.")
+    if not compatibility["compatible"]:
+        reasons.extend(compatibility["reasons"])
+
+    status = "HEALTHY" if not reasons else "DEGRADED"
     return {
-        "status": "VERIFIED" if manifest_verified else "INVALID",
-        "manifest_verified": manifest_verified,
+        "status": status,
+        "manifest_verified": not any("Manifest" in reason or "manifest" in reason for reason in reasons),
         "manifest_version": manifest.get("manifest_version"),
-        "sample_counts": sample_counts if isinstance(sample_counts, dict) else {},
-        "chronological_partitions": partitions if isinstance(partitions, dict) else {},
-        "cleaning_rules_applied": [
-            rule.get("name") for rule in manifest.get("cleaning_and_filtering_rules", [])
-            if isinstance(rule, dict) and rule.get("name")
-        ],
-        "provenance": "AUTHENTIC_HISTORICAL_DATA" if manifest_verified else "UNAVAILABLE",
-        "detail": "Authoritative dataset manifest verified." if manifest_verified else "Dataset manifest is incomplete or invalid."
+        "sample_counts": {**sample_counts, "verified": actual_counts},
+        "chronological_partitions": partitions,
+        "excluded_record_counts": {
+            "synthetic_sessions": audit.get("synthetic_sessions_segregated"),
+            "synthetic_laps": audit.get("total_synthetic_laps_excluded"),
+        },
+        "audit_status": "VERIFIED" if audit else "UNAVAILABLE",
+        "checksum_verification": checksum_result,
+        "model_compatibility": compatibility,
+        "cleaning_rules_applied": [rule.get("name") for rule in manifest.get("cleaning_and_filtering_rules", []) if isinstance(rule, dict) and rule.get("name")],
+        "provenance": "AUTHENTIC_HISTORICAL_DATA" if status == "HEALTHY" else "UNAVAILABLE",
+        "failure_reasons": reasons,
+        "verification_timestamp": datetime.now(timezone.utc).isoformat(),
+        "detail": "All declared integrity checks passed." if status == "HEALTHY" else "; ".join(reasons),
     }

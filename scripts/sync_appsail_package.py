@@ -34,6 +34,7 @@ TARGET_ML_DIR = TARGET_APPSAIL_DIR / "ml"
 TARGET_FEATURES_DIR = TARGET_APPSAIL_DIR / "data" / "features"
 TARGET_MODELS_DIR = TARGET_APPSAIL_DIR / "data" / "models"
 TARGET_MANIFESTS_DIR = TARGET_APPSAIL_DIR / "data" / "manifests"
+TARGET_RAW_DIR = TARGET_APPSAIL_DIR / "data" / "raw"
 
 
 def compute_sha256(filepath: Path) -> str:
@@ -89,6 +90,7 @@ def main():
     TARGET_FEATURES_DIR.mkdir(parents=True, exist_ok=True)
     TARGET_MODELS_DIR.mkdir(parents=True, exist_ok=True)
     TARGET_MANIFESTS_DIR.mkdir(parents=True, exist_ok=True)
+    TARGET_RAW_DIR.mkdir(parents=True, exist_ok=True)
 
     # Step 4: Copy ML source package (excluding caches)
     logger.info(f"Copying {ML_SRC_DIR} -> {TARGET_ML_DIR}")
@@ -122,6 +124,7 @@ def main():
         "model_registry.json",
         "evaluation_summary.json",
         "model_comparison_benchmark.json",
+        "lap_time_calibration.json",
         "training_summary.json",
         "optimizer_optimality_benchmark.json"
     ]
@@ -145,6 +148,13 @@ def main():
             logger.info(f"  + Synced manifest {mf} ({src.stat().st_size / 1024:.1f} KB)")
         else:
             logger.warning(f"  - Optional manifest file not found: {mf}")
+
+    audit_src = ROOT_DIR / "data" / "raw" / "synthetic_data_exclusion_audit.json"
+    if not audit_src.exists():
+        logger.error("FATAL: exclusion audit is required for data-quality verification")
+        sys.exit(1)
+    shutil.copy2(audit_src, TARGET_RAW_DIR / audit_src.name)
+    logger.info("  + Synced exclusion audit synthetic_data_exclusion_audit.json")
 
     # Step 7: Cryptographic SHA-256 Parity Verification
     logger.info("\n--- Cryptographic SHA-256 Parity Verification ---")

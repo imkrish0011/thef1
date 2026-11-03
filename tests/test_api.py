@@ -27,7 +27,7 @@ def test_data_quality_uses_verified_manifest(client):
     res = client.get("/api/data/quality")
     assert res.status_code == 200
     data = res.json()
-    assert data["status"] == "VERIFIED"
+    assert data["status"] == "HEALTHY"
     assert data["manifest_verified"] is True
     assert data["provenance"] == "AUTHENTIC_HISTORICAL_DATA"
     assert data["sample_counts"]["total_clean_green_laps"] > 0

@@ -346,6 +346,12 @@ def run_benchmark() -> Dict[str, Any]:
     # Compile Comprehensive Benchmark Metadata
     meta = {
         "champion_model": champion_name,
+        "deployed_model": "HistGradientBoosting",
+        "deployed_artifact_version": "2.3.0",
+        "deployment_selection_status": (
+            "REVIEW_REQUIRED: current validation winner differs from the deployed artifact"
+            if champion_name != "HistGradientBoosting" else "ALIGNED"
+        ),
         "selection_protocol": selection_protocol,
         "validation_strategy": "Strict Event-Grouped Chronological Split (Train: 2021-2023, Val: 2024, Test: 2025, Fwd: 2026)",
         "intra_session_leakage_prevented": True,

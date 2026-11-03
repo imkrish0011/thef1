@@ -43,6 +43,8 @@ class StrategyAlternativeDto(BaseModel):
     is_exhaustive: Optional[bool] = False
     search_runtime_ms: Optional[float] = None
     sc_type: Optional[str] = "FULL_SC"
+    provenance: str = "UNAVAILABLE"
+    lap_records: Optional[List[Dict[str, Any]]] = None
 
 class SimulateRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit ID key e.g. bahrain, silverstone, monza")
@@ -93,7 +95,7 @@ class SimulateResponse(BaseModel):
     model_version: str = "2.2.0"
     fallback_reason: Optional[str] = None
     prediction_source: str = "LIVE_APPSAIL_ML"
-    provenance: str = "LIVE_APPSAIL_ML"
+    provenance: str = "UNAVAILABLE"
     components_provenance: Optional[Dict[str, str]] = None
     weather_source: Optional[str] = "neutral_baseline"
     is_weather_imputed: Optional[bool] = False
@@ -102,6 +104,8 @@ class SimulateResponse(BaseModel):
     p50_lap_time_s: Optional[float] = None
     p90_lap_time_s: Optional[float] = None
     uncertainty_window_s: Optional[float] = None
+    calibration_status: Optional[str] = None
+    calibration_sample_count: Optional[int] = None
 
 class LapPredictionRequest(BaseModel):
     circuit_id: str = Field("bahrain", description="Circuit identifier e.g. bahrain, silverstone")
@@ -146,6 +150,8 @@ class LapPredictionResponse(BaseModel):
     p50_lap_time_s: Optional[float] = None
     p90_lap_time_s: Optional[float] = None
     uncertainty_window_s: Optional[float] = None
+    calibration_status: Optional[str] = None
+    calibration_sample_count: Optional[int] = None
 
 class UndercutRequest(BaseModel):
     circuit_id: str = "bahrain"
@@ -164,7 +170,10 @@ class UndercutResponse(BaseModel):
     fresh_tyre_pace_advantage_s: float
     net_undercut_delta_s: float
     undercut_successful: bool
-    confidence_pct: float
+    confidence_pct: Optional[float] = None
+    confidence_available: bool = False
+    confidence_method: Optional[str] = None
+    scenario_range_s: Optional[Tuple[float, float]] = None
     recommendation: str
     is_ml_prediction: bool = False
     is_offline_fallback: bool = False

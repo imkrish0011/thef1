@@ -49,7 +49,7 @@ export const DataCentre: React.FC = () => {
   };
 
   const sourceState = (source: string) => status?.sources?.[source]?.status?.toUpperCase() || 'UNAVAILABLE';
-  const sourceIsActive = (source: string) => ['ACTIVE', 'SUCCESS', 'VERIFIED'].includes(sourceState(source));
+  const sourceIsActive = (source: string) => ['ACTIVE', 'SUCCESS'].includes(sourceState(source));
   const qualityCounts = quality?.sample_counts;
 
   return (
@@ -62,7 +62,7 @@ export const DataCentre: React.FC = () => {
             <span>F1 Telemetry Data Centre & Provenance Hub</span>
           </h1>
           <p className="text-xs text-[#858B95] mt-1 font-normal">
-            Real-time status of historical datasets, local Parquet storage lakes, and telemetry adapter health.
+             Historical ingestion records and verified dataset integrity. Provider connectivity is shown only when the backend reports it.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export const DataCentre: React.FC = () => {
       <div className="space-y-3">
         <h3 className="font-display font-bold text-sm uppercase italic tracking-wider text-[#858B95] flex items-center space-x-2">
           <Server className="w-4 h-4 text-[#E10600]" />
-          <span>Configured Historical Data Adapters</span>
+          <span>Historical Ingestion Records (not live connectivity)</span>
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -117,9 +117,9 @@ export const DataCentre: React.FC = () => {
               <span className="font-bold text-white text-xs font-mono">FastF1</span>
               <span className={`w-2 h-2 rounded-full ${sourceIsActive('fastf1') ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             </div>
-            <p className="text-xs text-[#858B95]">Official FIA Livetiming Mirror & Telemetry.</p>
+             <p className="text-xs text-[#858B95]">Ingestion record; provider connectivity is not inferred.</p>
             <div className="pt-3 border-t border-[#1C212A] flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#858B95]">Storage Mode:</span>
+               <span className="text-[#858B95]">Ingestion Record:</span>
               <span className={`font-bold ${sourceIsActive('fastf1') ? 'text-emerald-400' : 'text-amber-400'}`}>{sourceState('fastf1')}</span>
             </div>
           </div>

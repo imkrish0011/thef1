@@ -395,13 +395,22 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "provenance": "LIVE_APPSAIL_PHYSICS_CALIBRATED"
             })
         elif path == "/api/events":
-            events = [
-                {"season": 2024, "round": 1, "circuit_id": "bahrain", "circuit_name": "Bahrain International Circuit", "country": "Bahrain"},
-                {"season": 2024, "round": 2, "circuit_id": "saudi_arabia", "circuit_name": "Jeddah Corniche Circuit", "country": "Saudi Arabia"},
-                {"season": 2024, "round": 3, "circuit_id": "australia", "circuit_name": "Albert Park Circuit", "country": "Australia"},
-                {"season": 2024, "round": 4, "circuit_id": "japan", "circuit_name": "Suzuka International Racing Course", "country": "Japan"},
-                {"season": 2024, "round": 5, "circuit_id": "china", "circuit_name": "Shanghai International Circuit", "country": "China"}
-            ]
+            from urllib.parse import parse_qs, urlparse
+            season_filter = parse_qs(urlparse(self.path).query).get("season", [None])[0]
+            events = []
+            processed_dir = CURRENT_DIR / "data" / "processed"
+            for laps_file in sorted(processed_dir.glob("*_R??_cleaned.parquet")):
+                try:
+                    season_text, round_text = laps_file.stem.split("_R", 1)
+                    event_season = int(season_text)
+                    event_round = int(round_text.split("_")[0])
+                    if season_filter is not None and event_season != int(season_filter):
+                        continue
+                    import pandas as pd
+                    laps_recorded = len(pd.read_parquet(laps_file, columns=["lap_number"]))
+                    events.append({"season": event_season, "round": event_round, "event_key": f"{event_season}_R{event_round:02d}", "laps_recorded": laps_recorded, "is_ready": laps_recorded > 0, "provenance": "AUTHENTIC_HISTORICAL_DATA"})
+                except (OSError, ValueError, KeyError):
+                    continue
             return self._send_json(200, events)
         elif path.startswith("/api/events/"):
             parts = [p for p in path.split("/") if p]
@@ -434,31 +443,7 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                     except Exception as e:
                         pass
 
-                # Authentic reference laps fallback when local parquet is unavailable
-                ref_laps = []
-                base_pace = 92.5
-                for l in range(1, 58):
-                    is_p_in = l in (18, 36)
-                    is_p_out = l in (19, 37)
-                    st_num = 1 if l <= 18 else (2 if l <= 36 else 3)
-                    st_age = l if l <= 18 else (l - 18 if l <= 36 else l - 36)
-                    deg = st_age * 0.055
-                    fuel = -0.033 * (l - 1)
-                    l_time = round(base_pace + deg + fuel + (24.5 if is_p_in else 0.0), 3)
-                    ref_laps.append({
-                        "lap_number": l,
-                        "driver": driver_code,
-                        "lap_time_s": l_time,
-                        "stint": st_num,
-                        "compound": "MEDIUM" if st_num == 1 else ("HARD" if st_num == 2 else "MEDIUM"),
-                        "tyre_life": st_age,
-                        "track_status": "1",
-                        "is_pit_in_lap": is_p_in,
-                        "is_pit_out_lap": is_p_out,
-                        "provenance": "PHYSICAL_PRIOR",
-                        "data_provenance": "PHYSICAL_PRIOR"
-                    })
-                return self._send_json(200, ref_laps)
+                return self._send_json(404, {"error": f"No authentic lap records found for season {season_num} round {round_num}", "status": "UNAVAILABLE", "provenance": "UNAVAILABLE"})
 
             elif len(parts) >= 5 and parts[4] == "results":
                 try:
@@ -941,8 +926,9 @@ class F1AppSailHandler(BaseHTTPRequestHandler):
                 "stops": stops,
                 "stints": stint_details,
                 "is_ml_prediction": False,
-                "provenance": "LIVE_BACKEND_MODEL",
-                "data_provenance": "LIVE_BACKEND_MODEL"
+                "provenance": "HEURISTIC_SIMULATION",
+                "data_provenance": "HEURISTIC_SIMULATION",
+                "calculation_status": "COMPLETED_HEURISTIC_FALLBACK"
             })
 
         else:
