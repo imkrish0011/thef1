@@ -139,7 +139,10 @@ class ModelRegistry:
         self.model_dir = model_dir
         self.registry_file = self.model_dir / "model_registry.json"
         self.spec = REGISTRY_SPEC
-        self.save_registry()
+        # Runtime imports must not rewrite a checksummed deployment artifact.
+        # Training and packaging explicitly call save_registry() when needed.
+        if not self.registry_file.exists():
+            self.save_registry()
 
     def save_registry(self) -> None:
         self.model_dir.mkdir(parents=True, exist_ok=True)
