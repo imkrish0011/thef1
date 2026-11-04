@@ -56,22 +56,30 @@ export const SettingsPage: React.FC = () => {
     setTestStatus('testing');
     const target = apiUrl.trim().replace(/\/+$/, '') || '/api';
     try {
-      const res = await fetch(`${target}/health`);
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(`${target}/health`, { signal: controller.signal }).finally(() => clearTimeout(tid));
       if (res.ok) {
         setApiBase(target);
         setTestStatus('success');
         setTestMsg('Connected successfully to Python FastAPI Backend!');
       } else {
-        setApiBase(target);
         setTestStatus('failed');
         setTestMsg(`Server returned HTTP ${res.status}. Falling back to Browser Physics Engine.`);
       }
-    } catch (e: any) {
-      setApiBase(target);
+    } catch {
       setTestStatus('failed');
       setTestMsg(`Unable to reach ${target}. Browser-side physics engine active automatically.`);
     }
     setTimeout(() => setTestStatus('idle'), 4000);
+  };
+
+  const handleResetApi = () => {
+    setApiBase('');
+    setApiUrl('');
+    setTestStatus('idle');
+    setTestMsg('Reset to default backend configuration.');
+    setTimeout(() => setTestMsg(''), 3000);
   };
 
   return (
@@ -125,6 +133,13 @@ export const SettingsPage: React.FC = () => {
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${testStatus === 'testing' ? 'animate-spin' : ''}`} />
                   <span>Test & Save</span>
+                </button>
+                <button
+                  onClick={handleResetApi}
+                  className="px-4 py-2.5 rounded-full bg-[#1A1D24] hover:bg-[#252A34] text-[#858B95] hover:text-white text-xs font-mono uppercase tracking-wider transition border border-[#2A2F3D] cursor-pointer"
+                  title="Clear custom override and restore default backend target"
+                >
+                  Reset
                 </button>
               </div>
 

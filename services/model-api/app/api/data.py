@@ -111,6 +111,33 @@ def get_events(season: Optional[int] = Query(None)):
                 })
             except (OSError, ValueError, KeyError):
                 continue
+
+    # AppSail packages the authoritative races as one compact parquet file
+    # rather than shipping one file per event. Use it as the event index when
+    # the per-event download cache is intentionally absent.
+    if not events:
+        combined_file = PROCESSED_DIR / "all_authentic_races_cleaned.parquet"
+        if combined_file.exists():
+            try:
+                combined = pd.read_parquet(combined_file, columns=["season", "round", "event_name"])
+                grouped = combined.drop_duplicates(subset=["season", "round"]).sort_values(["season", "round"])
+                for row in grouped.to_dict(orient="records"):
+                    ev_season = int(row["season"])
+                    ev_round = int(row["round"])
+                    if season is not None and ev_season != season:
+                        continue
+                    events.append({
+                        "season": ev_season,
+                        "round": ev_round,
+                        "event_key": f"{ev_season}_R{ev_round:02d}",
+                        "event_name": row.get("event_name") or "Grand Prix",
+                        "circuit_name": row.get("event_name") or "Grand Prix",
+                        "laps_recorded": int(((combined["season"] == ev_season) & (combined["round"] == ev_round)).sum()),
+                        "is_ready": True,
+                        "provenance": "AUTHENTIC_HISTORICAL_DATA",
+                    })
+            except (OSError, ValueError, KeyError):
+                pass
     return events
 
 @router.get("/events/{season}/{round_num}/laps")
@@ -118,12 +145,22 @@ def get_event_laps(season: int, round_num: int, driver: Optional[str] = None):
     """Retrieve cleaned lap timing telemetry for a specific Grand Prix."""
     processed_file = PROCESSED_DIR / f"{season}_R{round_num:02d}_cleaned.parquet"
     raw_file = RAW_DIR / "fastf1" / f"{season}_R{round_num:02d}" / "laps.parquet"
+    combined_file = PROCESSED_DIR / "all_authentic_races_cleaned.parquet"
 
     target_file = processed_file if processed_file.exists() else raw_file
-    if not target_file.exists():
+    if target_file.exists():
+        df = pd.read_parquet(target_file)
+    elif combined_file.exists():
+        # The deployed AppSail artifact uses this consolidated, authenticated
+        # dataset. Filter by event here so the public endpoint behaves the
+        # same as it does when per-event parquet files are available.
+        df = pd.read_parquet(combined_file)
+        if "season" not in df.columns or "round" not in df.columns:
+            raise HTTPException(status_code=404, detail="Packaged timing dataset has no event columns")
+        df = df[(pd.to_numeric(df["season"], errors="coerce") == season) & (pd.to_numeric(df["round"], errors="coerce") == round_num)]
+    else:
         raise HTTPException(status_code=404, detail=f"No timing data found for {season} Round {round_num}")
 
-    df = pd.read_parquet(target_file)
     if driver:
         df = df[df["driver"].str.upper() == driver.upper()]
 

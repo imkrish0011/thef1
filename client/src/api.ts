@@ -71,6 +71,13 @@ export function setApiBase(url: string) {
   }
 }
 
+export function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs: number = 4000): Promise<Response> {
+  const controller = new AbortController();
+  const tid = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: options.signal || controller.signal })
+    .finally(() => clearTimeout(tid));
+}
+
 export interface BackendStatus {
   reachable: boolean;
   ready: boolean;
@@ -85,9 +92,9 @@ export async function checkBackendStatus(): Promise<BackendStatus> {
   const base = getApiBase();
   let healthResponse: Response;
 
-  // 1. Probe reachability via /health
+  // 1. Probe reachability via /health with 3s timeout
   try {
-    healthResponse = await fetch(`${base}/health`);
+    healthResponse = await fetchWithTimeout(`${base}/health`, {}, 3000);
   } catch {
     return {
       reachable: false,
@@ -111,9 +118,8 @@ export async function checkBackendStatus(): Promise<BackendStatus> {
   }
 
   // 2. Probe granular ML artifact readiness via /models/status
-  // A successful /health check indicates the server is up, but does NOT guarantee ML artifacts are loaded.
   try {
-    const modelsResponse = await fetch(`${base}/models/status`);
+    const modelsResponse = await fetchWithTimeout(`${base}/models/status`, {}, 3000);
     if (modelsResponse.ok) {
       const data = await modelsResponse.json();
       const models = Array.isArray(data?.models) ? data.models : [];
@@ -149,7 +155,7 @@ export async function checkBackendStatus(): Promise<BackendStatus> {
 
   // 3. Fallback readiness check via /ready
   try {
-    const readyResponse = await fetch(`${base}/ready`);
+    const readyResponse = await fetchWithTimeout(`${base}/ready`, {}, 3000);
     if (readyResponse.ok) {
       const data = await readyResponse.json();
       const ready = data?.status === 'ready';
@@ -237,7 +243,7 @@ const FALLBACK_DRIVERS: Driver[] = [
 export async function fetchCircuits(): Promise<Circuit[]> {
   if (!isBackendConfigured()) return FALLBACK_CIRCUITS;
   try {
-    const res = await fetch(`${getApiBase()}/circuits`);
+    const res = await fetchWithTimeout(`${getApiBase()}/circuits`, {}, 4000);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
@@ -266,7 +272,7 @@ export async function fetchCircuits(): Promise<Circuit[]> {
 export async function fetchDrivers(): Promise<Driver[]> {
   if (!isBackendConfigured()) return FALLBACK_DRIVERS;
   try {
-    const res = await fetch(`${getApiBase()}/drivers`);
+    const res = await fetchWithTimeout(`${getApiBase()}/drivers`, {}, 4000);
     if (res.ok) return await res.json();
     return FALLBACK_DRIVERS;
   } catch (err) {
@@ -370,11 +376,11 @@ export async function simulateStrategy(params: {
 }): Promise<SimulateResponse> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/strategy/simulate`, {
+      const res = await fetchWithTimeout(`${getApiBase()}/strategy/simulate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
@@ -428,11 +434,11 @@ export async function simulateStrategy(params: {
 export async function evaluateCustomStrategy(req: CustomStrategyRequest): Promise<CustomStrategyResponse> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/strategy/evaluate-custom`, {
+      const res = await fetchWithTimeout(`${getApiBase()}/strategy/evaluate-custom`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(req)
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         return { ...data, data_provenance: data.data_provenance || data.provenance || 'UNAVAILABLE' };
@@ -542,11 +548,11 @@ export async function simulateUndercut(params: {
 }): Promise<any> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/strategy/undercut`, {
+      const res = await fetchWithTimeout(`${getApiBase()}/strategy/undercut`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
@@ -589,11 +595,11 @@ export async function simulateSafetyCar(params: {
 }): Promise<any> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/strategy/safety-car`, {
+      const res = await fetchWithTimeout(`${getApiBase()}/strategy/safety-car`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         const isOfflineFallback = typeof data.is_offline_fallback === 'boolean'
@@ -747,7 +753,7 @@ export async function fetchEventLaps(season: number, roundNum: number, driver?: 
 export async function testQuickMLPrediction(inputData?: any): Promise<any> {
   if (isBackendConfigured()) {
     try {
-      const res = await fetch(`${getApiBase()}/predict/quickml`, {
+      const res = await fetchWithTimeout(`${getApiBase()}/predict/quickml`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(inputData || {
@@ -760,7 +766,7 @@ export async function testQuickMLPrediction(inputData?: any): Promise<any> {
           clean_pace_rolling: 92.4,
           reg_era: 'ground_effect_18in'
         })
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         data.provenance = data.source === 'zoho_catalyst_quickml' ? 'ZOHO_CATALYST_QUICKML' : (data.source || (data.is_ml_prediction ? 'LIVE_APPSAIL_ML' : 'LOCAL_PHYSICS_FALLBACK'));
